@@ -22,7 +22,8 @@ export const eng = {
   stick: { x: 0, y: 0 },
   route: [] as [number, number][],
   goalEnt: null as Interactable | null,
-  camX: 0, camY: 0,
+  /** Camera, in whole pixels, so the map and every sprite move together. camFX/camFY hold the smooth position. */
+  camX: 0, camY: 0, camFX: 0, camFY: 0,
   anim: 0,
   moving: false,
   /** Recent player positions, for cats that follow you. */
@@ -38,7 +39,8 @@ export function cam(snap = false) {
   // While a cat speaks, frame them a little above centre so the dialogue box doesn't cover them.
   const f = camFocus.at;
   const tx = fit(f?.x ?? S.x, m.w * T, VW), ty = fit(f ? f.y + VH * 0.12 : S.y, m.h * T, VH);
-  if (snap) { eng.camX = tx; eng.camY = ty; } else { eng.camX += (tx - eng.camX) * 0.15; eng.camY += (ty - eng.camY) * 0.15; }
+  if (snap) { eng.camFX = tx; eng.camFY = ty; } else { eng.camFX += (tx - eng.camFX) * 0.15; eng.camFY += (ty - eng.camFY) * 0.15; }
+  eng.camX = Math.round(eng.camFX); eng.camY = Math.round(eng.camFY);
 }
 
 export async function fadeTo(map: MapId, x: number, y: number) {
@@ -141,8 +143,8 @@ export function tapAt(wx: number, wy: number) {
 /* ---------- drawing ---------- */
 function drawCat(cx: CanvasRenderingContext2D, pal: string, x: number, y: number, flip: boolean, frame: number, pose: Pose = 'stand') {
   cx.fillStyle = '#0005';
-  cx.fillRect(Math.round(x - 6 - eng.camX), Math.round(y - 1 - eng.camY), 12, 3);
-  cx.drawImage(catSpr(pal, frame, flip, pose), Math.round(x - 8 - eng.camX), Math.round(y - 11 - eng.camY));
+  cx.fillRect(Math.round(x) - 6 - eng.camX, Math.round(y) - 1 - eng.camY, 12, 3);
+  cx.drawImage(catSpr(pal, frame, flip, pose), Math.round(x) - 8 - eng.camX, Math.round(y) - 11 - eng.camY);
 }
 /** The golden guide paw: four round toe beans over a rounded pad. o = outline, y = gold, h = highlight. */
 const PAW = [
@@ -186,7 +188,7 @@ export function render(cx: CanvasRenderingContext2D, now: number) {
   for (const p of world.prey) {
     p.t += 0.02;
     ents.push({ y: p.y, f: () => {
-      const x = Math.round(p.x - camX), y = Math.round(p.y - camY);
+      const x = Math.round(p.x) - camX, y = Math.round(p.y) - camY;
       cx.fillStyle = '#0004'; cx.fillRect(x - 4, y, 8, 2);
       cx.fillStyle = PREY[p.kind].c; cx.fillRect(x - 3, y - 4, 7, 4); cx.fillRect(x - 5, y - 3, 3, 3);
       cx.fillStyle = '#111'; cx.fillRect(x - 5, y - 3, 1, 1);

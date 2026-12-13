@@ -47,12 +47,12 @@ export function Stage({ children }: { children?: ComponentChildren }) {
       const k = c.clientWidth / VW, offX = c.offsetLeft;
       const m = me.current!;
       m.style.display = store.screen === 'play' ? '' : 'none';
-      m.style.transform = `translate(${Math.round(offX + (S.x - eng.camX) * k)}px, ${Math.round((S.y - eng.camY - 13) * k)}px) translate(-50%, -100%)`;
+      m.style.transform = `translate(${Math.round(offX + (Math.round(S.x) - eng.camX) * k)}px, ${Math.round((Math.round(S.y) - eng.camY - 13) * k)}px) translate(-50%, -100%)`;
       const cats = store.screen === 'play' ? npcList().filter((n) => knows(n.id)) : [];
       while (layer.children.length < cats.length) layer.appendChild(document.createElement('div'));
       [...layer.children].forEach((el, i) => {
         const n = cats[i], d = el as HTMLDivElement;
-        const sx = n ? n.x - eng.camX : -99, sy = n ? n.y - eng.camY : -99;
+        const sx = n ? Math.round(n.x) - eng.camX : -99, sy = n ? Math.round(n.y) - eng.camY : -99;
         if (!n || sx < -20 || sx > VW + 20 || sy < 0 || sy > VH + 20) { d.style.display = 'none'; return; }
         d.style.display = '';
         if (d.textContent !== catName(n.id)) d.textContent = catName(n.id);
