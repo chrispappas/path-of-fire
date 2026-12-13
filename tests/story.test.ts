@@ -103,6 +103,14 @@ describe('book 2', () => {
     S.map = 'forest'; await onMarker('fourtrees'); expect(S.step).toBe(134);
     S.map = 'camp'; await onEnter(); expect(S.step).toBe(140);
   });
+  test('chapter 5: the attack on WindClan', async () => {
+    store.autoChoice = () => 0;
+    S.step = 140; S.name = 'Fireheart'; S.map = 'camp';
+    await talk('onewhisker'); expect(S.step).toBe(141);
+    S.map = 'moor'; await onMarker('windcamp'); expect(S.step).toBe(142);
+    S.map = 'camp'; await talk('bluestar'); expect(S.step).toBe(143);
+    await talk('graypaw'); expect(S.step).toBe(150);
+  });
 });
 
 describe('maps', () => {

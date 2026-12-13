@@ -52,10 +52,6 @@ export const B2CH4 = (): StepTable => ({
     night: 0.3,
     enter: { camp: afterGathering },
   },
-  140: {
-    chapter: 'B2 · 5 · The attack on WindClan',
-    goal: 'To be continued: chapter 5 is on its way',
-  },
 });
 
 async function feedNursery() {

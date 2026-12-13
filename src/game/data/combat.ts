@@ -21,5 +21,6 @@ export const FOES: Record<string, Foe> = {
   yellowfang: { name: 'Yellowfang', cat: 'yellowfang', stranger: 'the matted she-cat', pal: 'yellowfang', max: 40, str: 8, agi: 3, def: 6, xp: 26, moves: ['scratch', 'crush', 'hiss'] },
   deadfoot: { name: 'Deadfoot', cat: 'deadfoot', stranger: 'the black tom', pal: 'deadfoot', max: 34, str: 7, agi: 4, def: 6, xp: 20, moves: ['scratch', 'crush', 'hiss'] },
   sc: { name: 'ShadowClan warrior', pal: 'shadow', max: 44, str: 9, agi: 6, def: 6, xp: 30, moves: ['scratch', 'tackle', 'pounce'] },
+  rc: { name: 'RiverClan warrior', pal: 'river', max: 46, str: 9, agi: 6, def: 7, xp: 30, moves: ['scratch', 'tackle', 'crush'] },
   clawface: { name: 'Clawface', cat: 'clawface', stranger: 'the scarred tom', pal: 'clawface', max: 62, str: 10, agi: 7, def: 7, xp: 45, moves: ['scratch', 'pounce', 'crush', 'hiss'] },
 };
