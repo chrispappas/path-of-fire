@@ -1,5 +1,5 @@
 // Soft joystick: drag the knob with a thumb to walk; the further you push, the faster you go.
-import { useRef, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { eng } from '../game/engine';
 
 const R = 48; // how far the knob travels, in CSS px
@@ -17,6 +17,8 @@ export function Joystick({ side }: { side: 'left' | 'right' }) {
     setKnob({ x, y });
     eng.stick = { x: x / R, y: y / R };
   };
+  // The stick hides during dialogue; let go of it then, or you'd keep walking afterwards.
+  useEffect(() => () => { eng.stick = { x: 0, y: 0 }; }, []);
   const end = () => { id.current = null; setKnob({ x: 0, y: 0 }); eng.stick = { x: 0, y: 0 }; };
 
   return (

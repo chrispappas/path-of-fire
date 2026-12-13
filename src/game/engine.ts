@@ -55,7 +55,7 @@ export async function fadeTo(map: MapId, x: number, y: number) {
 
 /** Run a story script with the player frozen. */
 export async function script(fn: () => Promise<unknown>) {
-  eng.busy = true; eng.route = []; eng.goalEnt = null;
+  eng.busy = true; eng.route = []; eng.goalEnt = null; eng.stick = { x: 0, y: 0 };
   try { await fn(); } catch (e) { console.error(e); }
   camFocus.at = null;
   eng.busy = false;
