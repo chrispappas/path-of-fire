@@ -17,11 +17,32 @@ const LEGS = [
   ['..ob.ob...ob.ob.', '..oo.oo...oo.oo.'],
   ['...obob....obob.', '...oooo....oooo.'],
 ];
+/** Sitting upright, tail laid round to the front. Same letters as BODY. */
+const SIT = [
+  '........o..o....',
+  '.......oboobo...',
+  '.......obbbbo...',
+  '.......oebbeo...',
+  '.......olnnlo...',
+  '......oobllboo..',
+  '.....obbbllbbo..',
+  '.....obdbllbbo..',
+  '....obbdbllbbo..',
+  '....obbbbllbbo..',
+  '.oooobbbbolblo..',
+  'obbbbooooooooo..',
+];
+/** Extra poses, each a full 16×12 grid. */
+const POSES: Record<string, string[]> = { sit: SIT };
+/** Where the head sits in each pose, relative to standing (for scars and one-eye marks). */
+const HEAD: Record<string, [number, number]> = { sit: [-3, 0] };
+
+export type Pose = 'stand' | 'walk' | 'sit';
 const cache = new Map<string, HTMLCanvasElement>();
 
-/** Sprite facing right (or left when flipped); frame 0/1 are the walk cycle. */
-export function catSpr(pal: string, frame = 0, flip = false): HTMLCanvasElement {
-  const k = `${pal}${frame}${flip}`;
+/** Sprite facing right (or left when flipped); frame 0/1 are the walk cycle; pose picks sit and the like. */
+export function catSpr(pal: string, frame = 0, flip = false, pose: Pose = 'stand'): HTMLCanvasElement {
+  const k = `${pal}${frame}${flip}${pose}`;
   const hit = cache.get(k);
   if (hit) return hit;
   const p = PAL[pal] ?? PAL.rusty!;
@@ -29,12 +50,13 @@ export function catSpr(pal: string, frame = 0, flip = false): HTMLCanvasElement 
   c.width = 16; c.height = 12;
   const g = c.getContext('2d')!;
   const col: Record<string, string> = { o: p.o, b: p.b, d: p.d, l: p.l, e: p.e, n: '#d77a8a' };
-  BODY.concat(LEGS[frame]!).forEach((r, y) => [...r].forEach((ch, x) => {
+  const grid = POSES[pose] ?? BODY.concat(LEGS[frame]!), [hx, hy] = HEAD[pose] ?? [0, 0];
+  grid.forEach((r, y) => [...r].forEach((ch, x) => {
     const v = col[ch];
     if (v) { g.fillStyle = v; g.fillRect(flip ? 15 - x : x, y, 1, 1); }
   }));
-  if (pal === 'clawface' || pal === 'tigerclaw') { g.fillStyle = '#d8a0a0'; g.fillRect(flip ? 3 : 12, 2, 1, 2); }
-  if (pal === 'oneeye') { g.fillStyle = p.o; g.fillRect(flip ? 4 : 11, 3, 1, 1); }
+  if (pal === 'clawface' || pal === 'tigerclaw') { g.fillStyle = '#d8a0a0'; g.fillRect(flip ? 3 - hx : 12 + hx, 2 + hy, 1, 2); }
+  if (pal === 'oneeye') { g.fillStyle = p.o; g.fillRect(flip ? 4 - hx : 11 + hx, 3 + hy, 1, 1); }
   cache.set(k, c);
   return c;
 }

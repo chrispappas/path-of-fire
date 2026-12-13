@@ -3,7 +3,7 @@ import { CATS } from './data/cats';
 import { MAPS, type MapId } from './maps';
 import { blocked, findPath, interactables, type Interactable } from './movement';
 import { flash, goalHere, knows, learnLore, say } from './progress';
-import { catSpr } from './sprites';
+import { catSpr, type Pose } from './sprites';
 import { S, reset, save, type GameState } from './state';
 import { onEnter, onMarker, stalk } from './story/scenes';
 import { talk } from './story/talk';
@@ -139,10 +139,10 @@ export function tapAt(wx: number, wy: number) {
 }
 
 /* ---------- drawing ---------- */
-function drawCat(cx: CanvasRenderingContext2D, pal: string, x: number, y: number, flip: boolean, frame: number) {
+function drawCat(cx: CanvasRenderingContext2D, pal: string, x: number, y: number, flip: boolean, frame: number, pose: Pose = 'stand') {
   cx.fillStyle = '#0005';
   cx.fillRect(Math.round(x - 6 - eng.camX), Math.round(y - 1 - eng.camY), 12, 3);
-  cx.drawImage(catSpr(pal, frame, flip), Math.round(x - 8 - eng.camX), Math.round(y - 11 - eng.camY));
+  cx.drawImage(catSpr(pal, frame, flip, pose), Math.round(x - 8 - eng.camX), Math.round(y - 11 - eng.camY));
 }
 /** The golden guide paw: four round toe beans over a rounded pad. o = outline, y = gold, h = highlight. */
 const PAW = [
@@ -182,7 +182,7 @@ export function render(cx: CanvasRenderingContext2D, now: number) {
   cx.drawImage(mapCanvas(S.map), -Math.round(camX), -Math.round(camY));
   const ents: { y: number; f: () => void }[] = [];
   const step = ((now / 180) | 0) % 2;
-  for (const n of npcList()) ents.push({ y: n.y, f: () => drawCat(cx, CATS[n.id]!.pal, n.x, n.y, n.walking ? !!n.left : S.x < n.x, n.walking ? step : 0) });
+  for (const n of npcList()) ents.push({ y: n.y, f: () => drawCat(cx, CATS[n.id]!.pal, n.x, n.y, n.walking ? !!n.left : S.x < n.x, n.walking ? step : 0, n.sit ? 'sit' : 'stand') });
   for (const p of world.prey) {
     p.t += 0.02;
     ents.push({ y: p.y, f: () => {
