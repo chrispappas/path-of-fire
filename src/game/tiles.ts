@@ -11,6 +11,29 @@ let moorGround = false;
 let drawSeason: Season = 'greenleaf';
 /** The map being drawn (set while a map canvas is built), so a tile can look at its neighbours. */
 let drawMap: MapId | null = null;
+
+/** The big landmark rocks, as unions of ellipses in tile units (cx, cy, rx, ry), so they get lumpy, non-square outlines.
+ *  Only drawn on that rock's own tiles ('h' in camp, 'g' at Fourtrees): keep each shape inside them. */
+const BIG_ROCKS: Partial<Record<MapId, [number, number, number, number][]>> = {
+  // The Highrock: a tall crown on the right, and a lower ledge stepping down to the left where Bluestar stands.
+  camp: [[15.75, 3.75, 1.2, 0.95], [15.05, 4.55, 1.05, 0.5], [16.4, 4.45, 0.6, 0.55]],
+  // The Great Rock: a broad lumpy boulder with a smaller stone leaning on its lower left.
+  forest: [[36.4, 5.2, 1.5, 1.15], [35.65, 6.35, 0.65, 0.55], [37.35, 6.25, 0.6, 0.65], [35.6, 4.8, 0.55, 0.7]],
+};
+type Paint = (x: number, y: number, w: number, h: number, c: string) => void;
+function bigRock(P: Paint, tx: number, ty: number) {
+  const blobs = drawMap ? BIG_ROCKS[drawMap] : undefined;
+  if (!blobs) return;
+  const v = (x: number, y: number) => { let m = -9; for (const [cx, cy, rx, ry] of blobs) m = Math.max(m, 1 - ((x - cx) / rx) ** 2 - ((y - cy) / ry) ** 2); return m; };
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+    const gx = tx + (x + 0.5) / 16, gy = ty + (y + 0.5) / 16, f = v(gx, gy), s = 2 / 16;
+    if (f <= 0) continue;
+    const edge = v(gx - s / 2, gy) <= 0 || v(gx + s / 2, gy) <= 0 || v(gx, gy - s / 2) <= 0 || v(gx, gy + s / 2) <= 0;
+    const lit = v(gx - s, gy - s) < f - 0.06, dark = v(gx + s, gy + s) < f - 0.06;
+    const grain = ((tx * 16 + x) * 7 + (ty * 16 + y) * 13) % 23 === 0;
+    P(x, y, 1, 1, edge ? '#3e3a34' : lit ? '#b8b4a8' : dark ? '#5e5a52' : grain ? '#76726a' : '#8e8a80');
+  }
+}
 /** Has this tree dropped its leaves? All of them in leaf-bare, about a third in leaf-fall. Pines never do. */
 const isBare = (tx: number, ty: number) => drawSeason === 'leaf-bare' || (drawSeason === 'leaf-fall' && hash(tx, ty, 5) < 0.35);
 
@@ -101,26 +124,8 @@ export function drawTile(g: CanvasRenderingContext2D, c: string, tx: number, ty:
       break;
     case 'B': grass(); blob(8, 9.5, 6, ['#1e4620', '#2f6a2e', '#3f7d36', '#5a9a48']); if (h(5) < 0.4) { P(5, 8, 1, 1, '#d8305a'); P(10, 11, 1, 1, '#d8305a'); } break;
     case 'R': grass(); blob(8, 9, 6.6, ['#3e3c38', '#66635c', '#8d8a80', '#b4b0a4']); break;
-    case 'h': base('#cdb27a', ['#b59a62']); P(0, 1, 16, 15, '#7f7b72'); P(1, 1, 14, 3, '#a8a498'); P(0, 13, 16, 3, '#5e5a52'); P(3, 6, 5, 1, '#6c6860'); P(9, 9, 4, 1, '#6c6860'); break;
-    case 'g': { // the Great Rock: one big boulder across several tiles, lit from the top left, rounded at its corners
-      const n = (dx: number, dy: number) => !!drawMap && MAPS[drawMap].get(tx + dx, ty + dy) === 'g';
-      const top = !n(0, -1), bot = !n(0, 1), lft = !n(-1, 0), rgt = !n(1, 0);
-      P(0, 0, 16, 16, '#8a867c');
-      // A few cracks and lichen spots, so it reads as stone.
-      P((h(1) * 10) | 0, 3 + ((h(2) * 9) | 0), 5, 1, '#706c62'); P(3 + ((h(3) * 8) | 0), 4 + ((h(4) * 8) | 0), 1, 3, '#706c62');
-      if (h(5) < 0.5) P((h(6) * 12) | 0, (h(7) * 12) | 0, 2, 2, '#8c9a5a');
-      if (top) { P(0, 0, 16, 3, '#b4b0a4'); P(0, 3, 16, 1, '#a09c90'); }
-      if (lft) P(0, 0, 3, 16, '#a09c90');
-      if (bot) { P(0, 12, 16, 2, '#66625a'); P(0, 14, 16, 2, '#4a4740'); }
-      if (rgt) P(13, 0, 3, 16, '#66625a');
-      // Round off the outer corners, letting the grass show through.
-      const corner = (x: number, y: number, sx: number, sy: number) => {
-        for (let i = 0; i < 3; i++) for (let j = 0; j < 3 - i; j++) P(x + sx * j, y + sy * i, 1, 1, '#4d8436');
-      };
-      if (top && lft) corner(0, 0, 1, 1); if (top && rgt) corner(15, 0, -1, 1);
-      if (bot && lft) corner(0, 15, 1, -1); if (bot && rgt) corner(15, 15, -1, -1);
-      break;
-    }
+    case 'h': base('#cdb27a', ['#b59a62']); bigRock(P, tx, ty); break; // the Highrock
+    case 'g': grass(); bigRock(P, tx, ty); break; // the Great Rock at Fourtrees
     case 'c': // cave rock wall: dark, with faint ledges
       P(0, 0, 16, 16, '#2a2630'); P((h(1) * 10) | 0, (h(2) * 14) | 0, 6, 1, '#3a3642'); P((h(3) * 10) | 0, (h(4) * 14) | 0, 4, 1, '#1a1720');
       break;
