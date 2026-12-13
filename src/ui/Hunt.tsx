@@ -20,7 +20,7 @@ function draw(hc: CanvasRenderingContext2D, s: HuntSession, now: number) {
   if (s.bad > 0) { hc.fillStyle = '#fff'; hc.fillRect(qx - 2, qy - 8 - s.bad * 2, 2, 4); }
   if (s.msgUntil > now) {
     hc.fillStyle = '#000a'; hc.fillRect(50, 4, 100, 14);
-    hc.fillStyle = '#fff'; hc.font = '10px "Pixelify Sans",sans-serif'; hc.textAlign = 'center'; hc.fillText(s.msg, 100, 14);
+    hc.fillStyle = '#fff'; hc.font = '10px "Jersey 15",sans-serif'; hc.textAlign = 'center'; hc.fillText(s.msg, 100, 14);
   }
 }
 
