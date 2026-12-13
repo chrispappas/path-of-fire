@@ -23,6 +23,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 #cv{display:block;flex:none;image-rendering:pixelated;image-rendering:crisp-edges;cursor:pointer}
 #banner{position:absolute;left:50%;top:10%;transform:translateX(-50%);background:#0009;border:2px solid var(--edge);padding:4px 16px;border-radius:4px;font-weight:700;font-size:20px;opacity:0;transition:opacity .4s;pointer-events:none;white-space:nowrap}
 #act{position:absolute;right:10px;bottom:10px;background:var(--fire);color:#2a1200;border:3px solid #fff4d0;border-radius:30px;padding:8px 18px;font-weight:700;min-height:48px;box-shadow:0 3px 0 #0008}
+/* Cat name tags, placed each frame by Stage. */
+.tags{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:2}
+.tags div{position:absolute;left:0;top:0;padding:0 6px;font-size:17px;line-height:1.2;color:#fff8e0;background:#0009;border-radius:4px;white-space:nowrap}
 #act.left{right:auto;left:10px}
 .stick{position:absolute;bottom:22px;width:128px;height:128px;border-radius:50%;background:#0006;border:3px solid #e9d9a680;display:grid;place-items:center;touch-action:none;z-index:4}
 .stick.left{left:22px}.stick.right{right:22px}

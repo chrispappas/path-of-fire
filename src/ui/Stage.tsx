@@ -4,6 +4,8 @@ import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { cam, eng, interact, render, tapAt, update } from '../game/engine';
 import { nearest } from '../game/movement';
+import { catName } from '../game/progress';
+import { npcList } from '../game/world';
 import { VH, VW, setView } from '../game/util';
 import { dialogCtl } from './Dialogue';
 import { Joystick } from './Joystick';
@@ -16,6 +18,7 @@ const scaleFor = (w: number, h: number) => Math.max(2, Math.floor(Math.min(w, h)
 export function Stage({ children }: { children?: ComponentChildren }) {
   const box = useRef<HTMLDivElement>(null);
   const ref = useRef<HTMLCanvasElement>(null);
+  const tags = useRef<HTMLDivElement>(null);
   const [act, setAct] = useState<string | null>(null);
   const [css, setCss] = useState({ w: 0, h: 0 });
 
@@ -36,11 +39,26 @@ export function Stage({ children }: { children?: ComponentChildren }) {
 
   useEffect(() => {
     const cx = ref.current!.getContext('2d')!;
+    /** Name tags are HTML, not canvas, so they stay sharp at any scale. Reuses one div per cat. */
+    const placeTags = () => {
+      const layer = tags.current!, c = ref.current!;
+      const k = c.clientWidth / VW, offX = c.offsetLeft;
+      const cats = store.screen === 'play' ? npcList() : [];
+      while (layer.children.length < cats.length) layer.appendChild(document.createElement('div'));
+      [...layer.children].forEach((el, i) => {
+        const n = cats[i], d = el as HTMLDivElement;
+        const sx = n ? n.x - eng.camX : -99, sy = n ? n.y - eng.camY : -99;
+        if (!n || sx < -20 || sx > VW + 20 || sy < 0 || sy > VH + 20) { d.style.display = 'none'; return; }
+        d.style.display = '';
+        if (d.textContent !== catName(n.id)) d.textContent = catName(n.id);
+        d.style.transform = `translate(${Math.round(offX + sx * k)}px, ${Math.round((sy - 13) * k)}px) translate(-50%, -100%)`;
+      });
+    };
     let last = performance.now(), raf = 0, label: string | null = null;
     const frame = (now: number) => {
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
-      update(dt); cam(); render(cx, now);
+      update(dt); cam(); render(cx, now); placeTags();
       const n = eng.busy || store.screen !== 'play' ? null : nearest();
       const l = n?.label ?? null;
       if (l !== label) { label = l; setAct(l); }
@@ -59,6 +77,7 @@ export function Stage({ children }: { children?: ComponentChildren }) {
   return (
     <div id="stage" ref={box}>
       <canvas id="cv" ref={ref} style={{ width: css.w + 'px', height: css.h + 'px' }} onPointerDown={onDown} />
+      <div class="tags" ref={tags} aria-hidden="true" />
       <div id="banner" style={{ opacity: store.banner ? 1 : 0 }}>{store.banner}</div>
       {act && !store.dialog && <button id="act" class={settings.stick === 'right' ? 'left' : ''} onClick={() => void interact(nearest())}>{act}</button>}
       {settings.stick !== 'off' && !store.dialog && store.screen === 'play' && <Joystick side={settings.stick} />}

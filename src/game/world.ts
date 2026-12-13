@@ -46,7 +46,7 @@ export const NPCS: NpcDef[] = [
   { id: 'longtail', map: 'camp', p: [19, 14], when: () => true },
   { id: 'whitestorm', map: 'camp', p: [22, 8], when: () => true },
   { id: 'sandpaw', map: 'camp', p: [16, 15], when: () => true },
-  { id: 'dustpaw', map: 'camp', p: [17, 16], when: () => true },
+  { id: 'dustpaw', map: 'camp', p: [18, 17], when: () => true },
   { id: 'frostfur', map: 'camp', p: [20, 17], when: () => true },
   { id: 'lionheart', map: 'forest', p: [29, 33], when: () => s() === 20 },
   { id: 'graypaw', map: 'forest', p: [31, 33], when: () => s() === 20 },
