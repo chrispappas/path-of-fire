@@ -143,14 +143,31 @@ function drawCat(cx: CanvasRenderingContext2D, pal: string, x: number, y: number
   cx.fillRect(Math.round(x - 6 - eng.camX), Math.round(y - 1 - eng.camY), 12, 3);
   cx.drawImage(catSpr(pal, frame, flip), Math.round(x - 8 - eng.camX), Math.round(y - 11 - eng.camY));
 }
+/** The golden guide paw: four round toe beans over a rounded pad. o = outline, y = gold, h = highlight. */
+const PAW = [
+  '......oo...oo......',
+  '.....oyyo.oyyo.....',
+  '....oyhyyoyhyyo....',
+  '....oyyyyoyyyyo....',
+  '..oo.oyyo.oyyo.oo..',
+  '.oyyo.oo...oo.oyyo.',
+  'oyhyyo.......oyhyyo',
+  'oyyyyo.......oyyyyo',
+  '.oyyo.........oyyo.',
+  '..oo..ooooooo..oo..',
+  '.....ohyyyyyyo.....',
+  '....ohyyyyyyyyo....',
+  '...oyyyyyyyyyyyo...',
+  '...oyyyyyyyyyyyo...',
+  '....oyyyyyyyyyo....',
+  '.....ooooooooo.....',
+];
+const PAW_C: Record<string, string> = { o: '#3a1a00', y: '#ffd24a', h: '#fff4b8' };
 function paw(cx: CanvasRenderingContext2D, x: number, y: number) {
-  x = Math.round(x); y = Math.round(y);
-  cx.fillStyle = '#3a1a00'; cx.fillRect(x - 4, y - 1, 9, 7);
-  cx.fillStyle = '#ffd24a'; cx.fillRect(x - 3, y, 7, 5);
-  for (const [a, b] of [[-4, -4], [-1, -5], [2, -5], [5, -4]] as const) {
-    cx.fillStyle = '#3a1a00'; cx.fillRect(x + a - 1, y + b - 1, 4, 4);
-    cx.fillStyle = '#ffd24a'; cx.fillRect(x + a, y + b, 2, 2);
-  }
+  x = Math.round(x) - 9; y = Math.round(y) - 12;
+  PAW.forEach((row, r) => [...row].forEach((ch, c) => {
+    if (ch !== '.') { cx.fillStyle = PAW_C[ch]; cx.fillRect(x + c, y + r, 1, 1); }
+  }));
 }
 /** Cats that walk behind you at some story steps: [cat id, how far back in the trail]. */
 function followers(): [string, number][] {
