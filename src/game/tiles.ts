@@ -81,12 +81,15 @@ export function drawTile(g: CanvasRenderingContext2D, c: string, tx: number, ty:
 
 const rendered = new Map<MapId, HTMLCanvasElement>();
 /** A great oak (Fourtrees): a wide olive canopy with acorns, over a thick, rooted trunk. */
-function greatOak(g: CanvasRenderingContext2D, tx: number, ty: number) {
+function greatOak(g: CanvasRenderingContext2D, tx: number, ty: number, part: 'trunk' | 'canopy') {
   const X = tx * T, Y = ty * T, h = (i: number) => hash(tx, ty, i);
   const P = (x: number, y: number, w: number, hh: number, col: string) => { g.fillStyle = col; g.fillRect(X + x, Y + y, w, hh); };
   // Trunk and roots
+  if (part === 'trunk') {
   P(4, 2, 8, 14, '#2a180c'); P(5, 2, 6, 14, '#5a3a1e'); P(6, 3, 2, 12, '#74502a');
   P(1, 13, 4, 3, '#2a180c'); P(2, 14, 3, 2, '#5a3a1e'); P(11, 13, 4, 3, '#2a180c'); P(11, 14, 3, 2, '#5a3a1e');
+    return;
+  }
   // Canopy: three overlapping lobes, so it reads as a broad oak rather than a round forest tree.
   const lobes: [number, number, number][] = [[8, -6, 13], [-1, -1, 9], [17, -1, 9]];
   const cols = ['#1f2a0e', '#3e5a1c', '#5f8228', '#8fb23e'];
@@ -105,6 +108,21 @@ function greatOak(g: CanvasRenderingContext2D, tx: number, ty: number) {
   for (let i = 0; i < 9; i++) P(((h(i + 70) * 30) | 0) - 6, ((h(i + 90) * 18) | 0) - 14, 2, 2, '#9a6a2a');
 }
 
+const overhead = new Map<MapId, HTMLCanvasElement | null>();
+/** What's drawn over the cats (great oak canopies), or null if the map has none. */
+export function overheadCanvas(id: MapId): HTMLCanvasElement | null {
+  if (!overhead.has(id)) {
+    const m = MAPS[id];
+    let c: HTMLCanvasElement | null = null;
+    for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) if (m.get(x, y) === 'O') {
+      if (!c) { c = document.createElement('canvas'); c.width = m.w * T; c.height = m.h * T; }
+      greatOak(c.getContext('2d')!, x, y, 'canopy');
+    }
+    overhead.set(id, c);
+  }
+  return overhead.get(id)!;
+}
+
 export function mapCanvas(id: MapId): HTMLCanvasElement {
   let c = rendered.get(id);
   if (!c) {
@@ -113,8 +131,7 @@ export function mapCanvas(id: MapId): HTMLCanvasElement {
     c.width = m.w * T; c.height = m.h * T;
     const g = c.getContext('2d')!;
     for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) drawTile(g, m.get(x, y), x, y);
-    // Great oaks are drawn after the tiles so their canopies can spread over the grass around them.
-    for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) if (m.get(x, y) === 'O') greatOak(g, x, y);
+    for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) if (m.get(x, y) === 'O') greatOak(g, x, y, 'trunk');
     rendered.set(id, c);
   }
   return c;

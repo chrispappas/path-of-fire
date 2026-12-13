@@ -7,7 +7,7 @@ import { catSpr } from './sprites';
 import { S, reset, save, type GameState } from './state';
 import { onEnter, onMarker, stalk } from './story/scenes';
 import { talk } from './story/talk';
-import { mapCanvas } from './tiles';
+import { mapCanvas, overheadCanvas } from './tiles';
 import { T, VH, VW, clamp, tp, wait } from './util';
 import { MARKERS, PREY, camFocus, npcList, syncPrey, world, type Marker } from './world';
 import { store } from '../ui/store';
@@ -200,6 +200,8 @@ export function render(cx: CanvasRenderingContext2D, now: number) {
   ents.sort((a, b) => a.y - b.y).forEach((e) => e.f());
 
   // Guide: a bobbing paw over the goal, or an arrow at the screen edge pointing to it.
+  const over = overheadCanvas(S.map);
+  if (over) cx.drawImage(over, -Math.round(camX), -Math.round(camY));
   const g = eng.busy ? null : goalHere();
   if (g) {
     const sx = g.x - camX, sy = g.y - camY;
