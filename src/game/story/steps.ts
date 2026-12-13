@@ -14,6 +14,7 @@ import { B2CH3 } from './book2/ch3';
 import { B2CH4 } from './book2/ch4';
 import { B2CH5 } from './book2/ch5';
 import { B2CH6 } from './book2/ch6';
+import { B3CH1 } from './book3/ch1';
 
 export interface Spot { map: MapId; x: number; y: number }
 type Run = () => Promise<unknown>;
@@ -64,7 +65,7 @@ export interface Step {
 export type StepTable = Record<number, Step>;
 
 // Every book and chapter, in story order.
-const books = () => [BOOK1, B2CH1, B2CH2, B2CH3, B2CH4, B2CH5, B2CH6];
+const books = () => [BOOK1, B2CH1, B2CH2, B2CH3, B2CH4, B2CH5, B2CH6, B3CH1];
 let table: StepTable | null = null;
 // Built on first use (not at import), so book files can import scene and progress code freely.
 const all = () => (table ??= Object.assign({}, ...books().map((b) => b())) as StepTable);

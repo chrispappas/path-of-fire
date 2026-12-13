@@ -119,6 +119,14 @@ describe('book 2', () => {
     S.map = 'camp'; await talk('cinderpaw'); expect(S.step).toBe(153);
     await talk('bluestar'); expect(S.step).toBe(154);
   });
+  test('book 3 chapter 1: Silverstream', async () => {
+    store.autoChoice = () => 0;
+    S.step = 200; S.name = 'Fireheart'; S.map = 'camp';
+    await talk('graypaw'); expect(S.step).toBe(201);
+    S.map = 'forest'; await onMarker('sunning'); expect(S.step).toBe(202);
+    S.map = 'camp'; await talk('bluestar'); expect(S.step).toBe(203);
+    S.map = 'forest'; await onMarker('sunning'); expect(S.step).toBe(210);
+  });
 });
 
 describe('maps', () => {

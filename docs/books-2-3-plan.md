@@ -19,7 +19,7 @@ Starts from the book 1 end screen ("Begin Book 2"). Sandpaw and Dustpaw are warr
 - [x] **Ch 6 · Tigerclaw's plot (150–154).** Cinderpaw is hurt on the Thunderpath (meant for Bluestar). She becomes Yellowfang's apprentice. Book end screen.
 
 ## Book 3, *Forest of Secrets* (steps 200–280)
-- [ ] **Ch 1 · Silverstream (200–).** Silverstream's kits are coming; flood season. Written gently: she dies; the kits live and go with Graystripe's choice.
+- [x] **Ch 1 · Silverstream (200–203).** Silverstream's kits are coming; flood season. Written gently: she dies; the kits live and go with Graystripe's choice.
 - [ ] **Ch 2 · Graystripe leaves (220–).** He goes to RiverClan with his kits; friendship choices affect flavour only.
 - [ ] **Ch 3 · Ravenpaw's story (240–).** Trip to Barley's barn; Ravenpaw finally tells the whole truth about Redtail.
 - [ ] **Ch 4 · Mothermouth / Highstones (250–).** Cave map. Bluestar shares tongues with StarClan.

@@ -5,6 +5,7 @@ import { MOVES } from '../game/data/combat';
 import { LORE } from '../game/data/lore';
 import { catName } from '../game/progress';
 import { book2 } from '../game/story/book2/ch1';
+import { book3 } from '../game/story/book3/ch1';
 import { SEASON_NAME } from '../game/seasons';
 import { seasonOf } from '../game/story/steps';
 import { catSpr } from '../game/sprites';
@@ -33,11 +34,12 @@ function End() {
   return <div>
     <h1>{S.step >= 154 ? 'Fire and Ice' : 'Fireheart'}</h1>
     <p>{S.step >= 154
-      ? 'You have finished Book 2. WindClan is home, Cinderpelt has found her path, and you have seen the darkness in Tigerclaw’s heart. Book 3 is on its way.'
+      ? 'You have finished Book 2. WindClan is home, Cinderpaw has found her path, and you have seen the darkness in Tigerclaw’s heart.'
       : 'You have finished the first part of the story. Rusty the kittypet is gone. In his place stands Fireheart, warrior of ThunderClan.'}</p>
     <p>{st >= 4 ? 'Bluestar trusts you deeply, Graystripe would follow you anywhere, and even Yellowfang has a soft spot for you (not that she’d admit it).'
       : st >= 2 ? 'Your Clanmates are starting to forget you were ever a kittypet. Most of them, anyway.'
       : 'Some cats still whisper “kittypet” behind your back. You’ll prove them wrong.'}</p>
+    {S.step >= 154 && S.step < 200 && <button class="btn" onClick={() => { void book3(); }}>Begin Book 3: <i>Forest of Secrets</i></button>}
     {S.step < 100 && <button class="btn" onClick={() => { void book2(); }}>Begin Book 2: <i>Fire and Ice</i></button>}
     <button class="btn" onClick={close}>Keep exploring camp</button>
   </div>;
