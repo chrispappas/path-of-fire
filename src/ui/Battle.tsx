@@ -52,7 +52,7 @@ export function Battle({ s }: { s: BattleSession }) {
     <div class="ov"><div class="inner">
       <div class="bars">
         <div><div class="n"><span>{S.name} · Lv {S.lvl}</span><span>{Math.max(0, S.hp)}/{S.max}</span></div><div class="bar"><i style={{ width: pct(S.hp, S.max) }} /></div></div>
-        <div><div class="n"><span>{s.F.name}</span><span>{Math.max(0, s.F.hp)}/{s.F.max}</span></div><div class="bar foe"><i style={{ width: pct(s.F.hp, s.F.max) }} /></div></div>
+        <div><div class="n"><span>{s.Name}</span><span>{Math.max(0, s.F.hp)}/{s.F.max}</span></div><div class="bar foe"><i style={{ width: pct(s.F.hp, s.F.max) }} /></div></div>
       </div>
       <canvas id="bcv" ref={ref} width={240} height={110} />
       <div id="blog">{s.log}</div>

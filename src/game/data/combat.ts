@@ -1,6 +1,7 @@
 // Battle moves and opponents. Player moves are learned through the story (see story/).
 export interface Move { n: string; pow?: number; acc?: number; self?: boolean; d?: string }
-export interface Foe { name: string; pal: string; max: number; str: number; agi: number; def: number; xp: number; moves: string[] }
+/** cat: the CATS id, if this foe is a named cat. stranger: what you call them before you've met (lower case). */
+export interface Foe { name: string; cat?: string; stranger?: string; pal: string; max: number; str: number; agi: number; def: number; xp: number; moves: string[] }
 
 export const MOVES: Record<string, Move> = {
   scratch: { n: 'Scratch', pow: 6, acc: 95, d: 'A quick swipe of claws.' },
@@ -14,10 +15,10 @@ export const MOVES: Record<string, Move> = {
 };
 
 export const FOES: Record<string, Foe> = {
-  graypaw: { name: 'Graypaw', pal: 'graypaw', max: 24, str: 5, agi: 5, def: 4, xp: 14, moves: ['scratch', 'tackle', 'pounce'] },
-  graypaw2: { name: 'Graypaw', pal: 'graypaw', max: 34, str: 6, agi: 6, def: 5, xp: 16, moves: ['scratch', 'tackle', 'pounce'] },
-  longtail: { name: 'Longtail', pal: 'longtail', max: 30, str: 6, agi: 5, def: 5, xp: 18, moves: ['scratch', 'tackle', 'taunt'] },
-  yellowfang: { name: 'Yellowfang', pal: 'yellowfang', max: 40, str: 8, agi: 3, def: 6, xp: 26, moves: ['scratch', 'crush', 'hiss'] },
+  graypaw: { name: 'Graypaw', cat: 'graypaw', stranger: 'the gray cat', pal: 'graypaw', max: 24, str: 5, agi: 5, def: 4, xp: 14, moves: ['scratch', 'tackle', 'pounce'] },
+  graypaw2: { name: 'Graypaw', cat: 'graypaw', stranger: 'the gray cat', pal: 'graypaw', max: 34, str: 6, agi: 6, def: 5, xp: 16, moves: ['scratch', 'tackle', 'pounce'] },
+  longtail: { name: 'Longtail', cat: 'longtail', stranger: 'the pale tabby', pal: 'longtail', max: 30, str: 6, agi: 5, def: 5, xp: 18, moves: ['scratch', 'tackle', 'taunt'] },
+  yellowfang: { name: 'Yellowfang', cat: 'yellowfang', stranger: 'the matted she-cat', pal: 'yellowfang', max: 40, str: 8, agi: 3, def: 6, xp: 26, moves: ['scratch', 'crush', 'hiss'] },
   sc: { name: 'ShadowClan warrior', pal: 'shadow', max: 44, str: 9, agi: 6, def: 6, xp: 30, moves: ['scratch', 'tackle', 'pounce'] },
-  clawface: { name: 'Clawface', pal: 'clawface', max: 62, str: 10, agi: 7, def: 7, xp: 45, moves: ['scratch', 'pounce', 'crush', 'hiss'] },
+  clawface: { name: 'Clawface', cat: 'clawface', stranger: 'the scarred tom', pal: 'clawface', max: 62, str: 10, agi: 7, def: 7, xp: 45, moves: ['scratch', 'pounce', 'crush', 'hiss'] },
 };

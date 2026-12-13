@@ -1,7 +1,7 @@
 // Turn-based battle rules. A BattleSession is shown by ui/Battle.tsx; story code awaits battle().
 import { CATS } from './data/cats';
 import { FOES, MOVES, type Foe } from './data/combat';
-import { gainXP } from './progress';
+import { gainXP, knows } from './progress';
 import { S } from './state';
 import { wait } from './util';
 import { store } from '../ui/store';
@@ -27,7 +27,7 @@ export class BattleSession {
     const f = FOES[foeId]!;
     this.F = { ...f, hp: f.max };
     S.hp = S.max;
-    this.log = opt.intro ?? `${f.name} faces you, fur bristling. Choose your move.`;
+    this.log = opt.intro ?? `${this.Name} faces you, fur bristling. Choose your move.`;
   }
 
   private hits(atk: { agi: number }, def: { agi: number }, acc: number, defBuff: Buffs) {
@@ -36,6 +36,10 @@ export class BattleSession {
   private dmg(pow: number, a: { str: number }, d: { def: number }, weak?: boolean) {
     return Math.max(1, Math.round((pow + a.str * 0.7) * (8 / (8 + d.def)) * (0.85 + Math.random() * 0.3) * (weak ? 0.5 : 1)));
   }
+  /** The foe's name, or a description if you haven't met them; `Name` is for the start of a sentence. */
+  get name() { const f = this.F; return f.cat && f.stranger && !knows(f.cat) ? f.stranger : f.name; }
+  get Name() { return this.name[0]!.toUpperCase() + this.name.slice(1); }
+
   private say(t: string) { this.log = t; store.emit(); }
 
   /** The player's move (a move id or 'herb'), then the foe's reply. */
@@ -53,7 +57,7 @@ export class BattleSession {
       this.say('You crouch low, ready to duck and twist away.');
     } else if (m === 'hiss') {
       fB.weak = true;
-      this.say(`You fluff out your fur and hiss. ${F.name} hesitates!`);
+      this.say(`You fluff out your fur and hiss. ${this.Name} hesitates!`);
     } else {
       const mv = MOVES[m]!;
       if (this.hits(S, F, mv.acc!, fB)) {
@@ -61,7 +65,7 @@ export class BattleSession {
         if (m === 'bellyrake' && F.last === 'pounce') { d = Math.round(d * 1.5); pre = 'Perfect timing! '; }
         F.hp -= d; fx.shakeF = 6; fx.flashF = performance.now() + 400;
         this.say(`${pre}Your ${mv.n.toLowerCase()} hits for ${d}!`);
-      } else this.say(`${F.name} dodges your ${mv.n.toLowerCase()}!`);
+      } else this.say(`${this.Name} dodges your ${mv.n.toLowerCase()}!`);
       pB.weak = false;
     }
     await wait(750);
@@ -76,13 +80,13 @@ export class BattleSession {
 
     const fm = F.moves[(Math.random() * F.moves.length) | 0]!, mv = MOVES[fm]!;
     F.last = fm; fB.ev = false;
-    if (fm === 'hiss') { pB.weak = true; this.say(`${F.name} arches and spits. You flinch: your next attack will be weaker.`); }
-    else if (fm === 'taunt') this.say(`${F.name} sneers: “Is that all, kittypet?”`);
+    if (fm === 'hiss') { pB.weak = true; this.say(`${this.Name} arches and spits. You flinch: your next attack will be weaker.`); }
+    else if (fm === 'taunt') this.say(`${this.Name} sneers: “Is that all, kittypet?”`);
     else if (this.hits(F, S, mv.acc!, pB)) {
       const d = this.dmg(mv.pow!, F, S, fB.weak);
       S.hp -= d; fx.shakeP = 6; fx.flashP = performance.now() + 400;
-      this.say(`${F.name} uses ${mv.n.toLowerCase()}! You take ${d}.`);
-    } else this.say(`${F.name}’s ${mv.n.toLowerCase()} misses${pB.ev ? ' as you twist away!' : '!'}`);
+      this.say(`${this.Name} uses ${mv.n.toLowerCase()}! You take ${d}.`);
+    } else this.say(`${this.Name}’s ${mv.n.toLowerCase()} misses${pB.ev ? ' as you twist away!' : '!'}`);
     fB.weak = false;
     await wait(750);
     if (S.hp <= 0) return this.finish(false);
@@ -92,7 +96,7 @@ export class BattleSession {
 
   private finish(win: boolean) {
     if (!win) { this.lost = true; this.lock = false; this.say('You are knocked off your paws...'); return; }
-    this.say(`${this.F.name} backs away. You win!`);
+    this.say(`${this.Name} backs away. You win!`);
     setTimeout(async () => {
       store.set({ battle: null });
       S.hp = S.max;
@@ -103,7 +107,7 @@ export class BattleSession {
 
   retry() {
     this.F.hp = this.F.max; S.hp = S.max; this.pB = {}; this.fB = {}; this.lost = false; this.lock = false;
-    this.say(`You shake out your fur and face ${this.F.name} again.`);
+    this.say(`You shake out your fur and face ${this.name} again.`);
   }
   giveUp() { S.hp = S.max; store.set({ battle: null }); this.done('lose'); }
 }
