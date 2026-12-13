@@ -102,12 +102,23 @@ export function drawTile(g: CanvasRenderingContext2D, c: string, tx: number, ty:
     case 'B': grass(); blob(8, 9.5, 6, ['#1e4620', '#2f6a2e', '#3f7d36', '#5a9a48']); if (h(5) < 0.4) { P(5, 8, 1, 1, '#d8305a'); P(10, 11, 1, 1, '#d8305a'); } break;
     case 'R': grass(); blob(8, 9, 6.6, ['#3e3c38', '#66635c', '#8d8a80', '#b4b0a4']); break;
     case 'h': base('#cdb27a', ['#b59a62']); P(0, 1, 16, 15, '#7f7b72'); P(1, 1, 14, 3, '#a8a498'); P(0, 13, 16, 3, '#5e5a52'); P(3, 6, 5, 1, '#6c6860'); P(9, 9, 4, 1, '#6c6860'); break;
-    case 'Z': { // stepping stones: river water with a flat stone in the middle
-      P(0, 0, 16, 16, '#3572a6'); P(1, 3, 4, 1, '#6aa8d8'); P(11, 12, 4, 1, '#6aa8d8');
-      const o = (h(3) * 3) | 0;
-      P(3 + o, 5, 9, 7, '#3e3c38'); P(4 + o, 4, 7, 9, '#3e3c38');
-      P(4 + o, 5, 7, 6, '#8d8a80'); P(5 + o, 5, 4, 2, '#b4b0a4'); P(4 + o, 10, 7, 1, '#66635c');
-      P(3 + o, 12, 9, 1, '#6aa8d8'); // ripple where water runs past
+    case 'Z': { // stepping stones: two small, uneven, rounded stones; at the banks in leaf-bare they sit in shore ice
+      const wet = (t: string) => t === 'W' || t === 'Z';
+      const edge = drawSeason === 'leaf-bare' && drawMap && wet(MAPS[drawMap].get(tx - 1, ty)) !== wet(MAPS[drawMap].get(tx + 1, ty));
+      if (edge) {
+        const open = wet(MAPS[drawMap!].get(tx + 1, ty)) ? 15 : 0; // the side facing open water
+        P(0, 0, 16, 16, '#c4d8e2'); P(2, 2, 3, 1, '#a6c0ce'); P(10, 13, 3, 1, '#a6c0ce'); P(open, 0, 1, 16, '#7a9cb2');
+      } else { P(0, 0, 16, 16, '#3572a6'); P(1, 2, 4, 1, '#6aa8d8'); P(10, 13, 4, 1, '#6aa8d8'); }
+      const stone = (cx0: number, cy0: number, r: number) => {
+        for (let y = -r; y <= r; y++) for (let x = -r - 1; x <= r + 1; x++) {
+          const d = (x * x) / ((r + 0.8) * (r + 0.8)) + (y * y) / (r * r);
+          if (d > 1) continue;
+          P(cx0 + x, cy0 + y, 1, 1, d > 0.6 ? '#4a4740' : y < 0 && x < 1 ? '#b4b0a4' : '#8d8a80');
+        }
+        if (!edge) P(cx0 - r, cy0 + r + 1, r * 2 + 1, 1, '#6aa8d8'); // ripple
+      };
+      stone(4 + ((h(1) * 3) | 0), 5 + ((h(2) * 3) | 0), 1 + ((h(3) * 2) | 0));
+      stone(10 + ((h(4) * 3) | 0), 9 + ((h(5) * 3) | 0), 2 + ((h(6) * 2) | 0));
       break;
     }
     case 'W':
