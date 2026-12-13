@@ -80,6 +80,31 @@ export function drawTile(g: CanvasRenderingContext2D, c: string, tx: number, ty:
 }
 
 const rendered = new Map<MapId, HTMLCanvasElement>();
+/** A great oak (Fourtrees): a wide olive canopy with acorns, over a thick, rooted trunk. */
+function greatOak(g: CanvasRenderingContext2D, tx: number, ty: number) {
+  const X = tx * T, Y = ty * T, h = (i: number) => hash(tx, ty, i);
+  const P = (x: number, y: number, w: number, hh: number, col: string) => { g.fillStyle = col; g.fillRect(X + x, Y + y, w, hh); };
+  // Trunk and roots
+  P(4, 2, 8, 14, '#2a180c'); P(5, 2, 6, 14, '#5a3a1e'); P(6, 3, 2, 12, '#74502a');
+  P(1, 13, 4, 3, '#2a180c'); P(2, 14, 3, 2, '#5a3a1e'); P(11, 13, 4, 3, '#2a180c'); P(11, 14, 3, 2, '#5a3a1e');
+  // Canopy: three overlapping lobes, so it reads as a broad oak rather than a round forest tree.
+  const lobes: [number, number, number][] = [[8, -6, 13], [-1, -1, 9], [17, -1, 9]];
+  const cols = ['#1f2a0e', '#3e5a1c', '#5f8228', '#8fb23e'];
+  for (let y = -20; y < 10; y++) for (let x = -11; x < 28; x++) {
+    let best = -1, k = 0;
+    for (const [cx, cy, r] of lobes) {
+      const dx = x + 0.5 - cx, dy = y + 0.5 - cy, d = Math.hypot(dx, dy);
+      if (d >= r) continue;
+      const kk = d > r - 1.2 ? 0 : dx + dy < -r * 0.45 ? 3 : dx + dy < r * 0.3 ? 2 : 1;
+      if (best < 0 || kk > k) { best = 1; k = kk; }
+    }
+    if (best < 0) continue;
+    if (k > 1 && h(x * 40 + y + 500) < 0.18) k--;
+    P(x, y, 1, 1, cols[k]!);
+  }
+  for (let i = 0; i < 9; i++) P(((h(i + 70) * 30) | 0) - 6, ((h(i + 90) * 18) | 0) - 14, 2, 2, '#9a6a2a');
+}
+
 export function mapCanvas(id: MapId): HTMLCanvasElement {
   let c = rendered.get(id);
   if (!c) {
@@ -88,6 +113,8 @@ export function mapCanvas(id: MapId): HTMLCanvasElement {
     c.width = m.w * T; c.height = m.h * T;
     const g = c.getContext('2d')!;
     for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) drawTile(g, m.get(x, y), x, y);
+    // Great oaks are drawn after the tiles so their canopies can spread over the grass around them.
+    for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) if (m.get(x, y) === 'O') greatOak(g, x, y);
     rendered.set(id, c);
   }
   return c;
