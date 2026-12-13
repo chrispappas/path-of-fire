@@ -1,0 +1,8 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "path-of-fire",
+  "compatibility_date": "2026-12-12",
+  // Static assets only: Vite builds into dist/, no Worker script.
+  "assets": { "directory": "./dist" },
+  "workers_dev": true
+}

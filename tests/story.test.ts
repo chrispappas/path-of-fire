@@ -1,0 +1,69 @@
+// Plays book 1 from start to finish with every dialog, battle and hunt answered instantly.
+import { beforeEach, describe, expect, test } from 'vitest';
+import { findPath } from '../src/game/movement';
+import { MAPS, type MapId } from '../src/game/maps';
+import { S, fresh, reset } from '../src/game/state';
+import { onEnter, onMarker, stalk } from '../src/game/story/scenes';
+import { talk } from '../src/game/story/talk';
+import { setSpeed, tp } from '../src/game/util';
+import { MARKERS, NPCS, world } from '../src/game/world';
+import { store } from '../src/ui/store';
+
+beforeEach(() => {
+  setSpeed(0);
+  store.auto = true;
+  store.transcript = [];
+  world.prey = [];
+  reset(fresh());
+});
+
+/** Walk the whole story the way a player would, choosing answers with `pickChoice`. */
+async function playBook1(pickChoice: (c: string[]) => number) {
+  store.autoChoice = pickChoice;
+  const at = (map: MapId) => { S.map = map; };
+  await talk('smudge'); expect(S.step).toBe(1);
+  await onMarker('woods'); expect(S.step).toBe(2);
+  await stalk(world.prey[0]!); expect([S.step, S.map, S.name]).toEqual([11, 'camp', 'Firepaw']);
+  for (const id of ['graypaw', 'ravenpaw', 'spottedleaf', 'tigerclaw', 'elders']) await talk(id);
+  expect(S.step).toBe(12);
+  await talk('lionheart'); expect(S.step).toBe(20);
+  at('forest'); await talk('lionheart');
+  for (const m of ['snake', 'sunning', 'tallpines', 'fourtrees', 'sandy']) await onMarker(m);
+  expect(S.step).toBe(21);
+  at('camp'); await talk('ravenpaw');
+  if (S.step === 21) await talk('bluestar'); // the "tell Bluestar" branch
+  expect(S.step).toBe(30);
+  S.caught = 3; await talk('elders'); expect(S.step).toBe(31);
+  at('forest'); await onMarker('tallpines'); expect([S.step, S.map]).toEqual([32, 'camp']);
+  await talk('spottedleaf'); S.flags.ygPrey = 1; await talk('yellowfang'); expect(S.step).toBe(40);
+  await talk('graypaw'); expect(S.step).toBe(41);
+  at('forest'); await onMarker('fourtrees'); expect([S.step, S.map]).toEqual([42, 'forest']);
+  at('camp'); await onEnter(); expect(S.step).toBe(50);
+  at('forest'); await onMarker('shadowborder'); expect([S.step, S.map]).toEqual([70, 'camp']);
+  await talk('bluestar');
+  expect([S.step, S.name, S.flags.graystripe]).toEqual([80, 'Fireheart', 1]);
+  expect(S.moves).toEqual(expect.arrayContaining(['pounce', 'hiss', 'bellyrake']));
+}
+
+describe('book 1', () => {
+  test('plays through taking the first answer every time', async () => {
+    await playBook1(() => 0);
+    expect(S.flags.told).toBe('blue');
+  });
+  test('plays through taking the last answer every time', async () => {
+    await playBook1((c) => c.length - 1);
+    expect(S.flags.told).toBe('gray');
+  });
+});
+
+describe('maps', () => {
+  const spawn: Record<MapId, [number, number]> = { garden: [4, 7], forest: [32, 25], camp: [15, 18] };
+  test('every place and every cat can be walked to', () => {
+    for (const map of Object.keys(MAPS) as MapId[]) {
+      const [sx, sy] = spawn[map];
+      const targets = [...MARKERS[map].map((m) => [m.x, m.y]), ...NPCS.filter((n) => n.map === map && typeof n.p !== 'function').map((n) => n.p as [number, number])];
+      for (const [x, y] of targets) expect(findPath(map, sx, sy, Math.floor(x!), Math.floor(y!)), `${map} ${x},${y}`).not.toBeNull();
+    }
+    expect(tp(0, 0)).toEqual([8, 8]);
+  });
+});

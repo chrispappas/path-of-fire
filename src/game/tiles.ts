@@ -1,0 +1,94 @@
+// Tile pixel art. Each map is drawn once into an offscreen canvas, the first time it is needed.
+import { MAPS, type MapId } from './maps';
+import { T, hash } from './util';
+
+type Cols = [string, string, string, string];
+
+export function drawTile(g: CanvasRenderingContext2D, c: string, tx: number, ty: number) {
+  const X = tx * T, Y = ty * T, h = (i: number) => hash(tx, ty, i);
+  const P = (x: number, y: number, w: number, hh: number, col: string) => { g.fillStyle = col; g.fillRect(X + x, Y + y, w, hh); };
+  const base = (col: string, sp: string[], n = 7) => {
+    P(0, 0, 16, 16, col);
+    for (let i = 0; i < n; i++) P((h(i) * 15) | 0, (h(i + 20) * 15) | 0, 1, 1 + ((h(i + 40) * 2) | 0), sp[i % sp.length]!);
+  };
+  /** Shaded round blob (tree canopy, bush, rock): cols = outline, dark, mid, light. */
+  const blob = (cx0: number, cy0: number, r: number, cols: Cols) => {
+    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+      const dx = x + 0.5 - cx0, dy = y + 0.5 - cy0, d = Math.hypot(dx, dy);
+      if (d >= r) continue;
+      let k = d > r - 1.2 ? 0 : dx + dy < -r * 0.45 ? 3 : dx + dy < r * 0.35 ? 2 : 1;
+      if (k > 1 && h(x * 16 + y + 99) < 0.15) k--;
+      P(x, y, 1, 1, cols[k]!);
+    }
+  };
+  const grass = () => base('#4d8436', ['#5f9a40', '#3e6e2c', '#6b7a34']);
+  switch (c) {
+    case 'G': grass(); if (h(7) < 0.25) { P(4, 9, 1, 2, '#7ab84e'); P(5, 8, 1, 3, '#7ab84e'); P(6, 9, 1, 2, '#7ab84e'); } break;
+    case 'L': base((tx + ty) % 2 ? '#7cbc4c' : '#76b547', ['#8fcb5a', '#68a43e']); break;
+    case 'f':
+      base('#76b547', ['#8fcb5a']);
+      ([[3, 4, '#f4e04a'], [10, 8, '#ef6f90'], [6, 11, '#ffffff'], [12, 3, '#c78cf0']] as const).forEach(([x, y, col], i) => {
+        if (h(i + 60) < 0.7) { P(x, y, 2, 2, col); P(x, y + 2, 1, 2, '#3e7a2c'); }
+      });
+      break;
+    case 'D': base('#8b6b42', ['#9c7a4c', '#765a36', '#a8885a']); break;
+    case 'S': base('#cdb27a', ['#dcc490', '#b59a62']); break;
+    case 'p': base('#cdb27a', ['#dcc490']); P(4, 8, 8, 4, '#7a5a3a'); P(5, 6, 3, 3, '#9a7a5a'); P(9, 7, 3, 2, '#6a4a2a'); break;
+    case 'X':
+      P(0, 0, 16, 16, '#a39d8c'); P(0, 15, 16, 1, '#8a8576'); P((h(1) * 10) | 0, (h(2) * 12) | 0, 5, 1, '#8a8576');
+      P((h(3) * 10) | 0, (h(4) * 12) | 0, 4, 1, '#bdb8aa'); P(15, 0, 1, 16, '#958f80'); break;
+    case 'M': base('#3e5636', ['#4c683e', '#2d4228', '#6a5a3a']); if (h(9) < 0.3) { P(5, 7, 6, 3, '#2f4a52'); P(6, 8, 4, 1, '#4a6e78'); } break;
+    case 'Y':
+      grass();
+      for (let i = 0; i < 3; i++) {
+        const x = 3 + i * 4, col = i % 2 ? '#3e7a2c' : '#6aac44';
+        for (let k = 0; k < 6; k++) { P(x + (k >> 1), 12 - k * 2, 1, 2, col); P(x + (k >> 1) + 1, 12 - k * 2, 1, 1, '#8ccc58'); }
+      }
+      break;
+    case 'T': grass(); P(7, 12, 3, 4, '#4a2e18'); blob(8, 7, 7.6, ['#163a1c', '#24512a', '#2f6a33', '#4b8f40']); break;
+    case 'O': grass(); P(5, 10, 6, 6, '#3e2614'); blob(8, 6.5, 8.3, ['#123018', '#1f4a24', '#2c6230', '#4a8a3c']); break;
+    case 'P':
+      base('#3e5a36', ['#4c683e', '#6a5a3a']); P(7, 12, 2, 4, '#4a2e18');
+      for (let i = 0; i < 4; i++) { const w = 3 + i * 3, y = 1 + i * 3; P((8 - w / 2) | 0, y, w, 3, i % 2 ? '#1c4630' : '#245838'); P((8 - w / 2) | 0, y, 1, 3, '#123222'); }
+      break;
+    case 'B': grass(); blob(8, 9.5, 6, ['#1e4620', '#2f6a2e', '#3f7d36', '#5a9a48']); if (h(5) < 0.4) { P(5, 8, 1, 1, '#d8305a'); P(10, 11, 1, 1, '#d8305a'); } break;
+    case 'R': grass(); blob(8, 9, 6.6, ['#3e3c38', '#66635c', '#8d8a80', '#b4b0a4']); break;
+    case 'h': base('#cdb27a', ['#b59a62']); P(0, 1, 16, 15, '#7f7b72'); P(1, 1, 14, 3, '#a8a498'); P(0, 13, 16, 3, '#5e5a52'); P(3, 6, 5, 1, '#6c6860'); P(9, 9, 4, 1, '#6c6860'); break;
+    case 'W':
+      P(0, 0, 16, 16, '#3572a6');
+      for (let i = 0; i < 3; i++) P((h(i + 5) * 10) | 0, (h(i) * 14) | 0, 5, 1, '#6aa8d8');
+      P(0, 0, 16, 1, '#2a5e8a'); break;
+    case 'F':
+      base('#76b547', ['#8fcb5a']); P(2, 1, 12, 14, '#a06c3a'); P(2, 1, 12, 1, '#c48c54');
+      for (let i = 0; i < 4; i++) P(2 + i * 3, 1, 1, 14, '#7a4e26');
+      P(2, 14, 12, 1, '#6a4020'); break;
+    case 'H':
+      if (ty < 2) { P(0, 0, 16, 16, '#8e3a2a'); for (let i = 0; i < 4; i++) P(0, i * 4 + 3, 16, 1, '#6e2a1e'); P((ty * 5) % 16, 0, 1, 16, '#6e2a1e'); }
+      else {
+        P(0, 0, 16, 16, '#d8c8a8'); P(0, 0, 16, 1, '#b8a888');
+        if ((tx + ty) % 3 === 0) { P(4, 4, 8, 7, '#3a5a7a'); P(4, 4, 8, 1, '#f4f4f4'); P(7, 4, 1, 7, '#f4f4f4'); P(4, 7, 8, 1, '#f4f4f4'); }
+        if (tx === 3 && ty === 4) { P(4, 2, 8, 14, '#6a3e1e'); P(10, 9, 1, 1, '#e0c040'); }
+      }
+      break;
+    case 'K':
+      P(0, 0, 16, 16, '#28501f');
+      for (let i = 0; i < 5; i++) { const x = (h(i) * 13) | 0, y = (h(i + 9) * 10) | 0; P(x, y, 1, 6, '#4c8a30'); P(x + 1, y + 1, 2, 1, '#6aa83e'); P(x - 1, y + 3, 2, 1, '#6aa83e'); }
+      P((h(11) * 14) | 0, (h(12) * 14) | 0, 2, 2, '#1a3814'); break;
+    case 'N': base('#cdb27a', ['#b59a62']); blob(8, 9, 7.8, ['#1e3c16', '#2e5a22', '#40782c', '#5a9a3c']); P(5, 9, 6, 6, '#140e08'); P(5, 9, 6, 1, '#2e5a22'); break;
+    default: P(0, 0, 16, 16, '#000');
+  }
+}
+
+const rendered = new Map<MapId, HTMLCanvasElement>();
+export function mapCanvas(id: MapId): HTMLCanvasElement {
+  let c = rendered.get(id);
+  if (!c) {
+    const m = MAPS[id];
+    c = document.createElement('canvas');
+    c.width = m.w * T; c.height = m.h * T;
+    const g = c.getContext('2d')!;
+    for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) drawTile(g, m.get(x, y), x, y);
+    rendered.set(id, c);
+  }
+  return c;
+}

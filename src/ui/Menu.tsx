@@ -1,0 +1,81 @@
+// The lore book (cats, places and words), player stats, and the end-of-book screen.
+import { useEffect, useRef, useState } from 'preact/hooks';
+import { CATS } from '../game/data/cats';
+import { MOVES } from '../game/data/combat';
+import { LORE } from '../game/data/lore';
+import { catName } from '../game/progress';
+import { catSpr } from '../game/sprites';
+import { S, wipe } from '../game/state';
+import { store, type MenuTab } from './store';
+
+const TABS: [MenuTab, string][] = [['cats', 'Cats'], ['lore', 'Places & words'], ['stats', 'Your stats']];
+const standing = () => { const st = S.trust + S.friend; return st >= 4 ? 'Trusted' : st >= 2 ? 'Respected' : 'Newcomer'; };
+const close = () => store.set({ menu: null });
+
+function Portrait({ pal, on }: { pal: string; on: boolean }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const g = ref.current!.getContext('2d')!;
+    g.clearRect(0, 0, 16, 12);
+    g.globalCompositeOperation = 'source-over';
+    g.drawImage(catSpr(pal, 0, false), 0, 0);
+    if (!on) { g.globalCompositeOperation = 'source-in'; g.fillStyle = '#222'; g.fillRect(0, 0, 16, 12); }
+  }, [pal, on]);
+  return <canvas ref={ref} width={16} height={12} />;
+}
+
+function End() {
+  const st = S.trust + S.friend;
+  return <div>
+    <h1>Fireheart</h1>
+    <p>You have finished the first part of the story. Rusty the kittypet is gone. In his place stands Fireheart, warrior of ThunderClan.</p>
+    <p>{st >= 4 ? 'Bluestar trusts you deeply, Graystripe would follow you anywhere, and even Yellowfang has a soft spot for you (not that she’d admit it).'
+      : st >= 2 ? 'Your Clanmates are starting to forget you were ever a kittypet. Most of them, anyway.'
+      : 'Some cats still whisper “kittypet” behind your back. You’ll prove them wrong.'}</p>
+    <p class="small">The story continues in Book 2, <i>Fire and Ice</i>.</p>
+    <button class="btn" onClick={close}>Keep exploring camp</button>
+  </div>;
+}
+
+function Stats() {
+  const [sure, setSure] = useState(false);
+  const rows: [string, string | number][] = [['Name', S.name], ['Level', S.lvl], ['Experience', `${S.xp}/${S.lvl * 20}`], ['Health', S.max],
+    ['Strength', S.str], ['Speed', S.agi], ['Toughness', S.def], ['Herbs', S.herbs], ['Clan standing', standing()]];
+  return <div>
+    <div class="stat">{rows.map(([a, b]) => <div key={a}>{a}<b>{b}</b></div>)}</div>
+    <h2>Battle moves</h2>
+    {S.moves.map((m) => <p key={m}>{MOVES[m]!.n}: {MOVES[m]!.d}</p>)}
+    <div class="row" style={{ marginTop: '16px' }}>
+      <button class="btn" onClick={() => { if (!sure) setSure(true); else { wipe(); location.reload(); } }}>
+        {sure ? 'Tap again to erase your progress' : 'Start a new game'}
+      </button>
+    </div>
+  </div>;
+}
+
+export function Menu({ tab }: { tab: MenuTab }) {
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') close(); };
+    addEventListener('keydown', key);
+    return () => removeEventListener('keydown', key);
+  }, []);
+  return (
+    <div class="ov"><div class="inner">
+      <div class="row" style={{ justifyContent: 'space-between' }}><h2>Clan lore</h2><button class="btn" onClick={close}>Back to the forest</button></div>
+      <div class="tabs">{TABS.map(([k, n]) => <button key={k} class="btn" aria-pressed={k === tab} onClick={() => store.set({ menu: k })}>{n}</button>)}</div>
+      {tab === 'end' && <End />}
+      {tab === 'stats' && <Stats />}
+      {tab === 'cats' && <div class="cards">{Object.keys(CATS).filter((k) => CATS[k]!.d).map((k) => {
+        const on = !!S.codex[k];
+        return <div key={k} class={'card' + (on ? '' : ' lock')}>
+          <Portrait pal={CATS[k]!.pal} on={on} />
+          <div><b>{on ? catName(k) : '???'}</b><p>{on ? CATS[k]!.d : 'You haven’t met this cat yet.'}</p></div>
+        </div>;
+      })}</div>}
+      {tab === 'lore' && <div class="cards">{Object.keys(LORE).map((k) => {
+        const on = !!S.lore[k];
+        return <div key={k} class={'card' + (on ? '' : ' lock')}><div><b>{on ? LORE[k]![0] : '???'}</b><p>{on ? LORE[k]![1] : 'Not discovered yet.'}</p></div></div>;
+      })}</div>}
+    </div></div>
+  );
+}

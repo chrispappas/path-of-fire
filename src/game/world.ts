@@ -1,0 +1,90 @@
+// What lives on each map: named places, camp dens, where each cat stands at each story step, prey.
+import { MAPS, type MapId } from './maps';
+import { S } from './state';
+import { T, tp } from './util';
+
+export interface Marker { id: string; name: string; x: number; y: number; r: number }
+export const MARKERS: Record<MapId, Marker[]> = {
+  forest: [
+    { id: 'sandy', name: 'Sandy Hollow', x: 30, y: 34, r: 3 }, { id: 'snake', name: 'Snakerocks', x: 14, y: 9, r: 4 },
+    { id: 'sunning', name: 'Sunningrocks', x: 53, y: 22, r: 4 }, { id: 'tallpines', name: 'Tallpines', x: 13, y: 37, r: 3 },
+    { id: 'fourtrees', name: 'Fourtrees', x: 36, y: 7, r: 3 }, { id: 'shadowborder', name: 'ShadowClan border', x: 20, y: 42, r: 3 },
+    { id: 'campgate', name: 'ThunderClan camp', x: 32, y: 24, r: 1.5 },
+  ],
+  garden: [{ id: 'woods', name: 'The woods', x: 16, y: 11, r: 2 }],
+  camp: [],
+};
+
+export interface Den { n: string; x: number; y: number; d: string; lore?: string }
+export const DENS: Den[] = [
+  { n: 'Warriors’ den', x: 20.5, y: 6, d: 'The senior warriors sleep here, under a low-spreading bush near the Highrock.' },
+  { n: 'Elders’ den', x: 5.5, y: 7, d: 'A sheltered nook beside a fallen tree. It smells of old fur and good stories.' },
+  { n: 'Nursery', x: 21.5, y: 16, d: 'A thick bramble den, the safest spot in camp, where queens raise their kits.' },
+  { n: 'Apprentices’ den', x: 8.5, y: 16, d: 'Your new home. Mossy, crowded, and full of snoring.' },
+  { n: 'Medicine den', x: 26, y: 10, d: 'Down a fern tunnel, a rock cleft full of drying herbs. It smells of marigold and mint.' },
+  { n: 'Highrock', x: 15, y: 3.5, d: 'The great rock from which the leader speaks to the Clan.', lore: 'highrock' },
+  { n: 'Fresh-kill pile', x: 12, y: 12, d: 'Prey caught for the Clan. Elders and queens eat first.', lore: 'freshkill' },
+];
+
+interface NpcDef { id: string; map: MapId; p: [number, number] | (() => [number, number]); when: () => boolean }
+const s = () => S.step;
+export const NPCS: NpcDef[] = [
+  { id: 'smudge', map: 'garden', p: [10, 16], when: () => s() < 10 },
+  { id: 'graypaw', map: 'garden', p: [25, 10], when: () => !!S.flags.gpMet && s() < 10 },
+  { id: 'bluestar', map: 'garden', p: [27, 12], when: () => !!S.flags.bsMet && s() < 10 },
+  { id: 'lionheart', map: 'garden', p: [27, 9], when: () => !!S.flags.bsMet && s() < 10 },
+  { id: 'bluestar', map: 'camp', p: () => (s() === 10 || s() >= 70 ? [15, 5] : [17, 7]), when: () => true },
+  { id: 'lionheart', map: 'camp', p: [11, 8], when: () => s() !== 20 },
+  { id: 'tigerclaw', map: 'camp', p: [19, 9], when: () => true },
+  { id: 'graypaw', map: 'camp', p: [10, 13], when: () => (s() !== 41 && s() !== 20 && s() < 50) || s() >= 70 },
+  { id: 'ravenpaw', map: 'camp', p: [12, 15], when: () => s() < 41 },
+  { id: 'spottedleaf', map: 'camp', p: [24, 11], when: () => s() < 42 },
+  { id: 'yellowfang', map: 'camp', p: () => (s() >= 70 ? [24, 11] : [25, 13]), when: () => (s() >= 32 && s() < 42) || s() >= 70 },
+  { id: 'elders', map: 'camp', p: [6, 9], when: () => true },
+  { id: 'halftail', map: 'camp', p: [4, 10], when: () => true },
+  { id: 'oneeye', map: 'camp', p: [7, 10], when: () => true },
+  { id: 'longtail', map: 'camp', p: [19, 14], when: () => true },
+  { id: 'whitestorm', map: 'camp', p: [22, 8], when: () => true },
+  { id: 'sandpaw', map: 'camp', p: [16, 15], when: () => true },
+  { id: 'dustpaw', map: 'camp', p: [17, 16], when: () => true },
+  { id: 'frostfur', map: 'camp', p: [20, 17], when: () => true },
+  { id: 'lionheart', map: 'forest', p: [29, 33], when: () => s() === 20 },
+  { id: 'graypaw', map: 'forest', p: [31, 33], when: () => s() === 20 },
+];
+export interface Npc { id: string; x: number; y: number }
+export function npcList(map: MapId = S.map): Npc[] {
+  return NPCS.filter((n) => n.map === map && n.when()).map((n) => {
+    const [x, y] = tp(...(typeof n.p === 'function' ? n.p() : n.p));
+    return { id: n.id, x, y };
+  });
+}
+
+export const PREY = {
+  mouse: { n: 'mouse', c: '#8a6a4a' }, vole: { n: 'vole', c: '#6a5038' },
+  squirrel: { n: 'squirrel', c: '#b0582a' }, thrush: { n: 'thrush', c: '#9a7a54' },
+} as const;
+export type PreyKind = keyof typeof PREY;
+export interface Prey { map: MapId; kind: PreyKind; x: number; y: number; t: number }
+export const world = { prey: [] as Prey[] };
+
+function wantPrey(): number {
+  if (S.map === 'garden' && S.step === 2) return 1;
+  if (S.map !== 'forest') return 0;
+  if (S.step === 30 && S.caught < 3) return 3 - S.caught;
+  if (S.step === 32 && !S.flags.ygPrey) return 1;
+  return 0;
+}
+/** Keep the right amount of prey on the current map for the current step. */
+export function syncPrey() {
+  const n = wantPrey();
+  world.prey = world.prey.filter((p) => p.map === S.map).slice(0, n);
+  const m = MAPS[S.map];
+  for (let tries = 0; world.prey.length < n && tries < 500; tries++) {
+    const garden = S.map === 'garden';
+    const x = garden ? 26 : 4 + ((Math.random() * 52) | 0), y = garden ? 9 : 4 + ((Math.random() * 38) | 0);
+    if (!'GY'.includes(m.get(x, y))) continue;
+    if (!garden && Math.hypot(x * T - S.x, y * T - S.y) < 90) continue;
+    const kinds: PreyKind[] = ['mouse', 'vole', 'squirrel', 'thrush'];
+    world.prey.push({ map: S.map, kind: garden ? 'mouse' : kinds[(Math.random() * 4) | 0]!, x: x * T + 8, y: y * T + 10, t: Math.random() * 9 });
+  }
+}

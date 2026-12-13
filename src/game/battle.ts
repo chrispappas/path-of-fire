@@ -1,0 +1,115 @@
+// Turn-based battle rules. A BattleSession is shown by ui/Battle.tsx; story code awaits battle().
+import { CATS } from './data/cats';
+import { FOES, MOVES, type Foe } from './data/combat';
+import { gainXP } from './progress';
+import { S } from './state';
+import { wait } from './util';
+import { store } from '../ui/store';
+
+export interface BattleOpts { intro?: string; ally?: string[]; night?: boolean; marsh?: boolean }
+interface Buffs { ev?: boolean; weak?: boolean }
+type Result = 'win' | 'lose';
+
+const HERB_HEAL = 18;
+const dodgeChance = 45;
+
+export class BattleSession {
+  F: Foe & { hp: number; last?: string };
+  pB: Buffs = {};
+  fB: Buffs = {};
+  log: string;
+  lock = false;
+  lost = false;
+  /** Animation state read by the battle scene. */
+  fx = { shakeP: 0, shakeF: 0, flashP: 0, flashF: 0 };
+
+  constructor(foeId: string, public opt: BattleOpts, private done: (r: Result) => void) {
+    const f = FOES[foeId]!;
+    this.F = { ...f, hp: f.max };
+    S.hp = S.max;
+    this.log = opt.intro ?? `${f.name} faces you, fur bristling. Choose your move.`;
+  }
+
+  private hits(atk: { agi: number }, def: { agi: number }, acc: number, defBuff: Buffs) {
+    return Math.random() * 100 < acc + (atk.agi - def.agi) * 3 - (defBuff.ev ? dodgeChance : 0);
+  }
+  private dmg(pow: number, a: { str: number }, d: { def: number }, weak?: boolean) {
+    return Math.max(1, Math.round((pow + a.str * 0.7) * (8 / (8 + d.def)) * (0.85 + Math.random() * 0.3) * (weak ? 0.5 : 1)));
+  }
+  private say(t: string) { this.log = t; store.emit(); }
+
+  /** The player's move (a move id or 'herb'), then the foe's reply. */
+  async turn(m: string) {
+    if (this.lock || this.lost) return;
+    this.lock = true;
+    const { F, pB, fB, fx } = this;
+    pB.ev = false;
+    if (m === 'herb') {
+      if (!S.herbs) { this.lock = false; return; }
+      S.herbs--; S.hp = Math.min(S.max, S.hp + HERB_HEAL);
+      this.say('You press chewed marigold into your wounds. You feel better.');
+    } else if (m === 'dodge') {
+      pB.ev = true; S.hp = Math.min(S.max, S.hp + 3);
+      this.say('You crouch low, ready to duck and twist away.');
+    } else if (m === 'hiss') {
+      fB.weak = true;
+      this.say(`You fluff out your fur and hiss. ${F.name} hesitates!`);
+    } else {
+      const mv = MOVES[m]!;
+      if (this.hits(S, F, mv.acc!, fB)) {
+        let d = this.dmg(mv.pow!, S, F, pB.weak), pre = '';
+        if (m === 'bellyrake' && F.last === 'pounce') { d = Math.round(d * 1.5); pre = 'Perfect timing! '; }
+        F.hp -= d; fx.shakeF = 6; fx.flashF = performance.now() + 400;
+        this.say(`${pre}Your ${mv.n.toLowerCase()} hits for ${d}!`);
+      } else this.say(`${F.name} dodges your ${mv.n.toLowerCase()}!`);
+      pB.weak = false;
+    }
+    await wait(750);
+    const allies = this.opt.ally ?? [];
+    if (F.hp > 0 && allies.length && Math.random() < 0.45) {
+      const a = allies[(Math.random() * allies.length) | 0]!, d = 3 + ((Math.random() * 4) | 0);
+      F.hp -= d; fx.shakeF = 4;
+      this.say(`${CATS[a]!.n} darts in and bites! (${d})`);
+      await wait(700);
+    }
+    if (F.hp <= 0) return this.finish(true);
+
+    const fm = F.moves[(Math.random() * F.moves.length) | 0]!, mv = MOVES[fm]!;
+    F.last = fm; fB.ev = false;
+    if (fm === 'hiss') { pB.weak = true; this.say(`${F.name} arches and spits. You flinch: your next attack will be weaker.`); }
+    else if (fm === 'taunt') this.say(`${F.name} sneers: “Is that all, kittypet?”`);
+    else if (this.hits(F, S, mv.acc!, pB)) {
+      const d = this.dmg(mv.pow!, F, S, fB.weak);
+      S.hp -= d; fx.shakeP = 6; fx.flashP = performance.now() + 400;
+      this.say(`${F.name} uses ${mv.n.toLowerCase()}! You take ${d}.`);
+    } else this.say(`${F.name}’s ${mv.n.toLowerCase()} misses${pB.ev ? ' as you twist away!' : '!'}`);
+    fB.weak = false;
+    await wait(750);
+    if (S.hp <= 0) return this.finish(false);
+    this.lock = false;
+    this.say('Your move.');
+  }
+
+  private finish(win: boolean) {
+    if (!win) { this.lost = true; this.lock = false; this.say('You are knocked off your paws...'); return; }
+    this.say(`${this.F.name} backs away. You win!`);
+    setTimeout(async () => {
+      store.set({ battle: null });
+      S.hp = S.max;
+      await gainXP(this.F.xp);
+      this.done('win');
+    }, 1100);
+  }
+
+  retry() {
+    this.F.hp = this.F.max; S.hp = S.max; this.pB = {}; this.fB = {}; this.lost = false; this.lock = false;
+    this.say(`You shake out your fur and face ${this.F.name} again.`);
+  }
+  giveUp() { S.hp = S.max; store.set({ battle: null }); this.done('lose'); }
+}
+
+/** Fight a foe from data/combat.ts. Losing never stops the story: the caller gets 'lose' and carries on. */
+export function battle(foeId: string, opt: BattleOpts = {}): Promise<Result> {
+  if (store.auto) return gainXP(FOES[foeId]!.xp).then(() => 'win' as const);
+  return new Promise((res) => store.set({ battle: new BattleSession(foeId, opt, res) }));
+}

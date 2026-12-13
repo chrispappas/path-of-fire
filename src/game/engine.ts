@@ -1,0 +1,211 @@
+// The overworld: movement, camera, map changes, place triggers, and drawing the world.
+import { CATS } from './data/cats';
+import { MAPS, type MapId } from './maps';
+import { blocked, findPath, interactables, type Interactable } from './movement';
+import { flash, goalHere, learnLore, say } from './progress';
+import { catSpr } from './sprites';
+import { S, reset, save, type GameState } from './state';
+import { onEnter, onMarker, stalk } from './story/scenes';
+import { talk } from './story/talk';
+import { mapCanvas } from './tiles';
+import { T, VH, VW, clamp, tp, wait } from './util';
+import { MARKERS, PREY, npcList, syncPrey, world, type Marker } from './world';
+import { store } from '../ui/store';
+
+const SPEED = 78; // px per second
+
+export const eng = {
+  /** True while a story script runs: the player can't move or start another interaction. */
+  busy: true,
+  keys: {} as Record<string, boolean>,
+  route: [] as [number, number][],
+  goalEnt: null as Interactable | null,
+  camX: 0, camY: 0,
+  anim: 0,
+  moving: false,
+  /** Recent player positions, for cats that follow you. */
+  trail: [] as [number, number, number][],
+  tapFx: null as { x: number; y: number; t: number } | null,
+  lastMarker: null as Marker | null,
+};
+
+export function cam(snap = false) {
+  const m = MAPS[S.map];
+  const tx = clamp(S.x - VW / 2, 0, m.w * T - VW), ty = clamp(S.y - VH / 2, 0, m.h * T - VH);
+  if (snap) { eng.camX = tx; eng.camY = ty; } else { eng.camX += (tx - eng.camX) * 0.15; eng.camY += (ty - eng.camY) * 0.15; }
+}
+
+export async function fadeTo(map: MapId, x: number, y: number) {
+  store.set({ fading: true });
+  await wait(480);
+  S.map = map; S.x = x; S.y = y;
+  eng.route = []; eng.trail = []; world.prey = [];
+  syncPrey(); cam(true);
+  await wait(120);
+  store.set({ fading: false });
+  await wait(300);
+  save();
+}
+
+/** Run a story script with the player frozen. */
+export async function script(fn: () => Promise<unknown>) {
+  eng.busy = true; eng.route = []; eng.goalEnt = null;
+  try { await fn(); } catch (e) { console.error(e); }
+  eng.busy = false;
+  save(); store.emit();
+}
+
+export async function interact(o: Interactable | null) {
+  if (!o || eng.busy) return;
+  S.dir = o.x < S.x ? -1 : 1;
+  await script(async () => {
+    if (o.kind === 'npc') await talk(o.id);
+    else if (o.kind === 'prey') await stalk(o.p);
+    else { if (o.d.lore) learnLore(o.d.lore); await say(null, o.d.d); }
+  });
+}
+
+/** Leave the map at its edges, enter the camp, or arrive at a named place. */
+async function checkTriggers() {
+  if (eng.busy) return;
+  const tx = Math.floor(S.x / T), ty = Math.floor(S.y / T);
+  const go = (map: MapId, x: number, y: number, then?: () => Promise<void>) =>
+    script(async () => { await fadeTo(map, ...tp(x, y)); await then?.(); });
+  if (S.map === 'garden' && tx >= 33) {
+    if (S.step < 20) { S.x -= 10; eng.route = []; flash('Not yet. Something waits in these woods first.'); return; }
+    return go('forest', 1.6, 20);
+  }
+  if (S.map === 'forest' && tx <= 0) return go('garden', 32, 11);
+  if (S.map === 'forest' && tx >= 31 && tx <= 33 && ty >= 18 && ty <= 20) return go('camp', 15, 18, onEnter);
+  if (S.map === 'camp' && ty >= 20) {
+    if (S.step >= 10 && S.step <= 12) { S.y -= 10; eng.route = []; flash('You should stay in camp for now.'); return; }
+    return go('forest', 32, 25);
+  }
+  const mk = MARKERS[S.map].find((m) => Math.hypot(m.x * T + 8 - S.x, m.y * T + 8 - S.y) < m.r * T);
+  if (mk && mk !== eng.lastMarker) { eng.lastMarker = mk; flash(mk.name); return script(() => onMarker(mk.id)); }
+  if (!mk) eng.lastMarker = null;
+}
+
+export function update(dt: number) {
+  if (eng.busy || store.screen !== 'play') { eng.moving = false; return; }
+  const k = eng.keys;
+  let dx = (k.arrowright || k.d ? 1 : 0) - (k.arrowleft || k.a ? 1 : 0);
+  let dy = (k.arrowdown || k.s ? 1 : 0) - (k.arrowup || k.w ? 1 : 0);
+  if (dx || dy) { eng.route = []; eng.goalEnt = null; }
+  else if (eng.route.length) {
+    const [tx, ty] = eng.route[0]!, ex = tx - S.x, ey = ty - S.y, d = Math.hypot(ex, ey);
+    if (d < 2) eng.route.shift(); else { dx = ex / d; dy = ey / d; }
+  }
+  const g = eng.goalEnt;
+  if (g && Math.hypot(g.x - S.x, g.y - S.y) < 22) {
+    eng.goalEnt = null; eng.route = [];
+    void interact(interactables().find((o) => o.kind === g.kind && Math.abs(o.x - g.x) < 1 && Math.abs(o.y - g.y) < 1) ?? null);
+    return;
+  }
+  eng.moving = !!(dx || dy);
+  if (eng.moving) {
+    const l = Math.hypot(dx, dy), sp = SPEED * dt, nx = S.x + (dx / l) * sp, ny = S.y + (dy / l) * sp;
+    if (!blocked(nx, S.y)) S.x = nx;
+    if (!blocked(S.x, ny)) S.y = ny;
+    if (dx) S.dir = dx > 0 ? 1 : -1;
+    eng.anim += dt;
+    eng.trail.push([S.x, S.y, S.dir]);
+    if (eng.trail.length > 80) eng.trail.shift();
+  }
+  void checkTriggers();
+}
+
+/** Tap or click at world position: walk there, or to a cat/prey/den and use it. */
+export function tapAt(wx: number, wy: number) {
+  if (eng.busy) return;
+  let hit: Interactable | null = null, bd = 14;
+  for (const o of interactables()) { const d = Math.hypot(o.x - wx, o.y - 6 - wy); if (d < bd) { bd = d; hit = o; } }
+  eng.goalEnt = hit;
+  const p = findPath(S.map, Math.floor(S.x / T), Math.floor(S.y / T), Math.floor((hit?.x ?? wx) / T), Math.floor((hit?.y ?? wy) / T));
+  eng.route = p ?? [];
+  if (!p && !hit) flash('Can’t get there');
+  eng.tapFx = { x: wx, y: wy, t: performance.now() };
+}
+
+/* ---------- drawing ---------- */
+function drawCat(cx: CanvasRenderingContext2D, pal: string, x: number, y: number, flip: boolean, frame: number) {
+  cx.fillStyle = '#0005';
+  cx.fillRect(Math.round(x - 6 - eng.camX), Math.round(y - 1 - eng.camY), 12, 3);
+  cx.drawImage(catSpr(pal, frame, flip), Math.round(x - 8 - eng.camX), Math.round(y - 11 - eng.camY));
+}
+function paw(cx: CanvasRenderingContext2D, x: number, y: number) {
+  x = Math.round(x); y = Math.round(y);
+  cx.fillStyle = '#3a1a00'; cx.fillRect(x - 4, y - 1, 9, 7);
+  cx.fillStyle = '#ffd24a'; cx.fillRect(x - 3, y, 7, 5);
+  for (const [a, b] of [[-4, -4], [-1, -5], [2, -5], [5, -4]] as const) {
+    cx.fillStyle = '#3a1a00'; cx.fillRect(x + a - 1, y + b - 1, 4, 4);
+    cx.fillStyle = '#ffd24a'; cx.fillRect(x + a, y + b, 2, 2);
+  }
+}
+/** Cats that walk behind you at some story steps: [cat id, how far back in the trail]. */
+function followers(): [string, number][] {
+  if (S.map !== 'forest') return [];
+  if (S.step === 41) return [['ravenpaw', 14], ['graypaw', 28]];
+  if (S.step === 50) return [['graypaw', 16]];
+  return [];
+}
+
+export function render(cx: CanvasRenderingContext2D, now: number) {
+  const { camX, camY } = eng;
+  cx.drawImage(mapCanvas(S.map), -Math.round(camX), -Math.round(camY));
+  const ents: { y: number; f: () => void }[] = [];
+  for (const n of npcList()) ents.push({ y: n.y, f: () => drawCat(cx, CATS[n.id]!.pal, n.x, n.y, S.x < n.x, 0) });
+  for (const p of world.prey) {
+    p.t += 0.02;
+    ents.push({ y: p.y, f: () => {
+      const x = Math.round(p.x - camX), y = Math.round(p.y - camY);
+      cx.fillStyle = '#0004'; cx.fillRect(x - 4, y, 8, 2);
+      cx.fillStyle = PREY[p.kind].c; cx.fillRect(x - 3, y - 4, 7, 4); cx.fillRect(x - 5, y - 3, 3, 3);
+      cx.fillStyle = '#111'; cx.fillRect(x - 5, y - 3, 1, 1);
+      cx.fillStyle = '#d8a0a0'; cx.fillRect(x + 4, y - 1, 4, 1);
+    } });
+  }
+  const walk = eng.moving ? ((now / 150) | 0) % 2 : 0;
+  for (const [id, back] of followers()) {
+    const t = eng.trail[Math.max(0, eng.trail.length - back)] ?? [S.x - 12, S.y, S.dir];
+    ents.push({ y: t[1], f: () => drawCat(cx, CATS[id]!.pal, t[0], t[1], t[2] < 0, walk) });
+  }
+  ents.push({ y: S.y, f: () => drawCat(cx, 'rusty', S.x, S.y, S.dir < 0, eng.moving ? ((eng.anim / 0.15) | 0) % 2 : 0) });
+  ents.sort((a, b) => a.y - b.y).forEach((e) => e.f());
+
+  // Guide: a bobbing paw over the goal, or an arrow at the screen edge pointing to it.
+  const g = goalHere();
+  if (g) {
+    const sx = g.x - camX, sy = g.y - camY;
+    if (sx > 8 && sx < VW - 8 && sy > 8 && sy < VH - 8) paw(cx, sx, sy - 20 + Math.sin(now / 200) * 2);
+    else {
+      const a = Math.atan2(sy - VH / 2, sx - VW / 2);
+      cx.save();
+      cx.translate(clamp(VW / 2 + Math.cos(a) * 200, 10, VW - 10), clamp(VH / 2 + Math.sin(a) * 200, 10, VH - 10));
+      cx.rotate(a);
+      cx.fillStyle = '#ffd24a'; cx.strokeStyle = '#3a1a00'; cx.lineWidth = 1;
+      cx.beginPath(); cx.moveTo(7, 0); cx.lineTo(-5, -6); cx.lineTo(-2, 0); cx.lineTo(-5, 6); cx.closePath(); cx.fill(); cx.stroke();
+      cx.restore();
+    }
+  }
+  const fx = eng.tapFx;
+  if (fx && now - fx.t < 400) {
+    const k = (now - fx.t) / 400;
+    cx.strokeStyle = `rgba(255,230,150,${1 - k})`;
+    cx.beginPath(); cx.arc(fx.x - camX, fx.y - camY, 3 + k * 8, 0, 7); cx.stroke();
+  }
+  // Night falls for Ravenpaw's escape and the raid.
+  if ((S.map !== 'camp' && S.step >= 41 && S.step < 70) || S.step === 50) { cx.fillStyle = 'rgba(10,20,60,.35)'; cx.fillRect(0, 0, VW, VH); }
+}
+
+/** Begin play from a fresh or loaded save. */
+export function startGame(st: GameState) {
+  reset(st);
+  if (S.step === 60) { S.step = 50; S.map = 'forest'; [S.x, S.y] = tp(20, 40); } // raid restarts from the border
+  if (S.step >= 80) S.flags.graystripe = 1;
+  eng.busy = false; eng.route = []; eng.trail = []; world.prey = [];
+  syncPrey(); cam(true);
+  store.set({ screen: 'play' });
+  if (S.step === 10 || S.step === 42) { S.map = 'camp'; void script(onEnter); }
+  if (S.step === 0) flash('Tap Smudge to talk');
+}

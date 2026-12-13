@@ -1,0 +1,46 @@
+// Title screen: night-forest art, New game and Continue.
+import { useEffect, useRef } from 'preact/hooks';
+import { startGame } from '../game/engine';
+import { catSpr } from '../game/sprites';
+import { fresh, load, save } from '../game/state';
+import { hash } from '../game/util';
+
+function paint(t: CanvasRenderingContext2D) {
+  t.imageSmoothingEnabled = false;
+  const gr = t.createLinearGradient(0, 0, 0, 150);
+  gr.addColorStop(0, '#141c3a'); gr.addColorStop(1, '#3a2a4a');
+  t.fillStyle = gr; t.fillRect(0, 0, 320, 150);
+  t.fillStyle = '#fff';
+  for (let i = 0; i < 70; i++) { t.globalAlpha = 0.4 + hash(i, 1) * 0.6; t.fillRect((hash(i, 2) * 320) | 0, (hash(i, 3) * 80) | 0, 1, 1); }
+  t.globalAlpha = 1;
+  t.fillStyle = '#f4ecd0'; t.beginPath(); t.arc(250, 32, 14, 0, 7); t.fill();
+  t.fillStyle = '#e0d6b4'; t.fillRect(244, 28, 3, 3); t.fillRect(254, 36, 4, 2);
+  for (let i = 0; i < 16; i++) {
+    const x = i * 22 - 6, h = 50 + ((hash(i, 5) * 40) | 0);
+    t.fillStyle = '#0d1a14'; t.fillRect(x, 150 - h, 24, h); t.beginPath(); t.arc(x + 12, 150 - h, 14, 0, 7); t.fill();
+  }
+  t.fillStyle = '#1d2a1a'; t.fillRect(0, 128, 320, 22);
+  t.fillStyle = '#4a4652'; t.fillRect(120, 104, 80, 26);
+  t.fillStyle = '#5e5a66'; t.fillRect(124, 102, 72, 6);
+  t.drawImage(catSpr('rusty', 0, false), 136, 66, 48, 36);
+  t.fillStyle = '#ffb04a'; t.globalAlpha = 0.18; t.beginPath(); t.arc(160, 84, 30, 0, 7); t.fill(); t.globalAlpha = 1;
+}
+
+export function Title() {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => paint(ref.current!.getContext('2d')!), []);
+  const saved = load();
+  return (
+    <div class="ov"><div class="inner">
+      <canvas id="tcv" ref={ref} width={320} height={150} />
+      <h1>Path of Fire</h1>
+      <p>A house cat named Rusty dreams of the forest. One day, he steps through the fence and his life changes for ever.</p>
+      <div class="row">
+        <button class="btn big" onClick={() => { startGame(fresh()); save(); }}>New game</button>
+        {saved && saved.step > 0 && <button class="btn big" onClick={() => startGame(saved)}>Continue</button>}
+      </div>
+      <p class="small">Move: tap or click where to go, or use the arrow keys / WASD. Talk and interact: tap a cat, or press Space. Progress saves automatically in this browser.</p>
+      <p class="small">A fan game made for play at home, inspired by Erin Hunter’s <i>Warriors: Into the Wild</i>.</p>
+    </div></div>
+  );
+}

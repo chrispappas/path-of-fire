@@ -1,0 +1,100 @@
+// Map layouts as tile-letter grids, generated from seeded random so they never change.
+// G grass, L lawn, f flowers, D dirt path, S sand, p fresh-kill pile, X flat rock, M marsh,
+// Y fern, T tree, O great oak, P pine, B bush, R rock, h highrock, W water, F fence,
+// H house, K bracken wall, N den.
+import { rng } from './util';
+
+export type MapId = 'garden' | 'forest' | 'camp';
+
+export class Grid {
+  g: string[][];
+  constructor(public w: number, public h: number, fill: string) {
+    this.g = Array.from({ length: h }, () => Array<string>(w).fill(fill));
+  }
+  set(x: number, y: number, c: string) { if (x >= 0 && y >= 0 && x < this.w && y < this.h) this.g[y]![x] = c; }
+  get(x: number, y: number): string { return x < 0 || y < 0 || x >= this.w || y >= this.h ? '#' : this.g[y]![x]!; }
+}
+
+export const SOLID = new Set(['T', 'P', 'B', 'R', 'W', 'F', 'H', 'K', 'h', 'N', 'O', '#']);
+const OBSTACLE = 'TPBR';
+
+function disc(m: Grid, cx: number, cy: number, r: number, c: string, ry = r) {
+  for (let y = Math.floor(cy - ry); y <= cy + ry; y++)
+    for (let x = Math.floor(cx - r); x <= cx + r; x++) {
+      const a = (x - cx) / r, b = (y - cy) / ry;
+      if (a * a + b * b <= 1) m.set(x, y, c);
+    }
+}
+function rect(m: Grid, x0: number, y0: number, x1: number, y1: number, c: string) {
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) m.set(x, y, c);
+}
+/** Carve a path through points: the centre line becomes c, obstacles beside it become grass. */
+function path(m: Grid, pts: [number, number][], c = 'D') {
+  for (let i = 0; i < pts.length - 1; i++) {
+    const [a, b] = pts[i]!, [e, f] = pts[i + 1]!;
+    const n = Math.max(Math.abs(e - a), Math.abs(f - b)) * 2 || 1;
+    for (let k = 0; k <= n; k++) {
+      const x = Math.round(a + ((e - a) * k) / n), y = Math.round(b + ((f - b) * k) / n);
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+        const t = m.get(x + dx, y + dy);
+        if ('WF#'.includes(t)) continue;
+        if (!dx && !dy) m.set(x, y, c);
+        else if (OBSTACLE.includes(t)) m.set(x + dx, y + dy, 'G');
+      }
+    }
+  }
+}
+
+function buildGarden() {
+  const m = new Grid(34, 22, 'G'), r = rng(7);
+  rect(m, 0, 0, 12, 21, 'L'); rect(m, 0, 0, 7, 4, 'H');
+  for (let i = 0; i < 16; i++) m.set(Math.floor(r() * 12), 6 + Math.floor(r() * 15), 'f');
+  for (let y = 0; y < 22; y++) for (let x = 14; x < 34; x++) {
+    const v = r();
+    if (v < 0.3) m.set(x, y, v < 0.25 ? 'T' : 'B'); else if (v < 0.36) m.set(x, y, 'Y');
+  }
+  for (let x = 14; x < 34; x++) { m.set(x, 0, 'T'); m.set(x, 21, 'T'); }
+  for (let y = 0; y < 22; y++) m.set(33, y, 'T');
+  rect(m, 13, 0, 13, 21, 'F');
+  disc(m, 24, 11, 4.5, 'G', 3.5); path(m, [[14, 11], [24, 11], [32, 11]]);
+  m.set(13, 11, 'D'); m.set(33, 11, 'D');
+  return m;
+}
+
+function buildForest() {
+  const m = new Grid(64, 46, 'G'), r = rng(11);
+  for (let y = 0; y < 46; y++) for (let x = 0; x < 64; x++) { const v = r(); m.set(x, y, v < 0.22 ? 'T' : v < 0.27 ? 'B' : v < 0.32 ? 'Y' : 'G'); }
+  for (let y = 30; y < 46; y++) for (let x = 0; x < 23; x++) m.set(x, y, r() < 0.28 ? 'P' : 'G');
+  for (let y = 42; y < 46; y++) for (let x = 0; x < 31; x++) m.set(x, y, r() < 0.18 ? 'P' : 'M');
+  for (let y = 16; y < 29; y++) for (let x = 50; x < 58; x++) m.set(x, y, r() < 0.07 ? 'R' : 'X');
+  disc(m, 14, 8, 5, 'X');
+  for (let y = 3; y < 14; y++) for (let x = 9; x < 20; x++) if (m.get(x, y) === 'X' && r() < 0.28 && Math.hypot(x - 14, y - 8) > 2) m.set(x, y, 'R');
+  disc(m, 36, 6, 5.5, 'G');
+  disc(m, 30, 34, 3.5, 'S'); disc(m, 13, 37, 2.2, 'G'); disc(m, 20, 42, 2.5, 'M');
+  const C: [number, number] = [32, 25];
+  path(m, [[1, 20], [10, 21], [22, 24], C]); path(m, [C, [31, 30], [30, 34]]);
+  path(m, [C, [27, 24], [24, 16], [18, 11], [15, 8]]); path(m, [C, [40, 24], [48, 22], [54, 22]]);
+  path(m, [[40, 24], [39, 15], [36, 10], [36, 8]]); path(m, [[30, 34], [20, 36], [13, 37]]); path(m, [[13, 37], [17, 40], [20, 42]]);
+  rect(m, 58, 0, 60, 45, 'W');
+  for (let y = 0; y < 46; y++) for (let x = 61; x < 64; x++) m.set(x, y, r() < 0.4 ? 'T' : 'G');
+  rect(m, 29, 17, 35, 23, 'R'); rect(m, 31, 18, 33, 23, 'D'); m.set(32, 24, 'D');
+  for (const [x, y] of [[33, 3], [39, 3], [33, 9], [39, 9]] as const) m.set(x, y, 'O');
+  m.set(36, 6, 'h');
+  for (let x = 0; x < 64; x++) m.set(x, 0, 'T');
+  for (let x = 0; x < 58; x++) m.set(x, 45, x < 31 ? 'P' : 'T');
+  for (let y = 0; y < 46; y++) m.set(0, y, 'F');
+  m.set(0, 20, 'D');
+  return m;
+}
+
+function buildCamp() {
+  const m = new Grid(30, 22, 'K');
+  disc(m, 15, 11, 12, 'S', 8);
+  rect(m, 14, 19, 16, 21, 'D');
+  for (const [x, y] of [[14, 4], [15, 4], [16, 4], [15, 3], [14, 3], [16, 3]] as const) m.set(x, y, 'h');
+  for (const [x, y] of [[20, 6], [21, 6], [5, 7], [6, 7], [21, 16], [22, 16], [8, 16], [9, 16], [26, 10]] as const) m.set(x, y, 'N');
+  m.set(24, 10, 'Y'); m.set(25, 10, 'Y'); m.set(12, 12, 'p');
+  return m;
+}
+
+export const MAPS: Record<MapId, Grid> = { garden: buildGarden(), forest: buildForest(), camp: buildCamp() };
