@@ -18,6 +18,8 @@ export const eng = {
   /** True while a story script runs: the player can't move or start another interaction. */
   busy: true,
   keys: {} as Record<string, boolean>,
+  /** Soft joystick: x and y in -1..1, length up to 1. Zero when untouched. */
+  stick: { x: 0, y: 0 },
   route: [] as [number, number][],
   goalEnt: null as Interactable | null,
   camX: 0, camY: 0,
@@ -93,6 +95,9 @@ export function update(dt: number) {
   const k = eng.keys;
   let dx = (k.arrowright || k.d ? 1 : 0) - (k.arrowleft || k.a ? 1 : 0);
   let dy = (k.arrowdown || k.s ? 1 : 0) - (k.arrowup || k.w ? 1 : 0);
+  let pace = 1;
+  const st = eng.stick, push = Math.hypot(st.x, st.y);
+  if (!dx && !dy && push > 0.2) { dx = st.x; dy = st.y; pace = Math.max(0.45, Math.min(1, push)); }
   if (dx || dy) { eng.route = []; eng.goalEnt = null; }
   else if (eng.route.length) {
     const [tx, ty] = eng.route[0]!, ex = tx - S.x, ey = ty - S.y, d = Math.hypot(ex, ey);
@@ -106,7 +111,7 @@ export function update(dt: number) {
   }
   eng.moving = !!(dx || dy);
   if (eng.moving) {
-    const l = Math.hypot(dx, dy), sp = SPEED * dt, nx = S.x + (dx / l) * sp, ny = S.y + (dy / l) * sp;
+    const l = Math.hypot(dx, dy), sp = SPEED * pace * dt, nx = S.x + (dx / l) * sp, ny = S.y + (dy / l) * sp;
     if (!blocked(nx, S.y)) S.x = nx;
     if (!blocked(S.x, ny)) S.y = ny;
     if (dx) S.dir = dx > 0 ? 1 : -1;

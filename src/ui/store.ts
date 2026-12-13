@@ -4,7 +4,7 @@ import { useEffect, useReducer } from 'preact/hooks';
 import type { BattleSession } from '../game/battle';
 import type { HuntSession } from '../game/hunt';
 
-export type MenuTab = 'cats' | 'lore' | 'stats' | 'end';
+export type MenuTab = 'cats' | 'lore' | 'stats' | 'settings' | 'end';
 /** A line of dialogue (no choices) or a question (choices). who: cat id, 'me', or null for narration. */
 export interface Dialog { who: string | null; text: string; choices?: string[] }
 

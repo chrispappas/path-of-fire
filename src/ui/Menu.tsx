@@ -6,9 +6,10 @@ import { LORE } from '../game/data/lore';
 import { catName } from '../game/progress';
 import { catSpr } from '../game/sprites';
 import { S, wipe } from '../game/state';
+import { settings, type StickSide } from './settings';
 import { store, type MenuTab } from './store';
 
-const TABS: [MenuTab, string][] = [['cats', 'Cats'], ['lore', 'Places & words'], ['stats', 'Your stats']];
+const TABS: [MenuTab, string][] = [['cats', 'Cats'], ['lore', 'Places & words'], ['stats', 'Your stats'], ['settings', 'Settings']];
 const standing = () => { const st = S.trust + S.friend; return st >= 4 ? 'Trusted' : st >= 2 ? 'Respected' : 'Newcomer'; };
 const close = () => store.set({ menu: null });
 
@@ -53,6 +54,15 @@ function Stats() {
   </div>;
 }
 
+function Settings() {
+  const opts: [StickSide, string][] = [['left', 'Left'], ['right', 'Right'], ['off', 'Off']];
+  return <div>
+    <h2>Joystick</h2>
+    <p class="small">An on-screen stick for walking with your thumb. You can still tap anywhere to walk there.</p>
+    <div class="tabs">{opts.map(([v, n]) => <button key={v} class="btn" aria-pressed={settings.stick === v} onClick={() => settings.setStick(v)}>{n}</button>)}</div>
+  </div>;
+}
+
 export function Menu({ tab }: { tab: MenuTab }) {
   useEffect(() => {
     const key = (e: KeyboardEvent) => { if (e.key === 'Escape') close(); };
@@ -65,6 +75,7 @@ export function Menu({ tab }: { tab: MenuTab }) {
       <div class="tabs">{TABS.map(([k, n]) => <button key={k} class="btn" aria-pressed={k === tab} onClick={() => store.set({ menu: k })}>{n}</button>)}</div>
       {tab === 'end' && <End />}
       {tab === 'stats' && <Stats />}
+      {tab === 'settings' && <Settings />}
       {tab === 'cats' && <div class="cards">{Object.keys(CATS).filter((k) => CATS[k]!.d).map((k) => {
         const on = !!S.codex[k];
         return <div key={k} class={'card' + (on ? '' : ' lock')}>

@@ -6,6 +6,8 @@ import { cam, eng, interact, render, tapAt, update } from '../game/engine';
 import { nearest } from '../game/movement';
 import { VH, VW, setView } from '../game/util';
 import { dialogCtl } from './Dialogue';
+import { Joystick } from './Joystick';
+import { settings } from './settings';
 import { store } from './store';
 
 /** Screen pixels per game pixel: the short side shows about 190 game pixels (12 tiles). */
@@ -58,7 +60,8 @@ export function Stage({ children }: { children?: ComponentChildren }) {
     <div id="stage" ref={box}>
       <canvas id="cv" ref={ref} style={{ width: css.w + 'px', height: css.h + 'px' }} onPointerDown={onDown} />
       <div id="banner" style={{ opacity: store.banner ? 1 : 0 }}>{store.banner}</div>
-      {act && !store.dialog && <button id="act" onClick={() => void interact(nearest())}>{act}</button>}
+      {act && !store.dialog && <button id="act" class={settings.stick === 'right' ? 'left' : ''} onClick={() => void interact(nearest())}>{act}</button>}
+      {settings.stick !== 'off' && !store.dialog && store.screen === 'play' && <Joystick side={settings.stick} />}
       {children}
     </div>
   );
