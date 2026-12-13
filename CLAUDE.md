@@ -3,7 +3,8 @@
 A Warriors fan RPG (book 1, *Into the Wild*), made for family play. It uses Vite, TypeScript, Preact and Vitest, and is deployed as static assets on Cloudflare Workers (`wrangler.jsonc` serves `dist/`). It follows the same setup as the contrail repo.
 
 ```
-npm run dev        # local dev server; window.PF exposes state and story functions in the console
+npm run dev        # local dev server; window.PF exposes state and story functions in the console,
+                   # and a dev-only toolbar under the game steps/jumps through the story (src/ui/DevBar.tsx)
 npm test           # plays the whole story headlessly + checks every place/cat is reachable
 npm run typecheck
 npm run build      # tsc + vite build → dist/

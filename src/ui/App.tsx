@@ -4,6 +4,7 @@ import { eng, interact } from '../game/engine';
 import { nearest } from '../game/movement';
 import { chapter, objective } from '../game/progress';
 import { Battle } from './Battle';
+import { DevBar } from './DevBar';
 import { Dialogue } from './Dialogue';
 import { Hunt } from './Hunt';
 import { Menu } from './Menu';
@@ -63,6 +64,7 @@ export function App() {
         <button id="menuBtn" class="btn" onClick={() => { if (playing && (!eng.busy || store.dialog)) store.set({ menu: 'cats' }); }}>Menu</button>
       </header>
       <Stage><Dialogue /></Stage>
+      {import.meta.env.DEV && <DevBar />}
       {store.screen === 'title' && <Title />}
       {store.battle && <Battle s={store.battle} />}
       {store.hunt && <Hunt s={store.hunt} />}
