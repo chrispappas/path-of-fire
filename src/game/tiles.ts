@@ -110,12 +110,14 @@ export function drawTile(g: CanvasRenderingContext2D, c: string, tx: number, ty:
         P(0, 0, 16, 16, '#c4d8e2'); P(2, 2, 3, 1, '#a6c0ce'); P(10, 13, 3, 1, '#a6c0ce'); P(open, 0, 1, 16, '#7a9cb2');
       } else { P(0, 0, 16, 16, '#3572a6'); P(1, 2, 4, 1, '#6aa8d8'); P(10, 13, 4, 1, '#6aa8d8'); }
       const stone = (cx0: number, cy0: number, r: number) => {
-        for (let y = -r; y <= r; y++) for (let x = -r - 1; x <= r + 1; x++) {
-          const d = (x * x) / ((r + 0.8) * (r + 0.8)) + (y * y) / (r * r);
+        // A flat river stone: wider than tall, with no lone pixels at the top or bottom.
+        const rx = r + 1.2, ry = r * 0.7 + 0.5, ny = Math.floor(ry);
+        for (let y = -ny; y <= ny; y++) for (let x = -Math.ceil(rx); x <= Math.ceil(rx); x++) {
+          const d = (x * x) / (rx * rx) + (y * y) / (ry * ry);
           if (d > 1) continue;
-          P(cx0 + x, cy0 + y, 1, 1, d > 0.6 ? '#4a4740' : y < 0 && x < 1 ? '#b4b0a4' : '#8d8a80');
+          P(cx0 + x, cy0 + y, 1, 1, d > 0.55 ? '#4a4740' : y < 0 && x < 1 ? '#b4b0a4' : '#8d8a80');
         }
-        if (!edge) P(cx0 - r, cy0 + r + 1, r * 2 + 1, 1, '#6aa8d8'); // ripple
+        if (!edge) P(cx0 - r, cy0 + ny + 1, r * 2 + 1, 1, '#6aa8d8'); // ripple
       };
       stone(4 + ((h(1) * 3) | 0), 5 + ((h(2) * 3) | 0), 1 + ((h(3) * 2) | 0));
       stone(10 + ((h(4) * 3) | 0), 9 + ((h(5) * 3) | 0), 2 + ((h(6) * 2) | 0));
