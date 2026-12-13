@@ -172,7 +172,7 @@ export async function onMarker(id: string) {
 }
 
 /** Hold a cat in a pose where it stands right now (null lets it go back to normal). */
-function pose(id: string, p: 'arch' | 'side' | null) {
+function pose(id: string, p: 'arch' | 'side' | 'sit' | null) {
   if (!p) { scripted.delete(id); store.emit(); return; }
   const n = npcList().find((c) => c.id === id);
   if (!n) return;
@@ -294,6 +294,7 @@ async function raid() {
 }
 
 export async function ending() {
+  pose('bluestar', 'sit'); // she sits on the Highrock for the ceremony
   await say('bluestar', 'Let all cats old enough to catch their own prey gather beneath the Highrock!');
   await say('bluestar', 'Warriors of StarClan, look down on these two apprentices. They have trained hard, and tonight they risked everything to bring our kits home.');
   await say('bluestar', 'Graypaw, from this moment you will be known as Graystripe.');
