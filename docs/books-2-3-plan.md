@@ -28,4 +28,4 @@ New file `src/game/story/bookN/chM.ts` exporting a step table (see `steps.ts` fo
 ## New pieces needed (as they come up)
 - Maps: moor, river, Thunderpath tunnel, Highstones cave. `MapId`, `LINKS` in `progress.ts`, spawns in tests and `DevBar`.
 - Cats/palettes: Cinderpaw, Brackenpaw (done); Tallstar, Onewhisker, Mudclaw, Silverstream, Crookedstar, Darkstripe, Mistyfoot, Stonefur…
-- DevBar `STEPS` and `chapterOf`; `chapter()` names; tests extend `playBook1` with `playBook2Ch1`, etc.
+- Tests: extend `tests/story.test.ts` with each chapter (the dev toolbar and chapter titles come from the step tables).
