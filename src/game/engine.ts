@@ -236,7 +236,8 @@ export function render(cx: CanvasRenderingContext2D, now: number) {
     cx.beginPath(); cx.arc(fx.x - camX, fx.y - camY, 3 + k * 8, 0, 7); cx.stroke();
   }
   // Night falls for Ravenpaw's escape and the raid.
-  if ((S.map !== 'camp' && S.step >= 41 && S.step < 70) || S.step === 50) { cx.fillStyle = 'rgba(10,20,60,.35)'; cx.fillRect(0, 0, VW, VH); }
+  // Night falls when you set out with Ravenpaw (41) and lasts through finding Spottedleaf, Yellowfang and the raid.
+  if (S.step >= 41 && S.step < 70) { cx.fillStyle = 'rgba(10,20,60,.35)'; cx.fillRect(0, 0, VW, VH); }
 }
 
 /** Begin play from a fresh or loaded save. */
