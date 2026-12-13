@@ -140,7 +140,8 @@ async function caughtTogether() {
   await say('graypaw', 'Fireheart! I can explain. ...Actually, I can’t.');
   await say('silverstream', 'I should go.');
   await narr('Silverstream slips back across the river on the stepping stones, quick as a fish.');
-  await moveTo('silverstream', ...tp(62, 25), 800);
+  // Hop, hop, hop across the stepping stones to the RiverClan side.
+  for (const x of [58, 59, 60, 61.5]) { await moveTo('silverstream', ...tp(x, 25), 220); await wait(90); }
   S.flags.ssGone = 1; scripted.delete('silverstream'); store.emit();
   await say('graypaw', 'I know what the warrior code says. I know. But I can’t stop thinking about her.');
   const c = await choose(['I’ll keep your secret. But be careful.', 'This is wrong. You have to stop seeing her.']);

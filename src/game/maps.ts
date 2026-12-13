@@ -1,7 +1,7 @@
 // Map layouts as tile-letter grids, generated from seeded random so they never change.
 // G grass, L lawn, f flowers, D dirt path, S sand, p fresh-kill pile, X flat rock, M marsh,
 // Y fern, T tree, O great oak, P pine, B bush, R rock, h highrock, W water, F fence,
-// H house, K bracken wall, N den, V moor grass, E heather, Q Thunderpath, U tunnel mouth.
+// H house, K bracken wall, N den, V moor grass, E heather, Q Thunderpath, U tunnel mouth, Z stepping stones.
 import { rng } from './util';
 
 export type MapId = 'garden' | 'forest' | 'camp' | 'moor';
@@ -15,7 +15,7 @@ export class Grid {
   get(x: number, y: number): string { return x < 0 || y < 0 || x >= this.w || y >= this.h ? '#' : this.g[y]![x]!; }
 }
 
-export const SOLID = new Set(['T', 'P', 'B', 'R', 'W', 'F', 'H', 'K', 'h', 'N', 'O', 'Q', '#']);
+export const SOLID = new Set(['T', 'P', 'B', 'R', 'W', 'F', 'H', 'K', 'h', 'N', 'O', 'Q', 'Z', '#']); // Z: RiverClan can cross; you can't
 const OBSTACLE = 'TPBR';
 
 function disc(m: Grid, cx: number, cy: number, r: number, c: string, ry = r) {
@@ -76,6 +76,7 @@ function buildForest() {
   path(m, [C, [27, 24], [24, 16], [18, 11], [15, 8]]); path(m, [C, [40, 24], [48, 22], [54, 22]]);
   path(m, [[40, 24], [39, 15], [36, 10], [36, 8]]); path(m, [[30, 34], [20, 36], [13, 37]]); path(m, [[13, 37], [17, 40], [20, 42]]);
   rect(m, 58, 0, 60, 45, 'W');
+  rect(m, 58, 25, 60, 25, 'Z'); // stepping stones across the river below Sunningrocks
   for (let y = 0; y < 46; y++) for (let x = 61; x < 64; x++) m.set(x, y, r() < 0.4 ? 'T' : 'G');
   rect(m, 29, 17, 35, 23, 'R'); rect(m, 31, 18, 33, 23, 'D'); m.set(32, 24, 'D');
   for (const [x, y] of [[33, 3], [39, 3], [33, 9], [39, 9]] as const) m.set(x, y, 'O');

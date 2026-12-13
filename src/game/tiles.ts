@@ -102,6 +102,14 @@ export function drawTile(g: CanvasRenderingContext2D, c: string, tx: number, ty:
     case 'B': grass(); blob(8, 9.5, 6, ['#1e4620', '#2f6a2e', '#3f7d36', '#5a9a48']); if (h(5) < 0.4) { P(5, 8, 1, 1, '#d8305a'); P(10, 11, 1, 1, '#d8305a'); } break;
     case 'R': grass(); blob(8, 9, 6.6, ['#3e3c38', '#66635c', '#8d8a80', '#b4b0a4']); break;
     case 'h': base('#cdb27a', ['#b59a62']); P(0, 1, 16, 15, '#7f7b72'); P(1, 1, 14, 3, '#a8a498'); P(0, 13, 16, 3, '#5e5a52'); P(3, 6, 5, 1, '#6c6860'); P(9, 9, 4, 1, '#6c6860'); break;
+    case 'Z': { // stepping stones: river water with a flat stone in the middle
+      P(0, 0, 16, 16, '#3572a6'); P(1, 3, 4, 1, '#6aa8d8'); P(11, 12, 4, 1, '#6aa8d8');
+      const o = (h(3) * 3) | 0;
+      P(3 + o, 5, 9, 7, '#3e3c38'); P(4 + o, 4, 7, 9, '#3e3c38');
+      P(4 + o, 5, 7, 6, '#8d8a80'); P(5 + o, 5, 4, 2, '#b4b0a4'); P(4 + o, 10, 7, 1, '#66635c');
+      P(3 + o, 12, 9, 1, '#6aa8d8'); // ripple where water runs past
+      break;
+    }
     case 'W':
       if (drawSeason === 'leaf-bare' && drawMap && (MAPS[drawMap].get(tx - 1, ty) === 'W') !== (MAPS[drawMap].get(tx + 1, ty) === 'W')) {
         // Leaf-bare: a shelf of ice along the bank, cracked, with a darker edge where it meets open water.
