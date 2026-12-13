@@ -31,8 +31,10 @@ function Portrait({ pal, on }: { pal: string; on: boolean }) {
 function End() {
   const st = S.trust + S.friend;
   return <div>
-    <h1>Fireheart</h1>
-    <p>You have finished the first part of the story. Rusty the kittypet is gone. In his place stands Fireheart, warrior of ThunderClan.</p>
+    <h1>{S.step >= 154 ? 'Fire and Ice' : 'Fireheart'}</h1>
+    <p>{S.step >= 154
+      ? 'You have finished Book 2. WindClan is home, Cinderpelt has found her path, and you have seen the darkness in Tigerclaw’s heart. Book 3 is on its way.'
+      : 'You have finished the first part of the story. Rusty the kittypet is gone. In his place stands Fireheart, warrior of ThunderClan.'}</p>
     <p>{st >= 4 ? 'Bluestar trusts you deeply, Graystripe would follow you anywhere, and even Yellowfang has a soft spot for you (not that she’d admit it).'
       : st >= 2 ? 'Your Clanmates are starting to forget you were ever a kittypet. Most of them, anyway.'
       : 'Some cats still whisper “kittypet” behind your back. You’ll prove them wrong.'}</p>

@@ -39,10 +39,6 @@ export const B2CH5 = (): StepTable => ({
     target: () => at('camp', 12, 14),
     talk: { graypaw: confession },
   },
-  150: {
-    chapter: 'B2 · 6 · Fire and ice',
-    goal: 'To be continued: chapter 6 is on its way',
-  },
 });
 
 async function messenger() {
@@ -87,6 +83,5 @@ async function confession() {
   const c = await choose(['I’ll keep your secret. But be careful.', 'This is dangerous. You have to stop.']);
   if (c === 0) { S.friend++; await say('graypaw', 'Thank you. You’re the best friend a cat could have.'); }
   else await say('graypaw', 'I know it is. I know. But I can’t, Fireheart. I love her.');
-  await narr('Chapter 5 complete! Chapter 6, Fire and Ice, is on its way.');
   setStep(150);
 }

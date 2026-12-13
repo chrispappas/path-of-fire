@@ -16,7 +16,7 @@ Starts from the book 1 end screen ("Begin Book 2"). Sandpaw and Dustpaw are warr
 - [ ] **Ch 4 · Leaf-bare (130–).** Hunger, the Gathering, Fireheart worried about Graystripe; Tigerclaw's influence; Cinderpaw's eagerness.
 - [x] **Ch 4 · Leaf-bare (130–134).** Hunger, feeding the nursery, first Gathering as a warrior (Crookedstar accuses; Tigerclaw whispers with ShadowClan).
 - [x] **Ch 5 · The attack on WindClan (140–143).** ShadowClan and RiverClan move on WindClan; ThunderClan goes to help. Battle on the moor.
-- [ ] **Ch 6 · Tigerclaw's plot (170–180).** Cinderpaw is hurt on the Thunderpath (meant for Bluestar). She becomes Yellowfang's apprentice. Book end screen.
+- [x] **Ch 6 · Tigerclaw's plot (150–154).** Cinderpaw is hurt on the Thunderpath (meant for Bluestar). She becomes Yellowfang's apprentice. Book end screen.
 
 ## Book 3, *Forest of Secrets* (steps 200–280)
 - [ ] **Ch 1 · Silverstream (200–).** Silverstream's kits are coming; flood season. Written gently: she dies; the kits live and go with Graystripe's choice.

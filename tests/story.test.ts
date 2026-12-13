@@ -111,6 +111,14 @@ describe('book 2', () => {
     S.map = 'camp'; await talk('bluestar'); expect(S.step).toBe(143);
     await talk('graypaw'); expect(S.step).toBe(150);
   });
+  test('chapter 6: Tigerclaw\'s plot', async () => {
+    store.autoChoice = () => 0;
+    S.step = 150; S.name = 'Fireheart'; S.map = 'camp';
+    await talk('bluestar'); expect(S.step).toBe(151);
+    S.map = 'forest'; await onMarker('shadowborder'); expect(S.step).toBe(152);
+    S.map = 'camp'; await talk('cinderpaw'); expect(S.step).toBe(153);
+    await talk('bluestar'); expect(S.step).toBe(154);
+  });
 });
 
 describe('maps', () => {
