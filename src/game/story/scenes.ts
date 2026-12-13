@@ -1,12 +1,12 @@
 // Cutscenes and story events: what happens when you catch prey, enter camp, or reach a place.
 import { battle } from '../battle';
-import { eng, fadeTo } from '../engine';
+import { cam, eng, fadeTo } from '../engine';
 import { hunt } from '../hunt';
 import { blocked } from '../movement';
 import { PLACES, choose, gainXP, learn, learnLore, learnMove, narr, say, setStep } from '../progress';
 import { S, save } from '../state';
 import { VW, tp, wait } from '../util';
-import { PREY, npcHome, npcList, scripted, syncPrey, world, type Prey } from '../world';
+import { DENS, PREY, npcHome, npcList, scripted, syncPrey, world, type Prey } from '../world';
 import { store } from '../../ui/store';
 
 /* ---------- hunting ---------- */
@@ -293,6 +293,36 @@ async function raid() {
   await narr('Back in camp, Frostfur covers her kits in licks. Bluestar is waiting by the Highrock.');
 }
 
+/** Where each cat sleeps during the vigil (DENS index). */
+const SLEEPS: Record<string, number> = {
+  tigerclaw: 0, lionheart: 0, whitestorm: 0, longtail: 0,
+  elders: 1, halftail: 1, oneeye: 1,
+  frostfur: 2,
+  dustpaw: 3, sandpaw: 3, ravenpaw: 3,
+  yellowfang: 4, spottedleaf: 4,
+};
+
+/** Night falls on the camp: the Clan asleep in its dens, the new warriors sitting vigil below the Highrock. */
+async function vigil() {
+  store.set({ fading: true });
+  await wait(480);
+  S.flags.vigil = 1;
+  S.x = 15 * 16 + 8; S.y = 8 * 16 + 8; S.dir = 1; eng.playerPose = 'sit';
+  const seen: Record<number, number> = {};
+  for (const n of npcList()) {
+    if (n.id === 'graypaw') { scripted.set(n.id, { x: S.x - 16, y: S.y, walking: false, left: false, pose: 'sit' }); continue; }
+    if (n.id === 'bluestar') { scripted.set(n.id, { x: 18 * 16, y: 4 * 16 + 4, walking: false, left: true, pose: 'side' }); continue; }
+    const d = DENS[SLEEPS[n.id] ?? 0]!, i = (seen[SLEEPS[n.id] ?? 0] = (seen[SLEEPS[n.id] ?? 0] ?? -1) + 1);
+    // Spread each den's sleepers out in a little row in front of it.
+    const x = d.x * 16 + ((i % 3) - 1) * 14, y = d.y * 16 + 20 + Math.floor(i / 3) * 10;
+    // Tigerclaw doesn't sleep: he sits at the warriors' den, watching.
+    scripted.set(n.id, { x, y, walking: false, left: x > S.x, pose: n.id === 'tigerclaw' ? 'sit' : 'side' });
+  }
+  cam(true);
+  store.set({ fading: false });
+  await wait(600);
+}
+
 export async function ending() {
   // The whole Clan sits for the ceremony, Bluestar on the Highrock.
   for (const n of npcList()) pose(n.id, 'sit');
@@ -305,7 +335,9 @@ export async function ending() {
   await narr('The Clan yowls your new names to the sky: “Fireheart! Graystripe!” Even Longtail joins in. Quietly.');
   if (S.flags.told === 'blue') await say('bluestar', 'Fireheart... I have not forgotten what you told me about Sunningrocks. Keep watching.');
   if (S.flags.promise) await narr('You think of Ravenpaw, safe in his barn. One day, you promised. One day.');
+  await vigil();
   await narr('That night you sit your silent vigil, as all new warriors must. Above you, Silverpelt glitters. A sweet scent of herbs drifts past.');
+  eng.playerPose = 'stand'; store.emit(); // the scent brings you to your paws
   await say('spottedleaf', 'Fireheart. Remember: fire will save our Clan. Be strong.');
   await narr('When you turn, there is only starlight. Across the clearing, Tigerclaw is watching you, his amber eyes unreadable.');
   setStep(80);

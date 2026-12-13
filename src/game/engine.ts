@@ -28,6 +28,8 @@ export const eng = {
   moving: false,
   /** Recent player positions, for cats that follow you. */
   trail: [] as [number, number, number][],
+  /** The player's pose when a scene holds them still (the vigil). */
+  playerPose: 'stand' as Pose,
   tapFx: null as { x: number; y: number; t: number } | null,
   lastMarker: null as Marker | null,
 };
@@ -175,7 +177,7 @@ function paw(cx: CanvasRenderingContext2D, x: number, y: number) {
 }
 /** Cats that walk behind you at some story steps: [cat id, how far back in the trail]. */
 function followers(): [string, number][] {
-  if (S.map === 'camp' && S.step === 70) return [['graypaw', 16]]; // back from the raid together
+  if (S.map === 'camp' && S.step === 70 && !S.flags.vigil) return [['graypaw', 16]]; // back from the raid together
   if (S.map !== 'forest') return [];
   if (S.step === 41) return [['ravenpaw', 14], ['graypaw', 28]];
   if (S.step === 50 && !S.flags.gpBeside) return [['graypaw', 16]];
@@ -205,7 +207,7 @@ export function render(cx: CanvasRenderingContext2D, now: number) {
     const t = eng.trail[Math.max(0, eng.trail.length - back)] ?? [S.x - 12, S.y, S.dir];
     ents.push({ y: t[1], f: () => drawCat(cx, CATS[id]!.pal, t[0], t[1], t[2] < 0, walk) });
   }
-  ents.push({ y: S.y, f: () => drawCat(cx, 'rusty', S.x, S.y, S.dir < 0, eng.moving ? ((eng.anim / 0.15) | 0) % 2 : 0) });
+  ents.push({ y: S.y, f: () => drawCat(cx, 'rusty', S.x, S.y, S.dir < 0, eng.moving ? ((eng.anim / 0.15) | 0) % 2 : 0, eng.moving ? 'stand' : eng.playerPose) });
   ents.sort((a, b) => a.y - b.y).forEach((e) => e.f());
 
   // Guide: a bobbing paw over the goal, or an arrow at the screen edge pointing to it.
@@ -243,6 +245,7 @@ export function render(cx: CanvasRenderingContext2D, now: number) {
   // Night falls for Ravenpaw's escape and the raid.
   // Night falls when you set out with Ravenpaw (41) and lasts through finding Spottedleaf, Yellowfang and the raid.
   if (S.step >= 41 && S.step < 70) { cx.fillStyle = 'rgba(10,20,60,.35)'; cx.fillRect(0, 0, VW, VH); }
+  else if (S.flags.vigil && S.step >= 70) { cx.fillStyle = 'rgba(8,14,48,.5)'; cx.fillRect(0, 0, VW, VH); } // the vigil: deep night
 }
 
 /** Begin play from a fresh or loaded save. */

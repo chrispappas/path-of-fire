@@ -51,7 +51,7 @@ export const NPCS: NpcDef[] = [
   { id: 'bluestar', map: 'camp', p: () => (s() === 70 ? [15, 4] : s() === 10 || s() > 70 ? [15, 5] : [17, 7]), when: () => true },
   { id: 'lionheart', map: 'camp', p: [11, 8], when: () => s() !== 20 },
   { id: 'tigerclaw', map: 'camp', p: [19, 9], when: () => true },
-  { id: 'graypaw', map: 'camp', p: [10, 13], when: () => (s() !== 41 && s() !== 20 && s() < 50) || s() > 70 },
+  { id: 'graypaw', map: 'camp', p: [10, 13], when: () => (s() !== 41 && s() !== 20 && s() < 50) || s() > 70 || !!S.flags.vigil },
   { id: 'ravenpaw', map: 'camp', p: [12, 15], when: () => s() < 41 },
   { id: 'spottedleaf', map: 'camp', p: [24, 11], when: () => s() < 42 },
   { id: 'yellowfang', map: 'camp', p: () => (s() >= 70 ? [24, 11] : [25, 13]), when: () => (s() >= 32 && s() < 42) || s() >= 70 },
