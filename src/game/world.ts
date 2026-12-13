@@ -34,6 +34,13 @@ export const NPCS: NpcDef[] = [
   { id: 'bluestar', map: 'forest', p: [15, 33], when: () => s() === 31 && !!S.flags.ypatrol },
   { id: 'tigerclaw', map: 'forest', p: [14, 34], when: () => s() === 31 && !!S.flags.ypatrol },
   { id: 'whitestorm', map: 'forest', p: [17, 34], when: () => s() === 31 && !!S.flags.ypatrol },
+  // ShadowClan border (step 50): Yellowfang waits in the marsh grass; Bluestar's patrol follows you in partway through.
+  { id: 'yellowfang', map: 'forest', p: [19, 43], when: () => s() === 50 },
+  { id: 'bluestar', map: 'forest', p: [24, 41], when: () => s() === 50 && !!S.flags.bpatrol },
+  { id: 'tigerclaw', map: 'forest', p: [25, 42], when: () => s() === 50 && !!S.flags.bpatrol },
+  { id: 'lionheart', map: 'forest', p: [24, 43], when: () => s() === 50 && !!S.flags.bpatrol },
+  { id: 'whitestorm', map: 'forest', p: [26, 43], when: () => s() === 50 && !!S.flags.bpatrol },
+  { id: 'longtail', map: 'forest', p: [25, 44], when: () => s() === 50 && !!S.flags.bpatrol },
   { id: 'smudge', map: 'garden', p: [10, 16], when: () => s() < 10 },
   { id: 'graypaw', map: 'garden', p: [25, 10], when: () => !!S.flags.gpMet && s() < 10 },
   { id: 'bluestar', map: 'garden', p: [27, 12], when: () => !!S.flags.bsMet && s() < 10 },

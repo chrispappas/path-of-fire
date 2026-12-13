@@ -2,7 +2,7 @@
 import { catName, choose, flash, gainXP, learn, learnLore, learnMove, narr, say, setStep } from '../progress';
 import { S } from '../state';
 import { pick } from '../util';
-import { chores, ending, spar, yellowfangFound } from './scenes';
+import { borderMeeting, chores, ending, spar, yellowfangFound } from './scenes';
 
 type Flags = typeof S.flags;
 const MEETABLE = ['graypaw', 'ravenpaw', 'spottedleaf', 'tigerclaw', 'lionheart', 'elders', 'halftail', 'oneeye', 'whitestorm', 'sandpaw', 'dustpaw', 'longtail', 'frostfur'];
@@ -159,6 +159,7 @@ const TALK: Record<string, (s: number, f: Flags) => Promise<unknown>> = {
 
   yellowfang: async (s, f) => {
     if (s === 31) return yellowfangFound(); // tapped her at Tallpines before reaching the spot
+    if (s === 50) return borderMeeting(); // likewise at the ShadowClan border
     if (s === 32) {
       if (!(f.ygHerbs && f.ygPrey)) return say('yellowfang', 'Well? Where’s my food? And don’t come back without herbs from that pretty medicine cat of yours.');
       await say('yellowfang', 'Hmph. Fresh-kill and some marigold. Better than I expected from a kittypet.');

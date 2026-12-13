@@ -246,7 +246,7 @@ async function ravenpawEscapes() {
   await narr('It’s nearly dawn. Hurry back to camp.');
 }
 
-async function borderMeeting() {
+export async function borderMeeting() {
   await narr('Yellowfang’s trail leads straight to the ShadowClan border. You find her crouched in the marsh grass, her muzzle grim.');
   await say('yellowfang', 'So they sent you, kittypet. Let me guess. They think I killed your medicine cat.');
   const c = await choose(['Did you?', 'I never believed it.']);
@@ -255,12 +255,16 @@ async function borderMeeting() {
   await say('yellowfang', 'I smelled the killer in her den: Clawface, one of Brokenstar’s warriors. He took your kits. Brokenstar wants more young ones to make into fighters.');
   await say('graypaw', 'Then let’s go and get them back!');
   await say('yellowfang', 'Three cats against all of ShadowClan? Fox-brained! ...But I know a way in.');
+  S.flags.bpatrol = 1;
+  const arriving = walkIn(['bluestar', 'tigerclaw', 'lionheart', 'whitestorm', 'longtail']);
   await narr('The marsh grass rustles behind you. Bluestar has followed with a patrol: Tigerclaw, Lionheart, Whitestorm and Longtail.');
+  await arriving;
   await say('bluestar', 'Yellowfang. If you speak the truth, lead us. ThunderClan will bring its kits home tonight.');
   await raid();
 }
 
 async function raid() {
+  delete S.flags.bpatrol;
   S.step = 60; save(); store.emit();
   await narr('Under cover of darkness you creep toward ShadowClan’s camp, a hollow ringed with thorns. Then the yowling begins.');
   await battle('sc', { night: true, marsh: true, ally: ['graypaw'], intro: 'A ShadowClan warrior springs at you out of the dark!' });
