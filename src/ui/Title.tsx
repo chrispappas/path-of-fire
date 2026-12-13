@@ -1,11 +1,11 @@
 // Title screen: night-forest art, New game and Continue.
 import { useEffect, useRef } from 'preact/hooks';
 import { startGame } from '../game/engine';
-import { catSpr } from '../game/sprites';
+import { catSpr, type Pose } from '../game/sprites';
 import { fresh, load, save } from '../game/state';
 import { hash } from '../game/util';
 
-function paint(t: CanvasRenderingContext2D) {
+function paint(t: CanvasRenderingContext2D, pose: Pose) {
   t.imageSmoothingEnabled = false;
   const gr = t.createLinearGradient(0, 0, 0, 150);
   gr.addColorStop(0, '#141c3a'); gr.addColorStop(1, '#3a2a4a');
@@ -22,13 +22,21 @@ function paint(t: CanvasRenderingContext2D) {
   t.fillStyle = '#1d2a1a'; t.fillRect(0, 128, 320, 22);
   t.fillStyle = '#4a4652'; t.fillRect(120, 104, 80, 26);
   t.fillStyle = '#5e5a66'; t.fillRect(124, 102, 72, 6);
-  t.drawImage(catSpr('rusty', 0, false), 136, 66, 48, 36);
+  t.drawImage(catSpr('rusty', 0, false, pose), 136, 66, 48, 36);
   t.fillStyle = '#ffb04a'; t.globalAlpha = 0.18; t.beginPath(); t.arc(160, 84, 30, 0, 7); t.fill(); t.globalAlpha = 1;
 }
 
 export function Title() {
   const ref = useRef<HTMLCanvasElement>(null);
-  useEffect(() => paint(ref.current!.getContext('2d')!), []);
+  useEffect(() => {
+    // Rusty shifts about on his rock: [pose, seconds].
+    const steps: [Pose, number][] = [['sit', 4], ['loaf', 4], ['side', 5], ['stretch', 1.2], ['stand', 2], ['sit', 3], ['stretch', 1.2], ['stand', 2.5]];
+    const g = ref.current!.getContext('2d')!;
+    let i = 0, timer = 0;
+    const next = () => { const [pose, secs] = steps[i]!; paint(g, pose); i = (i + 1) % steps.length; timer = window.setTimeout(next, secs * 1000); };
+    next();
+    return () => clearTimeout(timer);
+  }, []);
   const saved = load();
   return (
     <div class="ov"><div class="inner">
