@@ -247,6 +247,11 @@ async function ravenpawEscapes() {
 }
 
 export async function borderMeeting() {
+  // Graypaw catches up and stands beside you, on whichever side is open.
+  S.flags.gpBeside = 1;
+  const side = blocked(S.x - 16, S.y) ? 16 : -16;
+  scripted.set('graypaw', { x: S.x + side, y: S.y, walking: false, left: side > 0 });
+  store.emit();
   await narr('Yellowfang’s trail leads straight to the ShadowClan border. You find her crouched in the marsh grass, her muzzle grim.');
   await say('yellowfang', 'So they sent you, kittypet. Let me guess. They think I killed your medicine cat.');
   const c = await choose(['Did you?', 'I never believed it.']);
@@ -264,7 +269,7 @@ export async function borderMeeting() {
 }
 
 async function raid() {
-  delete S.flags.bpatrol;
+  delete S.flags.bpatrol; delete S.flags.gpBeside; scripted.delete('graypaw');
   S.step = 60; save(); store.emit();
   await narr('Under cover of darkness you creep toward ShadowClan’s camp, a hollow ringed with thorns. Then the yowling begins.');
   await battle('sc', { night: true, marsh: true, ally: ['graypaw'], intro: 'A ShadowClan warrior springs at you out of the dark!' });

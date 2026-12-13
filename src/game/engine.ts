@@ -174,7 +174,7 @@ function paw(cx: CanvasRenderingContext2D, x: number, y: number) {
 function followers(): [string, number][] {
   if (S.map !== 'forest') return [];
   if (S.step === 41) return [['ravenpaw', 14], ['graypaw', 28]];
-  if (S.step === 50) return [['graypaw', 16]];
+  if (S.step === 50 && !S.flags.gpBeside) return [['graypaw', 16]];
   return [];
 }
 

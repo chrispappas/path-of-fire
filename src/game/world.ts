@@ -36,6 +36,8 @@ export const NPCS: NpcDef[] = [
   { id: 'whitestorm', map: 'forest', p: [17, 34], when: () => s() === 31 && !!S.flags.ypatrol },
   // ShadowClan border (step 50): Yellowfang waits in the marsh grass; Bluestar's patrol follows you in partway through.
   { id: 'yellowfang', map: 'forest', p: [19, 43], when: () => s() === 50 },
+  // Graypaw follows you here (engine followers); once the scene starts he stands at your side (scenes.ts puts him there).
+  { id: 'graypaw', map: 'forest', p: [20, 42], when: () => s() === 50 && !!S.flags.gpBeside },
   { id: 'bluestar', map: 'forest', p: [24, 41], when: () => s() === 50 && !!S.flags.bpatrol },
   { id: 'tigerclaw', map: 'forest', p: [25, 42], when: () => s() === 50 && !!S.flags.bpatrol },
   { id: 'lionheart', map: 'forest', p: [24, 43], when: () => s() === 50 && !!S.flags.bpatrol },
