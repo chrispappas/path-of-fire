@@ -5,6 +5,8 @@ import { MOVES } from '../game/data/combat';
 import { LORE } from '../game/data/lore';
 import { catName } from '../game/progress';
 import { book2 } from '../game/story/book2/ch1';
+import { SEASON_NAME } from '../game/seasons';
+import { seasonOf } from '../game/story/steps';
 import { catSpr } from '../game/sprites';
 import { S, wipe } from '../game/state';
 import { settings, type StickSide } from './settings';
@@ -41,7 +43,7 @@ function End() {
 
 function Stats() {
   const [sure, setSure] = useState(false);
-  const rows: [string, string | number][] = [['Name', S.name], ['Level', S.lvl], ['Experience', `${S.xp}/${S.lvl * 20}`], ['Health', S.max],
+  const rows: [string, string | number][] = [['Name', S.name], ['Season', SEASON_NAME[seasonOf()]], ['Level', S.lvl], ['Experience', `${S.xp}/${S.lvl * 20}`], ['Health', S.max],
     ['Strength', S.str], ['Speed', S.agi], ['Toughness', S.def], ['Herbs', S.herbs], ['Clan standing', standing()]];
   return <div>
     <div class="stat">{rows.map(([a, b]) => <div key={a}>{a}<b>{b}</b></div>)}</div>

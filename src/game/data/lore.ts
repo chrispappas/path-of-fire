@@ -3,6 +3,7 @@ export const LORE: Record<string, [string, string]> = {
   windclan: ['WindClan', 'The Clan of the open moor: small, swift cats who chase rabbits across the heather. Brokenstar of ShadowClan drove them from their home.'],
   thunderpath: ['Thunderpath', 'A Twoleg road of hard black stone. Monsters roar along it, fast and blind. Clan cats cross only when they must.'],
   riverclan: ['RiverClan', 'The Clan across the river. Sleek, well-fed cats who swim and catch fish. Their warriors guard Sunningrocks jealously.'],
+  seasons: ['Seasons', 'Clan cats count the year in four seasons: newleaf (spring), greenleaf (summer), leaf-fall (autumn) and leaf-bare (winter), the hungry time.'],
   kittypet: ['Kittypet', 'What Clan cats call a cat who lives with Twolegs. Not a compliment.'],
   twoleg: ['Twoleg', 'Clan word for a human. Twolegs live in nests (houses) and drive monsters along the Thunderpath.'],
   freshkill: ['Fresh-kill', 'Prey caught for the Clan. The elders, queens and kits eat first. An apprentice never eats before the Clan is fed.'],

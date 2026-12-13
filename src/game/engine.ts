@@ -6,7 +6,7 @@ import { flash, goalHere, knows, learnLore, say } from './progress';
 import { catSpr, type Pose } from './sprites';
 import { S, reset, save, type GameState } from './state';
 import { onEnter, onMarker, stalk } from './story/scenes';
-import { here } from './story/steps';
+import { here, seasonOf } from './story/steps';
 import { talk } from './story/talk';
 import { mapCanvas, overheadCanvas } from './tiles';
 import { T, VH, VW, clamp, tp, wait } from './util';
@@ -184,9 +184,9 @@ const followers = (): [string, number][] => here().followers?.(S.map) ?? [];
 
 export function render(cx: CanvasRenderingContext2D, now: number) {
   const { camX, camY } = eng;
-  cx.fillStyle = S.map === 'camp' ? '#28501f' : S.map === 'moor' ? '#5a6436' : '#163a1c';
+  cx.fillStyle = S.map === 'camp' ? '#28501f' : S.map === 'moor' ? '#5a6436' : '#163a1c'; // edge colour beyond small maps
   cx.fillRect(0, 0, VW, VH);
-  cx.drawImage(mapCanvas(S.map), -Math.round(camX), -Math.round(camY));
+  cx.drawImage(mapCanvas(S.map, seasonOf()), -Math.round(camX), -Math.round(camY));
   const ents: { y: number; f: () => void }[] = [];
   const step = ((now / 180) | 0) % 2;
   for (const n of npcList()) ents.push({ y: n.y, f: () => drawCat(cx, CATS[n.id]!.pal, n.x, n.y, n.walking ? !!n.left : S.x < n.x, n.walking ? step : 0, n.pose, n.ghost) });
@@ -209,7 +209,7 @@ export function render(cx: CanvasRenderingContext2D, now: number) {
   ents.sort((a, b) => a.y - b.y).forEach((e) => e.f());
 
   // Guide: a bobbing paw over the goal, or an arrow at the screen edge pointing to it.
-  const over = overheadCanvas(S.map);
+  const over = overheadCanvas(S.map, seasonOf());
   if (over) cx.drawImage(over, -Math.round(camX), -Math.round(camY));
   const g = eng.busy ? null : goalHere();
   if (g) {

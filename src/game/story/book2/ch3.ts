@@ -14,6 +14,7 @@ const cover = () => Number(S.flags.gsPrey ?? 0);
 export const B2CH3 = (): StepTable => ({
   120: {
     chapter: 'B2 · 3 · The river',
+    season: 'leaf-bare', // ice on the river
     goal: 'Patrol Sunningrocks with Graystripe',
     target: () => at('forest', 53, 22),
     // Graystripe follows you until the scene at the river, where he becomes a cat on the map.

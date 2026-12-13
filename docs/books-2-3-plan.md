@@ -24,6 +24,9 @@ Starts from the book 1 end screen ("Begin Book 2"). Sandpaw and Dustpaw are warr
 - [ ] **Ch 4 · Mothermouth / Highstones (250–).** Cave map. Bluestar shares tongues with StarClan.
 - [ ] **Ch 5 · Tigerclaw's attack (260–280).** Tigerclaw and rogues attack Bluestar in her den; you stop him; he is exiled. Fireheart becomes deputy. Book end screen.
 
+## Seasons
+Set `season` on the step where it changes (it carries forward). So far: book 1 greenleaf, leaf-fall from step 30; book 2 leaf-fall from 100, leaf-bare from 120. Book 2 ch 5–6 should reach newleaf; book 3 runs newleaf → greenleaf.
+
 ## How to add a chapter
 New file `src/game/story/bookN/chM.ts` exporting a step table (see `steps.ts` for every field), added to `books()` in `steps.ts`. Keep the chapter's scenes in that file.
 

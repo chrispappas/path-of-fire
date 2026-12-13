@@ -1,5 +1,6 @@
 // Tile pixel art. Each map is drawn once into an offscreen canvas, the first time it is needed.
 import { MAPS, type MapId } from './maps';
+import { type Season, seasonal } from './seasons';
 import { T, hash } from './util';
 
 type Cols = [string, string, string, string];
@@ -94,7 +95,7 @@ export function drawTile(g: CanvasRenderingContext2D, c: string, tx: number, ty:
   }
 }
 
-const rendered = new Map<MapId, HTMLCanvasElement>();
+const rendered = new Map<string, HTMLCanvasElement>();
 /** Tall pine foliage, two tiles high: four stacked tiers rising from just above the trunk's base to the tile above. */
 function tallPine(g: CanvasRenderingContext2D, tx: number, ty: number) {
   const X = tx * T, Y = ty * T, h = (i: number) => hash(tx, ty, i);
@@ -140,10 +141,11 @@ function greatOak(g: CanvasRenderingContext2D, tx: number, ty: number, part: 'tr
   for (let i = 0; i < 9; i++) P(((h(i + 70) * 30) | 0) - 6, ((h(i + 90) * 18) | 0) - 14, 2, 2, '#9a6a2a');
 }
 
-const overhead = new Map<MapId, HTMLCanvasElement | null>();
-/** What's drawn over the cats (great oak canopies, pine foliage), or null if the map has none. */
-export function overheadCanvas(id: MapId): HTMLCanvasElement | null {
-  if (!overhead.has(id)) {
+const overhead = new Map<string, HTMLCanvasElement | null>();
+/** What's drawn over the cats (great oak canopies, pine foliage) in a season, or null if the map has none. */
+export function overheadCanvas(id: MapId, season: Season = 'greenleaf'): HTMLCanvasElement | null {
+  const key = id + ':' + season;
+  if (!overhead.has(key)) {
     const m = MAPS[id];
     let c: HTMLCanvasElement | null = null;
     // Row by row, so nearer (lower) trees overlap the ones behind them.
@@ -153,13 +155,16 @@ export function overheadCanvas(id: MapId): HTMLCanvasElement | null {
       if (!c) { c = document.createElement('canvas'); c.width = m.w * T; c.height = m.h * T; }
       if (t === 'O') greatOak(c.getContext('2d')!, x, y, 'canopy'); else tallPine(c.getContext('2d')!, x, y);
     }
-    overhead.set(id, c);
+    if (c) seasonal(c, season);
+    overhead.set(key, c);
   }
-  return overhead.get(id)!;
+  return overhead.get(key)!;
 }
 
-export function mapCanvas(id: MapId): HTMLCanvasElement {
-  let c = rendered.get(id);
+/** The map's ground layer in a season (drawn once per map and season). */
+export function mapCanvas(id: MapId, season: Season = 'greenleaf'): HTMLCanvasElement {
+  const key = id + ':' + season;
+  let c = rendered.get(key);
   if (!c) {
     const m = MAPS[id];
     c = document.createElement('canvas');
@@ -169,7 +174,8 @@ export function mapCanvas(id: MapId): HTMLCanvasElement {
     for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) drawTile(g, m.get(x, y), x, y);
     moorGround = false;
     for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) if (m.get(x, y) === 'O') greatOak(g, x, y, 'trunk');
-    rendered.set(id, c);
+    seasonal(c, season);
+    rendered.set(key, c);
   }
   return c;
 }

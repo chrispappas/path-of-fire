@@ -3,7 +3,8 @@ import { CATS } from './data/cats';
 import { LORE } from './data/lore';
 import { MOVES } from './data/combat';
 import { S, save } from './state';
-import { at, chapterOf, here, type Spot } from './story/steps';
+import { SEASON_NAME } from './seasons';
+import { at, chapterOf, here, seasonOf, type Spot } from './story/steps';
 import { camFocus, exitToward, npcList, syncPrey } from './world';
 import { store } from '../ui/store';
 
@@ -55,7 +56,11 @@ export async function gainXP(n: number) {
   }
 }
 
-export function setStep(n: number) { S.step = n; syncPrey(); save(); store.emit(); }
+export function setStep(n: number) {
+  const was = seasonOf();
+  S.step = n; syncPrey(); save(); store.emit();
+  if (seasonOf() !== was) flash(SEASON_NAME[seasonOf()] + ' has come to the forest');
+}
 
 export const chapter = () => chapterOf();
 

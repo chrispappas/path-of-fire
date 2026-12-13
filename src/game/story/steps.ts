@@ -2,6 +2,7 @@
 // Engine, world, talk and scene code ask `here()` instead of testing step numbers.
 // Each book (or chapter) file exports a table; add a new chapter by adding a table to BOOKS below.
 import type { MapId } from '../maps';
+import type { Season } from '../seasons';
 import type { NpcDef } from '../world';
 import { S } from '../state';
 import { T } from '../util';
@@ -17,6 +18,8 @@ type Run = () => Promise<unknown>;
 export interface Step {
   /** Set on the first step of a chapter; later steps inherit it. 'B2 · 1 · New apprentices'. */
   chapter?: string;
+  /** The season from this step on, until a later step changes it. */
+  season?: Season;
   /** HUD goal text. */
   goal: string | (() => string);
   /** Where the guide paw/arrow points. */
@@ -68,6 +71,11 @@ export const here = (n = S.step): Step => all()[n] ?? NONE;
 export function chapterOf(n = S.step): string {
   for (const id of stepIds().reverse()) if (id <= n && all()[id]!.chapter) return all()[id]!.chapter!;
   return '';
+}
+/** The season at a step: the nearest earlier step that sets one. */
+export function seasonOf(n = S.step): Season {
+  for (const id of stepIds().reverse()) if (id <= n && all()[id]!.season) return all()[id]!.season!;
+  return 'greenleaf';
 }
 
 /* helpers for step tables */

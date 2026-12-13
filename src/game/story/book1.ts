@@ -20,6 +20,7 @@ export const BOOK1 = (): StepTable => ({
   /* ---------- chapter 1: the kittypet ---------- */
   0: {
     chapter: '1 · The kittypet',
+    season: 'greenleaf',
     goal: 'Talk to Smudge in the garden',
     target: () => at('garden', 10, 16),
     stay: { garden: 'Not yet. Something waits in these woods first.' },
@@ -164,6 +165,7 @@ export const BOOK1 = (): StepTable => ({
   /* ---------- chapter 4: the prisoner ---------- */
   30: {
     chapter: '4 · The prisoner',
+    season: 'leaf-fall', // the elders feel the cold coming
     goal: () => (S.caught < 3 ? `Hunt for the elders (${S.caught}/3)` : 'Take the fresh-kill to the elders'),
     target: () => (S.caught >= 3 ? at('camp', 6, 9) : huntTarget(30, 30)()),
     prey: (m) => (m === 'forest' ? Math.max(0, 3 - S.caught) : 0),

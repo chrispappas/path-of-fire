@@ -13,6 +13,7 @@ const cinderFollows = (): [string, number][] => [['cinderpaw', 16]];
 export const B2CH1 = (): StepTable => ({
   100: {
     chapter: 'B2 · 1 · New apprentices',
+    season: 'leaf-fall',
     goal: 'Clan meeting: talk to Bluestar',
     target: () => at('camp', 15, 6),
     // The two kits wait below the Highrock, sitting very straight.
