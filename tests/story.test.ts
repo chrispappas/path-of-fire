@@ -136,6 +136,13 @@ describe('book 2', () => {
     S.map = 'camp'; await onEnter(); expect(S.step).toBe(220);
     expect(npcList('camp').some((n) => n.id === 'graypaw')).toBe(false); // he lives in RiverClan now
   });
+  test('book 3 chapter 3: Ravenpaw\'s story', async () => {
+    store.autoChoice = () => 0;
+    S.step = 220; S.name = 'Fireheart'; S.map = 'camp';
+    await talk('bluestar'); expect(S.step).toBe(221);
+    S.map = 'moor'; await onMarker('barn'); expect(S.step).toBe(222);
+    S.map = 'camp'; await talk('bluestar'); expect(S.step).toBe(230);
+  });
 });
 
 describe('maps', () => {

@@ -108,6 +108,7 @@ function buildMoor() {
   // The Thunderpath, with a tunnel underneath where the road crosses a ditch.
   rect(m, 43, 0, 44, 33, 'Q'); m.set(43, 24, 'U'); m.set(44, 24, 'U');
   for (let y = 0; y < 34; y++) for (let x = 45; x < 48; x++) m.set(x, y, r() < 0.3 ? 'E' : 'V');
+  rect(m, 45, 18, 46, 25, 'D'); // through the tunnel, the track up to the Twoleg farm (Barley's barn)
   path(m, [[0, 17], [8, 15], [11, 14]], 'D'); path(m, [[21, 14], [30, 18], [38, 23], [42, 24]], 'D');
   for (let x = 0; x < 48; x++) { m.set(x, 0, 'R'); m.set(x, 33, 'R'); }
   for (let y = 0; y < 34; y++) { m.set(0, y, 'R'); m.set(47, y, 'R'); }

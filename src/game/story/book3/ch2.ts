@@ -30,10 +30,6 @@ export const B3CH2 = (): StepTable => ({
     target: () => at('camp', 15, 15),
     enter: { camp: emptyNest },
   },
-  220: {
-    chapter: 'B3 · 3 · Ravenpaw’s story',
-    goal: 'To be continued: chapter 3 is on its way',
-  },
 });
 
 async function clanMeeting() {
