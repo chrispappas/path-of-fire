@@ -5,7 +5,7 @@ import { MOVES } from './data/combat';
 import type { MapId } from './maps';
 import { S, save } from './state';
 import { T } from './util';
-import { MARKERS, syncPrey, world } from './world';
+import { MARKERS, camFocus, npcList, syncPrey, world } from './world';
 import { store } from '../ui/store';
 
 /** Display name: the player's changes with the story, Graypaw's after the ceremony. */
@@ -25,7 +25,12 @@ export function learnLore(id: string) {
 
 /** A cat speaks (id), the player speaks ('me'), or narration (null). Meeting a cat adds it to the lore book. */
 export async function say(id: string | null, text: string) {
-  if (id && id !== 'me') learn(id);
+  if (id && id !== 'me') {
+    learn(id);
+    // Look at the speaker if they're standing on this map; otherwise keep the current view.
+    const n = npcList().find((c) => c.id === id);
+    if (n) camFocus.at = { x: n.x, y: n.y };
+  }
   await store.ask({ who: id, text });
 }
 export const narr = (text: string) => say(null, text);

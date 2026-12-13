@@ -9,7 +9,7 @@ import { onEnter, onMarker, stalk } from './story/scenes';
 import { talk } from './story/talk';
 import { mapCanvas } from './tiles';
 import { T, VH, VW, clamp, tp, wait } from './util';
-import { MARKERS, PREY, npcList, syncPrey, world, type Marker } from './world';
+import { MARKERS, PREY, camFocus, npcList, syncPrey, world, type Marker } from './world';
 import { store } from '../ui/store';
 
 const SPEED = 78; // px per second
@@ -35,14 +35,16 @@ export function cam(snap = false) {
   const m = MAPS[S.map];
   // A map smaller than the view is centred; otherwise follow the player, stopping at the edges.
   const fit = (p: number, size: number, view: number) => (size <= view ? (size - view) / 2 : clamp(p - view / 2, 0, size - view));
-  const tx = fit(S.x, m.w * T, VW), ty = fit(S.y, m.h * T, VH);
+  // While a cat speaks, frame them a little above centre so the dialogue box doesn't cover them.
+  const f = camFocus.at;
+  const tx = fit(f?.x ?? S.x, m.w * T, VW), ty = fit(f ? f.y + VH * 0.12 : S.y, m.h * T, VH);
   if (snap) { eng.camX = tx; eng.camY = ty; } else { eng.camX += (tx - eng.camX) * 0.15; eng.camY += (ty - eng.camY) * 0.15; }
 }
 
 export async function fadeTo(map: MapId, x: number, y: number) {
   store.set({ fading: true });
   await wait(480);
-  S.map = map; S.x = x; S.y = y;
+  S.map = map; S.x = x; S.y = y; camFocus.at = null;
   eng.route = []; eng.trail = []; world.prey = [];
   syncPrey(); cam(true);
   await wait(120);
@@ -55,6 +57,7 @@ export async function fadeTo(map: MapId, x: number, y: number) {
 export async function script(fn: () => Promise<unknown>) {
   eng.busy = true; eng.route = []; eng.goalEnt = null;
   try { await fn(); } catch (e) { console.error(e); }
+  camFocus.at = null;
   eng.busy = false;
   save(); store.emit();
 }
@@ -183,7 +186,7 @@ export function render(cx: CanvasRenderingContext2D, now: number) {
   ents.sort((a, b) => a.y - b.y).forEach((e) => e.f());
 
   // Guide: a bobbing paw over the goal, or an arrow at the screen edge pointing to it.
-  const g = goalHere();
+  const g = eng.busy ? null : goalHere();
   if (g) {
     const sx = g.x - camX, sy = g.y - camY;
     if (sx > 8 && sx < VW - 8 && sy > 8 && sy < VH - 8) paw(cx, sx, sy - 20 + Math.sin(now / 200) * 2);

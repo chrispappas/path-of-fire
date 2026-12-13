@@ -52,6 +52,8 @@ export const NPCS: NpcDef[] = [
   { id: 'graypaw', map: 'forest', p: [31, 33], when: () => s() === 20 },
 ];
 export interface Npc { id: string; x: number; y: number }
+/** Where the camera looks while a cat is speaking; null follows the player. */
+export const camFocus = { at: null as { x: number; y: number } | null };
 export function npcList(map: MapId = S.map): Npc[] {
   return NPCS.filter((n) => n.map === map && n.when()).map((n) => {
     const [x, y] = tp(...(typeof n.p === 'function' ? n.p() : n.p));
