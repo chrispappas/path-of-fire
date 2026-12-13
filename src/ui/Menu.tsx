@@ -65,6 +65,11 @@ function Settings() {
     <h2>Joystick</h2>
     <p class="small">An on-screen stick for walking with your thumb. You can still tap anywhere to walk there.</p>
     <div class="tabs">{opts.map(([v, n]) => <button key={v} class="btn" aria-pressed={settings.stick === v} onClick={() => settings.setStick(v)}>{n}</button>)}</div>
+    {!import.meta.env.DEV && <>
+      <h2>Chapter picker</h2>
+      <p class="small">A toolbar under the game for jumping to any chapter or step. Handy for replaying a favourite scene. Jumping changes your save.</p>
+      <div class="tabs">{([[true, 'On'], [false, 'Off']] as const).map(([v, n]) => <button key={n} class="btn" aria-pressed={settings.dev === v} onClick={() => settings.setDev(v)}>{n}</button>)}</div>
+    </>}
   </div>;
 }
 
