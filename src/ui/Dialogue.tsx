@@ -12,7 +12,8 @@ export function Dialogue() {
   const d = store.dialog;
   const [shown, setShown] = useState(0);
   const por = useRef<HTMLCanvasElement>(null);
-  const first = useRef<HTMLButtonElement>(null);
+  const btns = useRef<(HTMLButtonElement | null)[]>([]);
+  const [sel, setSel] = useState(0);
   const text = d?.text ?? '';
   const done = shown >= text.length;
 
@@ -28,7 +29,7 @@ export function Dialogue() {
     const who = d.who;
     const g = por.current?.getContext('2d');
     if (g && who) { g.clearRect(0, 0, 16, 12); g.drawImage(catSpr(who === 'me' ? 'rusty' : CATS[who]?.pal ?? 'shadow', 0, who !== 'me'), 0, 0); }
-    if (d.choices) setTimeout(() => first.current?.focus(), 30);
+    if (d.choices) { setSel(0); setTimeout(() => btns.current[0]?.focus(), 30); }
   }, [d]);
 
   dialogCtl.advance = () => {
@@ -40,13 +41,18 @@ export function Dialogue() {
     if (!d) return;
     const key = (e: KeyboardEvent) => {
       if (d.choices) {
-        const n = parseInt(e.key);
-        if (n >= 1 && n <= d.choices.length) { e.preventDefault(); store.answer(n - 1); }
+        // Arrows (or W/S) pick a choice, Space/Enter answers it; number keys answer directly.
+        const k = e.key.toLowerCase(), len = d.choices.length, n = parseInt(e.key);
+        const go = (i: number) => { e.preventDefault(); setSel(i); btns.current[i]?.focus(); };
+        if (k === 'arrowdown' || k === 's') go((sel + 1) % len);
+        else if (k === 'arrowup' || k === 'w') go((sel + len - 1) % len);
+        else if (k === ' ' || k === 'enter' || k === 'e') { e.preventDefault(); store.answer(sel); }
+        else if (n >= 1 && n <= len) { e.preventDefault(); store.answer(n - 1); }
       } else if (e.key === ' ' || e.key === 'Enter' || e.key === 'e') { e.preventDefault(); dialogCtl.advance(); }
     };
     addEventListener('keydown', key);
     return () => removeEventListener('keydown', key);
-  }, [d, done]);
+  }, [d, done, sel]);
 
   if (!d) return null;
   return (
@@ -57,7 +63,7 @@ export function Dialogue() {
         <div id="dtext">{text.slice(0, shown)}{done && !d.choices && <span id="more">▼</span>}</div>
         {d.choices && <div id="dchoices">
           {d.choices.map((c, i) => (
-            <button key={c} ref={i === 0 ? first : undefined} onClick={(e) => { e.stopPropagation(); store.answer(i); }}>{i + 1}. {c}</button>
+            <button key={c} ref={(el) => { btns.current[i] = el; }} class={i === sel ? 'sel' : ''} onMouseEnter={() => setSel(i)} onFocus={() => setSel(i)} onClick={(e) => { e.stopPropagation(); store.answer(i); }}>{i + 1}. {c}</button>
           ))}
         </div>}
       </div>

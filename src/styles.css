@@ -48,7 +48,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 #dtext{min-height:3em}
 #dchoices{display:grid;gap:6px;margin-top:6px}
 #dchoices button{text-align:left;background:#26361f;border:2px solid #6d7f52;border-radius:6px;padding:8px 12px;min-height:44px}
-#dchoices button:hover,#dchoices button:focus-visible{border-color:var(--fire);background:#33472a;outline:none}
+#dchoices button.sel,#dchoices button:hover,#dchoices button:focus-visible{border-color:var(--fire);background:#33472a;outline:none}
 #more{float:right;color:var(--fire);animation:bob .8s infinite alternate}
 @keyframes bob{to{transform:translateY(3px)}}
 .ov{position:absolute;inset:0;background:var(--bg);z-index:20;display:flex;flex-direction:column;align-items:center;overflow:auto}
