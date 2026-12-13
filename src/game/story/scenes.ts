@@ -180,19 +180,21 @@ function pose(id: string, p: 'arch' | 'side' | null) {
   store.emit();
 }
 
-/** Cats walk in together from just past the right edge of the screen to their usual spots. */
-async function walkIn(ids: string[], ms = 1800) {
+/** Cats walk in together from just past one edge of the screen to their spots. */
+async function walkIn(ids: string[], from: 'left' | 'right' = 'right', ms = 1800) {
+  const leftward = from === 'right';
   const legs = ids.flatMap((id, i) => {
     const home = npcHome(id);
     if (!home) return [];
-    const from: [number, number] = [Math.max(home[0], eng.camX + VW) + 16 + i * 12, home[1]];
-    scripted.set(id, { x: from[0], y: from[1], walking: true, left: true });
-    return [{ id, from, to: home }];
+    const x = leftward ? Math.max(home[0], eng.camX + VW) + 16 + i * 12 : Math.min(home[0], eng.camX) - 16 - i * 12;
+    const start: [number, number] = [x, home[1]];
+    scripted.set(id, { x, y: home[1], walking: true, left: leftward });
+    return [{ id, from: start, to: home }];
   });
   store.emit();
   for (let t = 0; t <= ms; t += 16) {
     const k = Math.min(1, t / ms);
-    for (const l of legs) scripted.set(l.id, { x: l.from[0] + (l.to[0] - l.from[0]) * k, y: l.from[1], walking: k < 1, left: true });
+    for (const l of legs) scripted.set(l.id, { x: l.from[0] + (l.to[0] - l.from[0]) * k, y: l.from[1], walking: k < 1, left: leftward });
     await wait(16);
   }
   for (const l of legs) scripted.delete(l.id);
@@ -261,7 +263,7 @@ export async function borderMeeting() {
   await say('graypaw', 'Then let’s go and get them back!');
   await say('yellowfang', 'Three cats against all of ShadowClan? Fox-brained! ...But I know a way in.');
   S.flags.bpatrol = 1;
-  const arriving = walkIn(['bluestar', 'tigerclaw', 'lionheart', 'whitestorm', 'longtail']);
+  const arriving = walkIn(['bluestar', 'tigerclaw', 'lionheart', 'whitestorm', 'longtail'], 'left');
   await narr('The marsh grass rustles behind you. Bluestar has followed with a patrol: Tigerclaw, Lionheart, Whitestorm and Longtail.');
   await arriving;
   await say('bluestar', 'Yellowfang. If you speak the truth, lead us. ThunderClan will bring its kits home tonight.');

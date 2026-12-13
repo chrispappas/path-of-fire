@@ -38,7 +38,10 @@ export function cam(snap = false) {
   const fit = (p: number, size: number, view: number) => (size <= view ? (size - view) / 2 : clamp(p - view / 2, 0, size - view));
   // While a cat speaks, frame them a little above centre so the dialogue box doesn't cover them.
   const f = camFocus.at;
-  const tx = fit(f?.x ?? S.x, m.w * T, VW), ty = fit(f ? f.y + VH * 0.12 : S.y, m.h * T, VH);
+  const tx = fit(f?.x ?? S.x, m.w * T, VW);
+  // During dialogue the camera may run a little past the bottom edge, so a scene near it isn't hidden behind the box.
+  const ty = f ? clamp(f.y + VH * 0.12 - VH / 2, Math.min(0, (m.h * T - VH) / 2), Math.max(0, m.h * T - VH) + VH * 0.35)
+    : fit(S.y, m.h * T, VH);
   if (snap) { eng.camFX = tx; eng.camFY = ty; } else { eng.camFX += (tx - eng.camFX) * 0.15; eng.camFY += (ty - eng.camFY) * 0.15; }
   eng.camX = Math.round(eng.camFX); eng.camY = Math.round(eng.camFY);
 }

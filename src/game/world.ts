@@ -34,15 +34,15 @@ export const NPCS: NpcDef[] = [
   { id: 'bluestar', map: 'forest', p: [15, 33], when: () => s() === 31 && !!S.flags.ypatrol },
   { id: 'tigerclaw', map: 'forest', p: [14, 34], when: () => s() === 31 && !!S.flags.ypatrol },
   { id: 'whitestorm', map: 'forest', p: [17, 34], when: () => s() === 31 && !!S.flags.ypatrol },
-  // ShadowClan border (step 50): Yellowfang waits in the marsh grass; Bluestar's patrol follows you in partway through.
+  // ShadowClan border (step 50): Yellowfang waits in the marsh grass; Bluestar's patrol comes in from the left partway through.
   { id: 'yellowfang', map: 'forest', p: [19, 43], when: () => s() === 50 },
   // Graypaw follows you here (engine followers); once the scene starts he stands at your side (scenes.ts puts him there).
   { id: 'graypaw', map: 'forest', p: [20, 42], when: () => s() === 50 && !!S.flags.gpBeside },
-  { id: 'bluestar', map: 'forest', p: [24, 41], when: () => s() === 50 && !!S.flags.bpatrol },
-  { id: 'tigerclaw', map: 'forest', p: [25, 42], when: () => s() === 50 && !!S.flags.bpatrol },
-  { id: 'lionheart', map: 'forest', p: [24, 43], when: () => s() === 50 && !!S.flags.bpatrol },
-  { id: 'whitestorm', map: 'forest', p: [26, 43], when: () => s() === 50 && !!S.flags.bpatrol },
-  { id: 'longtail', map: 'forest', p: [25, 44], when: () => s() === 50 && !!S.flags.bpatrol },
+  { id: 'bluestar', map: 'forest', p: [16, 43], when: () => s() === 50 && !!S.flags.bpatrol },
+  { id: 'tigerclaw', map: 'forest', p: [15, 44], when: () => s() === 50 && !!S.flags.bpatrol },
+  { id: 'lionheart', map: 'forest', p: [14, 43], when: () => s() === 50 && !!S.flags.bpatrol },
+  { id: 'whitestorm', map: 'forest', p: [13, 44], when: () => s() === 50 && !!S.flags.bpatrol },
+  { id: 'longtail', map: 'forest', p: [12, 43], when: () => s() === 50 && !!S.flags.bpatrol },
   { id: 'smudge', map: 'garden', p: [10, 16], when: () => s() < 10 },
   { id: 'graypaw', map: 'garden', p: [25, 10], when: () => !!S.flags.gpMet && s() < 10 },
   { id: 'bluestar', map: 'garden', p: [27, 12], when: () => !!S.flags.bsMet && s() < 10 },
@@ -78,9 +78,9 @@ const ELDERS = new Set(['elders', 'halftail', 'oneeye']);
 export const camFocus = { at: null as { x: number; y: number } | null };
 /** Scenes can move cats by hand: a pixel position that overrides where a cat normally stands. */
 export const scripted = new Map<string, { x: number; y: number; walking: boolean; left: boolean; pose?: Npc['pose'] }>();
-/** Where a cat normally stands on a map, in pixels. */
+/** Where a cat stands on a map right now (the entry whose `when` holds), in pixels. */
 export function npcHome(id: string, map: MapId = S.map): [number, number] | null {
-  const n = NPCS.find((c) => c.id === id && c.map === map);
+  const n = NPCS.find((c) => c.id === id && c.map === map && c.when());
   return n ? tp(...(typeof n.p === 'function' ? n.p() : n.p)) : null;
 }
 
