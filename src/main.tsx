@@ -1,6 +1,6 @@
 import { render } from 'preact';
 import { App } from './ui/App';
-import '@fontsource/jersey-15';
+import '@fontsource/vt323';
 import './styles.css';
 
 render(<App />, document.getElementById('app')!);
