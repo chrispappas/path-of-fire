@@ -33,6 +33,21 @@ function bigRock(P: Paint, tx: number, ty: number) {
     const grain = ((tx * 16 + x) * 7 + (ty * 16 + y) * 13) % 23 === 0;
     P(x, y, 1, 1, edge ? '#3e3a34' : lit ? '#b8b4a8' : dark ? '#5e5a52' : grain ? '#76726a' : '#8e8a80');
   }
+  if (drawMap === 'camp') leaderDen(P, tx, ty);
+}
+
+/** Bluestar's den: a dark hollow at the foot of the Highrock's crown, with a curtain of lichen hanging over it. */
+function leaderDen(P: Paint, tx: number, ty: number) {
+  const [cx, cy, rx, ry] = [16.35, 4.62, 0.34, 0.36];
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+    const gx = tx + (x + 0.5) / 16, gy = ty + (y + 0.5) / 16;
+    const a = (gx - cx) / rx, b = (gy - cy) / ry, d = a * a + b * b;
+    if (d > 1 || gy > cy + ry * 0.75) continue; // an arch, flat along the bottom
+    if (d > 0.72) { P(x, y, 1, 1, '#3e3a34'); continue; } // rim
+    const col = Math.round(gx * 16); // lichen strands hang in columns, every other pixel, of uneven length
+    const len = cy - ry * 0.6 + ((col * 37) % 7) / 16 * 0.9;
+    P(x, y, 1, 1, col % 2 === 0 && gy < len ? (col % 4 === 0 ? '#a8b484' : '#86946a') : '#18140f');
+  }
 }
 /** Has this tree dropped its leaves? All of them in leaf-bare, about a third in leaf-fall. Pines never do. */
 const isBare = (tx: number, ty: number) => drawSeason === 'leaf-bare' || (drawSeason === 'leaf-fall' && hash(tx, ty, 5) < 0.35);

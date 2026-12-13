@@ -55,6 +55,7 @@ export const DENS: Den[] = [
   { n: 'Apprentices’ den', x: 8.5, y: 16, d: 'Your new home. Mossy, crowded, and full of snoring.' },
   { n: 'Medicine den', x: 26, y: 10, d: 'Down a fern tunnel, a rock cleft full of drying herbs. It smells of marigold and mint.' },
   { n: 'Highrock', x: 15, y: 3.5, d: 'The great rock from which the leader speaks to the Clan.', lore: 'highrock' },
+  { n: 'Leader’s den', x: 16.4, y: 4.7, d: 'Bluestar’s den: a hollow worn into the foot of the Highrock, its entrance curtained with trailing lichen.' },
   { n: 'Fresh-kill pile', x: 12, y: 12, d: 'Prey caught for the Clan. Elders and queens eat first.', lore: 'freshkill' },
 ];
 
