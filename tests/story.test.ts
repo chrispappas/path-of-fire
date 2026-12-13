@@ -8,7 +8,7 @@ import { book2 } from '../src/game/story/book2/ch1';
 import { onEnter, onMarker, stalk } from '../src/game/story/scenes';
 import { talk } from '../src/game/story/talk';
 import { setSpeed, tp } from '../src/game/util';
-import { MARKERS, NPCS, npcList, world } from '../src/game/world';
+import { MARKERS, NPCS, npcList, syncPrey, world } from '../src/game/world';
 import { here, stepIds } from '../src/game/story/steps';
 import { store } from '../src/ui/store';
 
@@ -92,6 +92,16 @@ describe('book 2', () => {
     await stalk(world.prey[0]!); await stalk(world.prey[0]!); expect(S.flags.gsPrey).toBe(2);
     S.map = 'camp'; await talk('tigerclaw'); expect(S.step).toBe(124);
     await talk('graypaw'); expect(S.step).toBe(130);
+  });
+  test('chapter 4: leaf-bare', async () => {
+    store.autoChoice = () => 0;
+    S.step = 130; S.name = 'Fireheart'; S.map = 'forest'; syncPrey();
+    for (let i = 0; i < 3; i++) await stalk(world.prey[0]!);
+    expect(S.step).toBe(131);
+    S.map = 'camp'; await talk('frostfur'); expect(S.step).toBe(132);
+    await talk('bluestar'); expect(S.step).toBe(133);
+    S.map = 'forest'; await onMarker('fourtrees'); expect(S.step).toBe(134);
+    S.map = 'camp'; await onEnter(); expect(S.step).toBe(140);
   });
 });
 

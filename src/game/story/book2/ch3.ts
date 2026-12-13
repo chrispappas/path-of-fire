@@ -63,10 +63,6 @@ export const B2CH3 = (): StepTable => ({
     target: () => at('camp', 10, 13),
     talk: { graypaw: heartToHeart },
   },
-  130: {
-    chapter: 'B2 · 4 · Leaf-bare',
-    goal: 'To be continued: chapter 4 is on its way',
-  },
 });
 
 async function throughTheIce() {
@@ -169,6 +165,5 @@ async function heartToHeart() {
   await say('graypaw', 'I know. I’ll do better. I will. It’s just... when I’m with her, the whole forest goes quiet.');
   await wait(200);
   await narr('Outside, snow begins to fall. Leaf-bare is tightening its grip on the forest, and the fresh-kill pile is shrinking.');
-  await narr('Chapter 3 complete! Chapter 4, Leaf-bare, is on its way.');
   setStep(130);
 }
