@@ -47,9 +47,9 @@ export function drawTile(g: CanvasRenderingContext2D, c: string, tx: number, ty:
       break;
     case 'T': grass(); P(7, 12, 3, 4, '#4a2e18'); blob(8, 7, 7.6, ['#163a1c', '#24512a', '#2f6a33', '#4b8f40']); break;
     case 'O': grass(); P(5, 10, 6, 6, '#3e2614'); blob(8, 6.5, 8.3, ['#123018', '#1f4a24', '#2c6230', '#4a8a3c']); break;
-    case 'P':
-      base('#3e5a36', ['#4c683e', '#6a5a3a']); P(7, 12, 2, 4, '#4a2e18');
-      for (let i = 0; i < 4; i++) { const w = 3 + i * 3, y = 1 + i * 3; P((8 - w / 2) | 0, y, w, 3, i % 2 ? '#1c4630' : '#245838'); P((8 - w / 2) | 0, y, 1, 3, '#123222'); }
+    case 'P': // tall pine: needle-strewn ground and trunk here; the foliage is drawn overhead (see tallPine)
+      base('#3e5a36', ['#4c683e', '#6a5a3a', '#7a5a34']);
+      P(5, 13, 6, 2, '#2a3a24'); P(6, 2, 4, 13, '#2a180c'); P(7, 2, 2, 13, '#6a4426'); P(7, 4, 1, 9, '#8a5c34'); P(5, 14, 1, 2, '#2a180c'); P(10, 14, 1, 2, '#2a180c');
       break;
     case 'B': grass(); blob(8, 9.5, 6, ['#1e4620', '#2f6a2e', '#3f7d36', '#5a9a48']); if (h(5) < 0.4) { P(5, 8, 1, 1, '#d8305a'); P(10, 11, 1, 1, '#d8305a'); } break;
     case 'R': grass(); blob(8, 9, 6.6, ['#3e3c38', '#66635c', '#8d8a80', '#b4b0a4']); break;
@@ -80,6 +80,23 @@ export function drawTile(g: CanvasRenderingContext2D, c: string, tx: number, ty:
 }
 
 const rendered = new Map<MapId, HTMLCanvasElement>();
+/** Tall pine foliage, two tiles high: four stacked tiers rising from just above the trunk's base to the tile above. */
+function tallPine(g: CanvasRenderingContext2D, tx: number, ty: number) {
+  const X = tx * T, Y = ty * T, h = (i: number) => hash(tx, ty, i);
+  const P = (x: number, y: number, w: number, hh: number, col: string) => { g.fillStyle = col; g.fillRect(X + x, Y + y, w, hh); };
+  const lean = h(3) < 0.5 ? 0 : 1; // a little variety between trees
+  for (let k = 0; k < 4; k++) {
+    const top = -15 + k * 6, rows = 8, wide = 3 + k * 2;
+    for (let r = 0; r < rows; r++) {
+      const half = Math.round(1 + (r / (rows - 1)) * wide), y = top + r, x0 = 8 - half + lean, w = half * 2;
+      P(x0 - 1, y, w + 2, 1, '#0e2618');
+      P(x0, y, w, 1, k % 2 ? '#1d5034' : '#24603e');
+      P(x0, y, Math.max(1, (w / 3) | 0), 1, k % 2 ? '#2c6a44' : '#347a4c');
+    }
+    P(8 - wide + lean, top + rows, wide * 2, 1, '#0e2618');
+  }
+}
+
 /** A great oak (Fourtrees): a wide olive canopy with acorns, over a thick, rooted trunk. */
 function greatOak(g: CanvasRenderingContext2D, tx: number, ty: number, part: 'trunk' | 'canopy') {
   const X = tx * T, Y = ty * T, h = (i: number) => hash(tx, ty, i);
@@ -109,14 +126,17 @@ function greatOak(g: CanvasRenderingContext2D, tx: number, ty: number, part: 'tr
 }
 
 const overhead = new Map<MapId, HTMLCanvasElement | null>();
-/** What's drawn over the cats (great oak canopies), or null if the map has none. */
+/** What's drawn over the cats (great oak canopies, pine foliage), or null if the map has none. */
 export function overheadCanvas(id: MapId): HTMLCanvasElement | null {
   if (!overhead.has(id)) {
     const m = MAPS[id];
     let c: HTMLCanvasElement | null = null;
-    for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) if (m.get(x, y) === 'O') {
+    // Row by row, so nearer (lower) trees overlap the ones behind them.
+    for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) {
+      const t = m.get(x, y);
+      if (t !== 'O' && t !== 'P') continue;
       if (!c) { c = document.createElement('canvas'); c.width = m.w * T; c.height = m.h * T; }
-      greatOak(c.getContext('2d')!, x, y, 'canopy');
+      if (t === 'O') greatOak(c.getContext('2d')!, x, y, 'canopy'); else tallPine(c.getContext('2d')!, x, y);
     }
     overhead.set(id, c);
   }

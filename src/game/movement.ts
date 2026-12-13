@@ -5,7 +5,12 @@ import { T, tp } from './util';
 import { DENS, PREY, npcList, world, type Den, type Prey } from './world';
 import { catName, knows } from './progress';
 
-const solidAt = (px: number, py: number) => SOLID.has(MAPS[S.map].get(Math.floor(px / T), Math.floor(py / T)));
+const solidAt = (px: number, py: number) => {
+  const c = MAPS[S.map].get(Math.floor(px / T), Math.floor(py / T));
+  // A pine blocks only at its trunk; cats can brush past the needles on either side.
+  if (c === 'P') { const lx = px - Math.floor(px / T) * T, ly = py - Math.floor(py / T) * T; return lx >= 5 && lx < 11 && ly >= 6; }
+  return SOLID.has(c);
+};
 /** Would the player's feet (a 10×5 box) overlap a solid tile at (x, y)? */
 export const blocked = (x: number, y: number) =>
   solidAt(x - 5, y - 3) || solidAt(x + 5, y - 3) || solidAt(x - 5, y + 2) || solidAt(x + 5, y + 2);
