@@ -211,9 +211,12 @@ export function render(cx: CanvasRenderingContext2D, now: number) {
       paw(cx, sx, sy - (tagged ? 32 : 20) + Math.sin(now / 200) * 2);
     }
     else {
-      const a = Math.atan2(sy - VH / 2, sx - VW / 2);
+      // Aim from the player toward the goal, and put the arrow where that line leaves the screen.
+      const px = S.x - camX, py = S.y - 6 - camY, a = Math.atan2(sy - py, sx - px);
+      const c = Math.cos(a), sn = Math.sin(a), M = 10;
+      const t = Math.min(c > 0 ? (VW - M - px) / c : c < 0 ? (M - px) / c : 1e9, sn > 0 ? (VH - M - py) / sn : sn < 0 ? (M - py) / sn : 1e9);
       cx.save();
-      cx.translate(clamp(VW / 2 + Math.cos(a) * 999, 10, VW - 10), clamp(VH / 2 + Math.sin(a) * 999, 10, VH - 10));
+      cx.translate(clamp(px + c * t, M, VW - M), clamp(py + sn * t, M, VH - M));
       cx.rotate(a);
       cx.fillStyle = '#ffd24a'; cx.strokeStyle = '#3a1a00'; cx.lineWidth = 1;
       cx.beginPath(); cx.moveTo(7, 0); cx.lineTo(-5, -6); cx.lineTo(-2, 0); cx.lineTo(-5, 6); cx.closePath(); cx.fill(); cx.stroke();
