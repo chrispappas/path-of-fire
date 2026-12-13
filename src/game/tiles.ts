@@ -87,7 +87,7 @@ export function drawTile(g: CanvasRenderingContext2D, c: string, tx: number, ty:
       if (isBare(tx, ty)) { branches(P, 7, 15, 7, 3.5, 3, h, -Math.PI / 2 + (h(8) - 0.5) * 0.3, drawSeason === 'leaf-bare'); break; }
       P(7, 12, 3, 4, '#4a2e18'); blob(8, 7, 7.6, ['#163a1c', '#24512a', '#2f6a33', '#4b8f40']);
       break;
-    case 'O': grass(); P(5, 10, 6, 6, '#3e2614'); blob(8, 6.5, 8.3, ['#123018', '#1f4a24', '#2c6230', '#4a8a3c']); break;
+    case 'O': grass(); break; // great oak: trunk drawn over the ground (greatOak 'trunk'), canopy or bare limbs overhead
     case 'P': // tall pine: needle-strewn ground and trunk here; the foliage is drawn overhead (see tallPine)
       base('#3e5a36', ['#4c683e', '#6a5a3a', '#7a5a34']);
       P(5, 13, 6, 2, '#2a3a24'); P(6, 2, 4, 13, '#2a180c'); P(7, 2, 2, 13, '#6a4426'); P(7, 4, 1, 9, '#8a5c34'); P(5, 14, 1, 2, '#2a180c'); P(10, 14, 1, 2, '#2a180c');
