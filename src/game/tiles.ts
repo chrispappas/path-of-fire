@@ -102,6 +102,25 @@ export function drawTile(g: CanvasRenderingContext2D, c: string, tx: number, ty:
     case 'B': grass(); blob(8, 9.5, 6, ['#1e4620', '#2f6a2e', '#3f7d36', '#5a9a48']); if (h(5) < 0.4) { P(5, 8, 1, 1, '#d8305a'); P(10, 11, 1, 1, '#d8305a'); } break;
     case 'R': grass(); blob(8, 9, 6.6, ['#3e3c38', '#66635c', '#8d8a80', '#b4b0a4']); break;
     case 'h': base('#cdb27a', ['#b59a62']); P(0, 1, 16, 15, '#7f7b72'); P(1, 1, 14, 3, '#a8a498'); P(0, 13, 16, 3, '#5e5a52'); P(3, 6, 5, 1, '#6c6860'); P(9, 9, 4, 1, '#6c6860'); break;
+    case 'g': { // the Great Rock: one big boulder across several tiles, lit from the top left, rounded at its corners
+      const n = (dx: number, dy: number) => !!drawMap && MAPS[drawMap].get(tx + dx, ty + dy) === 'g';
+      const top = !n(0, -1), bot = !n(0, 1), lft = !n(-1, 0), rgt = !n(1, 0);
+      P(0, 0, 16, 16, '#8a867c');
+      // A few cracks and lichen spots, so it reads as stone.
+      P((h(1) * 10) | 0, 3 + ((h(2) * 9) | 0), 5, 1, '#706c62'); P(3 + ((h(3) * 8) | 0), 4 + ((h(4) * 8) | 0), 1, 3, '#706c62');
+      if (h(5) < 0.5) P((h(6) * 12) | 0, (h(7) * 12) | 0, 2, 2, '#8c9a5a');
+      if (top) { P(0, 0, 16, 3, '#b4b0a4'); P(0, 3, 16, 1, '#a09c90'); }
+      if (lft) P(0, 0, 3, 16, '#a09c90');
+      if (bot) { P(0, 12, 16, 2, '#66625a'); P(0, 14, 16, 2, '#4a4740'); }
+      if (rgt) P(13, 0, 3, 16, '#66625a');
+      // Round off the outer corners, letting the grass show through.
+      const corner = (x: number, y: number, sx: number, sy: number) => {
+        for (let i = 0; i < 3; i++) for (let j = 0; j < 3 - i; j++) P(x + sx * j, y + sy * i, 1, 1, '#4d8436');
+      };
+      if (top && lft) corner(0, 0, 1, 1); if (top && rgt) corner(15, 0, -1, 1);
+      if (bot && lft) corner(0, 15, 1, -1); if (bot && rgt) corner(15, 15, -1, -1);
+      break;
+    }
     case 'c': // cave rock wall: dark, with faint ledges
       P(0, 0, 16, 16, '#2a2630'); P((h(1) * 10) | 0, (h(2) * 14) | 0, 6, 1, '#3a3642'); P((h(3) * 10) | 0, (h(4) * 14) | 0, 4, 1, '#1a1720');
       break;

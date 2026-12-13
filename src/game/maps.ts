@@ -15,7 +15,7 @@ export class Grid {
   get(x: number, y: number): string { return x < 0 || y < 0 || x >= this.w || y >= this.h ? '#' : this.g[y]![x]!; }
 }
 
-export const SOLID = new Set(['T', 'P', 'B', 'R', 'W', 'F', 'H', 'K', 'h', 'N', 'O', 'Q', 'Z', 'J', 'A', 'c', '*', '#']); // Z: RiverClan can cross; you can't
+export const SOLID = new Set(['T', 'P', 'B', 'R', 'W', 'F', 'H', 'K', 'h', 'N', 'O', 'Q', 'Z', 'J', 'A', 'c', '*', 'g', '#']); // Z: RiverClan can cross; you can't
 const OBSTACLE = 'TPBR';
 
 function disc(m: Grid, cx: number, cy: number, r: number, c: string, ry = r) {
@@ -80,12 +80,13 @@ function buildForest() {
   for (let y = 0; y < 46; y++) for (let x = 61; x < 64; x++) m.set(x, y, r() < 0.4 ? 'T' : 'G');
   rect(m, 29, 17, 35, 23, 'R'); rect(m, 31, 18, 33, 23, 'D'); m.set(32, 24, 'D');
   for (const [x, y] of [[33, 3], [39, 3], [33, 9], [39, 9]] as const) m.set(x, y, 'O');
-  m.set(36, 6, 'h');
   for (let x = 0; x < 64; x++) m.set(x, 0, 'T');
   for (let x = 0; x < 58; x++) m.set(x, 45, x < 31 ? 'P' : 'T');
   for (let y = 0; y < 46; y++) m.set(0, y, 'F');
   m.set(0, 20, 'D');
-  path(m, [[36, 8], [36, 0]]); // north from Fourtrees, up onto the moor
+  // North from Fourtrees, up onto the moor: the path splits around the Great Rock and joins again beyond it.
+  path(m, [[36, 8], [34, 7], [34, 4], [36, 2], [36, 0]]); path(m, [[36, 8], [38, 7], [38, 4], [36, 2]]);
+  rect(m, 35, 4, 37, 6, 'g'); // the Great Rock, where the leaders stand at Gatherings
   return m;
 }
 

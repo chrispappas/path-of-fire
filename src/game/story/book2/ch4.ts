@@ -10,7 +10,7 @@ import { at, huntTarget, type StepTable } from '../steps';
 const caught = () => Number(S.flags.lbPrey ?? 0);
 /** The Gathering at Fourtrees: who stands where around the great rock. */
 const GATHERING = [
-  { id: 'bluestar', p: [34, 5] }, { id: 'tallstar', p: [38, 5] }, { id: 'crookedstar', p: [33, 7] },
+  { id: 'bluestar', p: [35, 5] }, { id: 'tallstar', p: [37, 5] }, { id: 'crookedstar', p: [36, 4] },
   { id: 'silverstream', p: [33, 9] }, { id: 'onewhisker', p: [39, 7] }, { id: 'tigerclaw', p: [39, 9] }, { id: 'sc', p: [40, 9] },
 ] as const;
 

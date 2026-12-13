@@ -203,7 +203,7 @@ async function afterFire() {
 
 // ---------- Chapter 5 · Tigerstar ----------
 const GATHERING = [
-  { id: 'tallstar', p: [34, 5] }, { id: 'crookedstar', p: [38, 5] }, { id: 'tigerclaw', p: [36, 4] }, { id: 'sc', p: [37, 7] },
+  { id: 'tallstar', p: [35, 5] }, { id: 'crookedstar', p: [37, 5] }, { id: 'tigerclaw', p: [36, 4] }, { id: 'sc', p: [37, 7] },
 ] as const;
 export const B4CH5 = (): StepTable => ({
   340: {
