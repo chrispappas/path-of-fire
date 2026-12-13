@@ -1,7 +1,9 @@
 // Small shared helpers: view size, hashing, seeded random, timing.
 export const T = 16;
-export const VW = 256;
-export const VH = 144;
+/** The view in game pixels. Changes with the screen: the Stage calls setView on resize. */
+export let VW = 256;
+export let VH = 144;
+export const setView = (w: number, h: number) => { VW = w; VH = h; };
 
 /** Stable 0..1 noise for tile (x, y), channel i. */
 export const hash = (x: number, y: number, i = 0): number => {

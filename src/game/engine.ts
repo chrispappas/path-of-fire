@@ -31,7 +31,9 @@ export const eng = {
 
 export function cam(snap = false) {
   const m = MAPS[S.map];
-  const tx = clamp(S.x - VW / 2, 0, m.w * T - VW), ty = clamp(S.y - VH / 2, 0, m.h * T - VH);
+  // A map smaller than the view is centred; otherwise follow the player, stopping at the edges.
+  const fit = (p: number, size: number, view: number) => (size <= view ? (size - view) / 2 : clamp(p - view / 2, 0, size - view));
+  const tx = fit(S.x, m.w * T, VW), ty = fit(S.y, m.h * T, VH);
   if (snap) { eng.camX = tx; eng.camY = ty; } else { eng.camX += (tx - eng.camX) * 0.15; eng.camY += (ty - eng.camY) * 0.15; }
 }
 
@@ -152,6 +154,8 @@ function followers(): [string, number][] {
 
 export function render(cx: CanvasRenderingContext2D, now: number) {
   const { camX, camY } = eng;
+  cx.fillStyle = S.map === 'camp' ? '#28501f' : '#163a1c';
+  cx.fillRect(0, 0, VW, VH);
   cx.drawImage(mapCanvas(S.map), -Math.round(camX), -Math.round(camY));
   const ents: { y: number; f: () => void }[] = [];
   for (const n of npcList()) ents.push({ y: n.y, f: () => drawCat(cx, CATS[n.id]!.pal, n.x, n.y, S.x < n.x, 0) });
@@ -181,7 +185,7 @@ export function render(cx: CanvasRenderingContext2D, now: number) {
     else {
       const a = Math.atan2(sy - VH / 2, sx - VW / 2);
       cx.save();
-      cx.translate(clamp(VW / 2 + Math.cos(a) * 200, 10, VW - 10), clamp(VH / 2 + Math.sin(a) * 200, 10, VH - 10));
+      cx.translate(clamp(VW / 2 + Math.cos(a) * 999, 10, VW - 10), clamp(VH / 2 + Math.sin(a) * 999, 10, VH - 10));
       cx.rotate(a);
       cx.fillStyle = '#ffd24a'; cx.strokeStyle = '#3a1a00'; cx.lineWidth = 1;
       cx.beginPath(); cx.moveTo(7, 0); cx.lineTo(-5, -6); cx.lineTo(-2, 0); cx.lineTo(-5, 6); cx.closePath(); cx.fill(); cx.stroke();

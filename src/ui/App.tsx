@@ -1,5 +1,5 @@
 // Page layout: top bar, the game stage, dialogue, and full-screen overlays.
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect } from 'preact/hooks';
 import { eng, interact } from '../game/engine';
 import { nearest } from '../game/movement';
 import { chapter, objective } from '../game/progress';
@@ -11,26 +11,10 @@ import { Stage } from './Stage';
 import { Title } from './Title';
 import { store, useStore } from './store';
 
-/** Fit a 16:9 stage; on tall narrow screens leave room under it for the dialogue box. */
-function fit() {
-  const W = innerWidth, H = innerHeight - 52;
-  const tall = H - (W * 9) / 16 >= 200 && W < 760;
-  let w = W, h = (w * 9) / 16;
-  const maxH = tall ? H - 200 : H;
-  if (h > maxH) { h = maxH; w = (h * 16) / 9; }
-  return { w, h, tall };
-}
-
 const MOVE_KEYS = ['arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'w', 'a', 's', 'd'];
 
 export function App() {
   useStore();
-  const [size, setSize] = useState(fit);
-  useEffect(() => {
-    const r = () => setSize(fit());
-    addEventListener('resize', r);
-    return () => removeEventListener('resize', r);
-  }, []);
 
   // Overworld keys. Dialogue, battle, hunt and menu handle their own keys while open.
   useEffect(() => {
@@ -50,16 +34,13 @@ export function App() {
   const playing = store.screen === 'play';
   const obj = playing ? objective() : '';
   return (
-    <div class={'root' + (size.tall ? ' tall' : '')}>
+    <div class="root">
       <header id="hud">
         <div id="chap">{playing ? 'Chapter ' + chapter() : 'Path of Fire'}</div>
         <div id="obj">{obj && <><b>Goal:</b> {obj}</>}</div>
         <button id="menuBtn" class="btn" onClick={() => { if (playing && !eng.busy) store.set({ menu: 'cats' }); }}>Menu</button>
       </header>
-      <div id="wrap">
-        <Stage w={size.w} h={size.h}>{!size.tall && <Dialogue />}</Stage>
-        {size.tall && <Dialogue />}
-      </div>
+      <Stage><Dialogue /></Stage>
       {store.screen === 'title' && <Title />}
       {store.battle && <Battle s={store.battle} />}
       {store.hunt && <Hunt s={store.hunt} />}
