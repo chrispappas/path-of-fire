@@ -2,7 +2,7 @@
 import { CATS } from './data/cats';
 import { MAPS, type MapId } from './maps';
 import { blocked, findPath, interactables, type Interactable } from './movement';
-import { flash, goalHere, learnLore, say } from './progress';
+import { flash, goalHere, knows, learnLore, say } from './progress';
 import { catSpr } from './sprites';
 import { S, reset, save, type GameState } from './state';
 import { onEnter, onMarker, stalk } from './story/scenes';
@@ -189,7 +189,11 @@ export function render(cx: CanvasRenderingContext2D, now: number) {
   const g = eng.busy ? null : goalHere();
   if (g) {
     const sx = g.x - camX, sy = g.y - camY;
-    if (sx > 8 && sx < VW - 8 && sy > 8 && sy < VH - 8) paw(cx, sx, sy - 20 + Math.sin(now / 200) * 2);
+    if (sx > 8 && sx < VW - 8 && sy > 8 && sy < VH - 8) {
+      // Sit above the cat's name tag, if it has one showing.
+      const tagged = npcList().some((n) => knows(n.id) && Math.abs(n.x - g.x) < 6 && Math.abs(n.y - g.y) < 6);
+      paw(cx, sx, sy - (tagged ? 32 : 20) + Math.sin(now / 200) * 2);
+    }
     else {
       const a = Math.atan2(sy - VH / 2, sx - VW / 2);
       cx.save();
