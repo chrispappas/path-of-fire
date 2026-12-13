@@ -37,7 +37,7 @@ export const B2CH2 = (): StepTable => ({
   },
   113: {
     goal: 'Catch prey for WindClan’s kits',
-    target: huntTarget(30, 18),
+    target: huntTarget(30, 18, 'moor'),
     followers: graystripe,
     cats: windclanAt(AT_TUNNEL),
     prey: (m) => (m === 'moor' ? 1 : 0),

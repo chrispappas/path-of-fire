@@ -1,6 +1,7 @@
 // Plays book 1 from start to finish with every dialog, battle and hunt answered instantly.
 import { beforeEach, describe, expect, test } from 'vitest';
 import { findPath } from '../src/game/movement';
+import { goal } from '../src/game/progress';
 import { MAPS, type MapId } from '../src/game/maps';
 import { S, fresh, reset } from '../src/game/state';
 import { book2 } from '../src/game/story/book2/ch1';
@@ -74,6 +75,7 @@ describe('book 2', () => {
     await onEnter(); expect(S.step).toBe(111);
     await onMarker('windcamp'); expect(S.step).toBe(112);
     await onMarker('tunnel'); expect(S.step).toBe(113);
+    expect(goal()?.map).toBe('moor'); // the guide points at prey on the moor, not back in the forest
     expect(world.prey.length).toBe(1);
     await stalk(world.prey[0]!); expect(S.step).toBe(114);
     await onMarker('windcamp'); expect(S.step).toBe(115);

@@ -77,5 +77,5 @@ export const nearestPrey = (): Spot | null => {
   for (const p of world.prey) if (!b || Math.hypot(p.x - S.x, p.y - S.y) < Math.hypot(b.x - S.x, b.y - S.y)) b = p;
   return b && { map: b.map, x: b.x, y: b.y };
 };
-/** Point at the nearest prey on the forest map, or at a hunting spot when you're elsewhere. */
-export const huntTarget = (x: number, y: number) => () => (S.map === 'forest' && nearestPrey()) || at('forest', x, y);
+/** Point at the nearest prey when you're on the hunting map, or at a hunting spot (tile x, y) on that map when you're elsewhere. */
+export const huntTarget = (x: number, y: number, map: MapId = 'forest') => () => (S.map === map && nearestPrey()) || at(map, x, y);
