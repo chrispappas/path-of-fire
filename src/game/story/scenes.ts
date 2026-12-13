@@ -167,7 +167,7 @@ export async function onMarker(id: string) {
   if (id === 'campgate' && s === 41) return narr('Fourtrees is north of here. Ravenpaw and Graypaw are following you.');
 }
 
-async function yellowfangFound() {
+export async function yellowfangFound() {
   await narr('A rank smell hangs between the pines. Fresh blood, and a cat who is not ThunderClan.');
   await narr('A matted dark gray she-cat crouches over a half-eaten rabbit. Her flat face swings toward you, orange eyes blazing.');
   await say('yellowfang', 'Hah! A ThunderClan kittypet. Go on, then. Fight me, if your whiskers can stand it.');
@@ -177,12 +177,14 @@ async function yellowfangFound() {
   const c = await choose(['Who are you?', 'You’re hurt. Let me help you.']);
   if (c === 1) { S.trust++; await say('yellowfang', 'Help? From a ThunderClan cat? StarClan must be laughing.'); }
   await say('yellowfang', 'I’m Yellowfang. Once of ShadowClan. Now... of nowhere.');
+  S.flags.ypatrol = 1; store.emit();
   await narr('Paws thunder through the pines. A ThunderClan patrol bursts into view: Bluestar, Tigerclaw and Whitestorm.');
   await say('tigerclaw', 'A ShadowClan cat, on our land, eating our prey! Kill her!');
   const d = await choose(['She’s starving and hurt. Let’s take her to camp.', 'Bluestar should decide.']);
   if (d === 0) S.trust++;
   await say('bluestar', 'We will take her back to camp as a prisoner. She may know why ShadowClan has grown so bold.');
   await say('bluestar', 'Firepaw, you found her, so she is your responsibility. Bring her fresh-kill, and fetch whatever herbs Spottedleaf says she needs.');
+  delete S.flags.ypatrol;
   S.step = 32;
   await fadeTo('camp', ...tp(22, 13));
   setStep(32);

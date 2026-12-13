@@ -29,6 +29,11 @@ export const DENS: Den[] = [
 interface NpcDef { id: string; map: MapId; p: [number, number] | (() => [number, number]); when: () => boolean }
 const s = () => S.step;
 export const NPCS: NpcDef[] = [
+  // Tallpines (step 31): Yellowfang is there before you arrive; the patrol appears partway through the scene.
+  { id: 'yellowfang', map: 'forest', p: [12, 35], when: () => s() === 31 },
+  { id: 'bluestar', map: 'forest', p: [15, 33], when: () => s() === 31 && !!S.flags.ypatrol },
+  { id: 'tigerclaw', map: 'forest', p: [14, 34], when: () => s() === 31 && !!S.flags.ypatrol },
+  { id: 'whitestorm', map: 'forest', p: [17, 34], when: () => s() === 31 && !!S.flags.ypatrol },
   { id: 'smudge', map: 'garden', p: [10, 16], when: () => s() < 10 },
   { id: 'graypaw', map: 'garden', p: [25, 10], when: () => !!S.flags.gpMet && s() < 10 },
   { id: 'bluestar', map: 'garden', p: [27, 12], when: () => !!S.flags.bsMet && s() < 10 },
