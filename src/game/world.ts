@@ -65,10 +65,21 @@ export function npcList(map: MapId = S.map): Npc[] {
   });
 }
 
-/** Camp cats pad about near their spot: offsets from home, in pixels. */
-interface Wander { ox: number; oy: number; tx: number; ty: number; wait: number; walking: boolean; left?: boolean; pose: RestPose; stretch: number }
+/** Camp cats pad about near their spot: offsets from home, in pixels. shouldStretch is decided when a rest begins. */
+interface Wander { ox: number; oy: number; tx: number; ty: number; wait: number; walking: boolean; left?: boolean; pose: RestPose; stretch: number; shouldStretch: boolean }
 const wander = new Map<string, Wander>();
 const ROAM = 14, PACE = 12;
+// Rests, in seconds. Only a long, settled rest (sitting or loafing) can end in a stretch.
+const MIN_REST = 1.5, MAX_REST = 9;
+const LONG_REST = 6;
+const LONG_REST_STRETCH_PROB = 0.35;
+const STRETCH_SECS = 0.9;
+
+/** Start a rest: how long, how the cat settles, and whether it will stretch when it gets up. */
+function rest(w: Wander, len = MIN_REST + Math.random() * (MAX_REST - MIN_REST)) {
+  w.wait = len; w.walking = false; w.pose = restPose();
+  w.shouldStretch = w.pose !== 'stand' && len >= LONG_REST && Math.random() < LONG_REST_STRETCH_PROB;
+}
 
 /** Move the camp cats a little. `free(x, y)` says whether a spot is walkable and clear of the player. */
 export function wanderTick(dt: number, free: (x: number, y: number) => boolean) {
@@ -76,11 +87,14 @@ export function wanderTick(dt: number, free: (x: number, y: number) => boolean) 
   for (const n of NPCS) {
     if (n.map !== 'camp' || !n.when()) continue;
     let w = wander.get(n.id);
-    if (!w) wander.set(n.id, (w = { ox: 0, oy: 0, tx: (Math.random() - 0.5) * ROAM, ty: (Math.random() - 0.5) * ROAM * 0.6, wait: Math.random() * 3, walking: false, pose: restPose(), stretch: 0 }));
+    if (!w) {
+      wander.set(n.id, (w = { ox: 0, oy: 0, tx: (Math.random() - 0.5) * ROAM, ty: (Math.random() - 0.5) * ROAM * 0.6, wait: 0, walking: false, pose: 'stand', stretch: 0, shouldStretch: false }));
+      rest(w, Math.random() * MAX_REST); // stagger the first rests so cats don't all move at once
+    }
     if (w.wait > 0) {
       w.wait -= dt; w.walking = false;
       // Settled cats stretch for a moment before getting up.
-      if (w.wait <= 0 && w.pose !== 'stand') { w.pose = 'stand'; w.stretch = 0.9; }
+      if (w.wait <= 0 && w.pose !== 'stand') { w.pose = 'stand'; w.stretch = w.shouldStretch ? STRETCH_SECS : 0; }
       continue;
     }
     if (w.stretch > 0) { w.stretch -= dt; continue; }
@@ -88,7 +102,7 @@ export function wanderTick(dt: number, free: (x: number, y: number) => boolean) 
     const dx = w.tx - w.ox, dy = w.ty - w.oy, d = Math.hypot(dx, dy), step = PACE * dt;
     if (d <= step) {
       // Arrived: sit a while, then pick a new spot near home.
-      w.ox = w.tx; w.oy = w.ty; w.walking = false; w.wait = 1.5 + Math.random() * 4; w.pose = restPose();
+      w.ox = w.tx; w.oy = w.ty; rest(w);
       const a = Math.random() * Math.PI * 2, r = Math.random() * ROAM;
       w.tx = Math.cos(a) * r; w.ty = Math.sin(a) * r * 0.6;
       if (!free(hx + w.tx, hy + w.ty)) { w.tx = w.ox; w.ty = w.oy; }
