@@ -175,6 +175,7 @@ function paw(cx: CanvasRenderingContext2D, x: number, y: number) {
 }
 /** Cats that walk behind you at some story steps: [cat id, how far back in the trail]. */
 function followers(): [string, number][] {
+  if (S.map === 'camp' && S.step === 70) return [['graypaw', 16]]; // back from the raid together
   if (S.map !== 'forest') return [];
   if (S.step === 41) return [['ravenpaw', 14], ['graypaw', 28]];
   if (S.step === 50 && !S.flags.gpBeside) return [['graypaw', 16]];

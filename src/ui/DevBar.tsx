@@ -1,6 +1,6 @@
 // Dev-only toolbar (npm run dev): step back and forth through the story, or jump a chapter at a time.
 import { eng, fadeTo } from '../game/engine';
-import { chapter, goal, setStep } from '../game/progress';
+import { goal, setStep } from '../game/progress';
 import { S, save } from '../game/state';
 import type { MapId } from '../game/maps';
 import { tp } from '../game/util';
@@ -35,7 +35,7 @@ export function DevBar() {
     <div class="devbar" title="Dev only: jump through the story">
       <button disabled={off || ch <= 1} onClick={() => jump(firstOf(ch - 1)!)}>⏮</button>
       <button disabled={off || i <= 0} onClick={() => jump(STEPS[i - 1]!)}>◀</button>
-      <span>step {S.step} · ch {chapter().split(' · ')[0]}</span>
+      <span>step {S.step} · ch {ch}</span>
       <button disabled={off || i >= STEPS.length - 1} onClick={() => jump(STEPS[i + 1]!)}>▶</button>
       <button disabled={off || ch >= 7} onClick={() => jump(firstOf(ch + 1)!)}>⏭</button>
     </div>
