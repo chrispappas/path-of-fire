@@ -34,15 +34,15 @@ export const NPCS: NpcDef[] = [
   { id: 'bluestar', map: 'forest', p: [15, 33], when: () => s() === 31 && !!S.flags.ypatrol },
   { id: 'tigerclaw', map: 'forest', p: [14, 34], when: () => s() === 31 && !!S.flags.ypatrol },
   { id: 'whitestorm', map: 'forest', p: [17, 34], when: () => s() === 31 && !!S.flags.ypatrol },
-  // ShadowClan border (step 50): Yellowfang waits in the marsh grass; Bluestar's patrol comes in from the left partway through.
+  // ShadowClan border (step 50): Yellowfang waits in the marsh grass; Bluestar's patrol comes down from the upper right and stands behind you.
   { id: 'yellowfang', map: 'forest', p: [19, 43], when: () => s() === 50 },
   // Graypaw follows you here (engine followers); once the scene starts he stands at your side (scenes.ts puts him there).
   { id: 'graypaw', map: 'forest', p: [20, 42], when: () => s() === 50 && !!S.flags.gpBeside },
-  { id: 'bluestar', map: 'forest', p: [16, 43], when: () => s() === 50 && !!S.flags.bpatrol },
-  { id: 'tigerclaw', map: 'forest', p: [15, 44], when: () => s() === 50 && !!S.flags.bpatrol },
-  { id: 'lionheart', map: 'forest', p: [14, 43], when: () => s() === 50 && !!S.flags.bpatrol },
-  { id: 'whitestorm', map: 'forest', p: [13, 44], when: () => s() === 50 && !!S.flags.bpatrol },
-  { id: 'longtail', map: 'forest', p: [12, 43], when: () => s() === 50 && !!S.flags.bpatrol },
+  { id: 'bluestar', map: 'forest', p: [21, 39], when: () => s() === 50 && !!S.flags.bpatrol },
+  { id: 'tigerclaw', map: 'forest', p: [23, 38], when: () => s() === 50 && !!S.flags.bpatrol },
+  { id: 'lionheart', map: 'forest', p: [20, 38], when: () => s() === 50 && !!S.flags.bpatrol },
+  { id: 'whitestorm', map: 'forest', p: [23, 39], when: () => s() === 50 && !!S.flags.bpatrol },
+  { id: 'longtail', map: 'forest', p: [24, 39], when: () => s() === 50 && !!S.flags.bpatrol },
   { id: 'smudge', map: 'garden', p: [10, 16], when: () => s() < 10 },
   { id: 'graypaw', map: 'garden', p: [25, 10], when: () => !!S.flags.gpMet && s() < 10 },
   { id: 'bluestar', map: 'garden', p: [27, 12], when: () => !!S.flags.bsMet && s() < 10 },
