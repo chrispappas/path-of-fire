@@ -36,17 +36,19 @@ function bigRock(P: Paint, tx: number, ty: number) {
   if (drawMap === 'camp') leaderDen(P, tx, ty);
 }
 
-/** Bluestar's den: a dark hollow at the foot of the Highrock's crown, with a curtain of lichen hanging over it. */
+/** Bluestar's den: a tall crack between the Highrock's two lower lobes, widening toward the ground, with lichen hanging over it. */
 function leaderDen(P: Paint, tx: number, ty: number) {
-  const [cx, cy, rx, ry] = [16.35, 4.62, 0.34, 0.36];
+  const top = 4.12, bot = 4.8, cx = 15.96;
   for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
     const gx = tx + (x + 0.5) / 16, gy = ty + (y + 0.5) / 16;
-    const a = (gx - cx) / rx, b = (gy - cy) / ry, d = a * a + b * b;
-    if (d > 1 || gy > cy + ry * 0.75) continue; // an arch, flat along the bottom
-    if (d > 0.72) { P(x, y, 1, 1, '#3e3a34'); continue; } // rim
-    const col = Math.round(gx * 16); // lichen strands hang in columns, every other pixel, of uneven length
-    const len = cy - ry * 0.6 + ((col * 37) % 7) / 16 * 0.9;
-    P(x, y, 1, 1, col % 2 === 0 && gy < len ? (col % 4 === 0 ? '#a8b484' : '#86946a') : '#18140f');
+    if (gy < top || gy > bot) continue;
+    const t = (gy - top) / (bot - top); // 0 at the tip of the crack, 1 at the ground
+    const row = Math.round(gy * 16), mid = cx + (row % 3 === 0 ? 0.03 : row % 3 === 1 ? -0.02 : 0); // a slight zigzag
+    const half = 0.025 + t * 0.17, d = Math.abs(gx - mid);
+    if (d > half + 1 / 16) continue;
+    if (d > half) { P(x, y, 1, 1, '#3e3a34'); continue; } // dark lip of the crack
+    const col = Math.round(gx * 16), len = top + 0.18 + ((col * 37) % 5) / 16; // lichen strands of uneven length
+    P(x, y, 1, 1, col % 2 === 0 && gy < len && t > 0.15 ? (col % 4 === 0 ? '#a8b484' : '#86946a') : '#18140f');
   }
 }
 /** Has this tree dropped its leaves? All of them in leaf-bare, about a third in leaf-fall. Pines never do. */
