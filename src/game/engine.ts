@@ -10,7 +10,7 @@ import { here } from './story/steps';
 import { talk } from './story/talk';
 import { mapCanvas, overheadCanvas } from './tiles';
 import { T, VH, VW, clamp, tp, wait } from './util';
-import { MARKERS, PREY, camFocus, npcList, syncPrey, tenseTick, wanderTick, world, type Marker } from './world';
+import { EXITS, MARKERS, PREY, camFocus, npcList, syncPrey, tenseTick, wanderTick, world, type Marker } from './world';
 import { store } from '../ui/store';
 
 const SPEED = 78; // px per second
@@ -86,15 +86,11 @@ async function checkTriggers() {
   const tx = Math.floor(S.x / T), ty = Math.floor(S.y / T);
   const go = (map: MapId, x: number, y: number, then?: () => Promise<void>) =>
     script(async () => { await fadeTo(map, ...tp(x, y)); await then?.(); });
-  if (S.map === 'garden' && tx >= 33) {
-    const no = here().stay?.garden; if (no) { S.x -= 10; eng.route = []; flash(no); return; }
-    return go('forest', 1.6, 20);
-  }
-  if (S.map === 'forest' && tx <= 0) return go('garden', 32, 11);
-  if (S.map === 'forest' && tx >= 31 && tx <= 33 && ty >= 18 && ty <= 20) return go('camp', 15, 18, onEnter);
-  if (S.map === 'camp' && ty >= 20) {
-    const no = here().stay?.camp; if (no) { S.y -= 10; eng.route = []; flash(no); return; }
-    return go('forest', 32, 25);
+  const ex = EXITS.find((e) => e.from === S.map && tx >= e.x0 && tx <= e.x1 && ty >= e.y0 && ty <= e.y1);
+  if (ex) {
+    const no = here().stay?.[S.map];
+    if (no) { S.x += ex.back[0]; S.y += ex.back[1]; eng.route = []; flash(no); return; }
+    return go(ex.to, ex.at[0], ex.at[1], onEnter);
   }
   const mk = MARKERS[S.map].find((m) => Math.hypot(m.x * T + 8 - S.x, m.y * T + 8 - S.y) < m.r * T);
   if (mk && mk !== eng.lastMarker) { eng.lastMarker = mk; flash(mk.name); return script(() => onMarker(mk.id)); }
@@ -188,7 +184,7 @@ const followers = (): [string, number][] => here().followers?.(S.map) ?? [];
 
 export function render(cx: CanvasRenderingContext2D, now: number) {
   const { camX, camY } = eng;
-  cx.fillStyle = S.map === 'camp' ? '#28501f' : '#163a1c';
+  cx.fillStyle = S.map === 'camp' ? '#28501f' : S.map === 'moor' ? '#5a6436' : '#163a1c';
   cx.fillRect(0, 0, VW, VH);
   cx.drawImage(mapCanvas(S.map), -Math.round(camX), -Math.round(camY));
   const ents: { y: number; f: () => void }[] = [];

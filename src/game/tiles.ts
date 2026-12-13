@@ -4,6 +4,9 @@ import { T, hash } from './util';
 
 type Cols = [string, string, string, string];
 
+/** Ground under bushes, rocks and trees: forest grass, or moor grass on the moor. */
+let moorGround = false;
+
 export function drawTile(g: CanvasRenderingContext2D, c: string, tx: number, ty: number) {
   const X = tx * T, Y = ty * T, h = (i: number) => hash(tx, ty, i);
   const P = (x: number, y: number, w: number, hh: number, col: string) => { g.fillStyle = col; g.fillRect(X + x, Y + y, w, hh); };
@@ -21,9 +24,21 @@ export function drawTile(g: CanvasRenderingContext2D, c: string, tx: number, ty:
       P(x, y, 1, 1, cols[k]!);
     }
   };
-  const grass = () => base('#4d8436', ['#5f9a40', '#3e6e2c', '#6b7a34']);
+  const grass = () => (moorGround ? base('#8a9a52', ['#9aaa5e', '#7a8a46']) : base('#4d8436', ['#5f9a40', '#3e6e2c', '#6b7a34']));
   switch (c) {
     case 'G': grass(); if (h(7) < 0.25) { P(4, 9, 1, 2, '#7ab84e'); P(5, 8, 1, 3, '#7ab84e'); P(6, 9, 1, 2, '#7ab84e'); } break;
+    case 'V': base('#8a9a52', ['#9aaa5e', '#7a8a46', '#a89a5a']); break;
+    case 'E': { // heather: low tufts with purple flower-tops on moor grass
+      base('#8a9a52', ['#9aaa5e', '#7a8a46']);
+      for (let i = 0; i < 3; i++) {
+        const x = 1 + ((h(i + 50) * 10) | 0), y = 3 + ((h(i + 60) * 9) | 0);
+        P(x, y + 1, 5, 3, '#4e5a32'); P(x + 1, y + 2, 3, 2, '#5f6a3a');
+        P(x, y, 1, 1, '#9a5aa8'); P(x + 2, y - 1, 1, 2, '#b07ac0'); P(x + 4, y, 1, 1, '#8a4a98'); P(x + 1, y + 1, 1, 1, '#c890d0');
+      }
+      break;
+    }
+    case 'Q': base('#3a3a3e', ['#46464a', '#2e2e32']); if (tx % 2 === 0) P(7, 3, 2, 10, '#c8c8b0'); break;
+    case 'U': base('#3a3a3e', ['#46464a']); P(2, 4, 12, 12, '#55555a'); P(3, 5, 10, 11, '#0c0c0e'); break;
     case 'L': base((tx + ty) % 2 ? '#7cbc4c' : '#76b547', ['#8fcb5a', '#68a43e']); break;
     case 'f':
       base('#76b547', ['#8fcb5a']);
@@ -150,7 +165,9 @@ export function mapCanvas(id: MapId): HTMLCanvasElement {
     c = document.createElement('canvas');
     c.width = m.w * T; c.height = m.h * T;
     const g = c.getContext('2d')!;
+    moorGround = id === 'moor';
     for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) drawTile(g, m.get(x, y), x, y);
+    moorGround = false;
     for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) if (m.get(x, y) === 'O') greatOak(g, x, y, 'trunk');
     rendered.set(id, c);
   }

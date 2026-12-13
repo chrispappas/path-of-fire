@@ -10,7 +10,7 @@ import { store, useStore } from './store';
 /** Every story step, in order (see CLAUDE.md). */
 const STEPS = stepIds();
 /** Where to put the player after a jump, if the goal doesn't say. */
-const SPAWN: Record<MapId, [number, number]> = { garden: [4, 7], forest: [32, 25], camp: [15, 18] };
+const SPAWN: Record<MapId, [number, number]> = { garden: [4, 7], forest: [32, 25], camp: [15, 18], moor: [2, 17] };
 /** Chapter number across all books (1, 2, …), from the step tables. */
 const CHAPTERS = [...new Set(STEPS.map((s) => chapterOf(s)))];
 const chapterNo = (s: number) => CHAPTERS.indexOf(chapterOf(s)) + 1;

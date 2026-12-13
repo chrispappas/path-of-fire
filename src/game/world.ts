@@ -14,7 +14,34 @@ export const MARKERS: Record<MapId, Marker[]> = {
   ],
   garden: [{ id: 'woods', name: 'The woods', x: 16, y: 11, r: 2 }],
   camp: [],
+  moor: [
+    { id: 'windcamp', name: 'WindClan’s old camp', x: 16, y: 14, r: 3 },
+    { id: 'tunnel', name: 'The Thunderpath tunnel', x: 41, y: 24, r: 2.5 },
+  ],
 };
+
+/** Ways off each map: stepping into a tile rectangle (x0..x1, y0..y1) takes you to another map. `mark` is where the guide arrow points. */
+export interface Exit { from: MapId; to: MapId; x0: number; y0: number; x1: number; y1: number; at: [number, number]; mark: [number, number]; back: [number, number] }
+export const EXITS: Exit[] = [
+  { from: 'garden', to: 'forest', x0: 33, y0: 0, x1: 99, y1: 99, at: [1.6, 20], mark: [33, 11], back: [-10, 0] },
+  { from: 'forest', to: 'garden', x0: -9, y0: 0, x1: 0, y1: 99, at: [32, 11], mark: [0, 20], back: [10, 0] },
+  { from: 'forest', to: 'camp', x0: 31, y0: 18, x1: 33, y1: 20, at: [15, 18], mark: [32, 20], back: [0, 10] },
+  { from: 'forest', to: 'moor', x0: 34, y0: -9, x1: 38, y1: 0, at: [1.6, 17], mark: [36, 0], back: [0, 10] },
+  { from: 'camp', to: 'forest', x0: 0, y0: 20, x1: 99, y1: 99, at: [32, 25], mark: [15, 21], back: [0, -10] },
+  { from: 'moor', to: 'forest', x0: -9, y0: 0, x1: 0, y1: 99, at: [36, 1.6], mark: [0, 17], back: [10, 0] },
+];
+/** The exit to take from `from` toward `to`, through other maps if needed. */
+export function exitToward(from: MapId, to: MapId): Exit | null {
+  const first = new Map<MapId, Exit>(), queue: MapId[] = [from];
+  while (queue.length) {
+    const m = queue.shift()!;
+    for (const e of EXITS.filter((x) => x.from === m && x.to !== from && !first.has(x.to))) {
+      first.set(e.to, m === from ? e : first.get(m)!);
+      queue.push(e.to);
+    }
+  }
+  return first.get(to) ?? null;
+}
 
 export interface Den { n: string; x: number; y: number; d: string; lore?: string }
 export const DENS: Den[] = [
@@ -184,8 +211,8 @@ export function syncPrey() {
   const m = MAPS[S.map];
   for (let tries = 0; world.prey.length < n && tries < 500; tries++) {
     const garden = S.map === 'garden';
-    const x = garden ? 26 : 4 + ((Math.random() * 52) | 0), y = garden ? 9 : 4 + ((Math.random() * 38) | 0);
-    if (!'GY'.includes(m.get(x, y))) continue;
+    const x = garden ? 26 : 3 + ((Math.random() * (m.w - 6)) | 0), y = garden ? 9 : 3 + ((Math.random() * (m.h - 6)) | 0);
+    if (!'GYVE'.includes(m.get(x, y))) continue;
     if (!garden && Math.hypot(x * T - S.x, y * T - S.y) < 90) continue;
     const kinds: PreyKind[] = ['mouse', 'vole', 'squirrel', 'thrush'];
     world.prey.push({ map: S.map, kind: garden ? 'mouse' : kinds[(Math.random() * 4) | 0]!, x: x * T + 8, y: y * T + 10, t: Math.random() * 9 });

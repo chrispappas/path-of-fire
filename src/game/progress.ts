@@ -2,10 +2,9 @@
 import { CATS } from './data/cats';
 import { LORE } from './data/lore';
 import { MOVES } from './data/combat';
-import type { MapId } from './maps';
 import { S, save } from './state';
 import { at, chapterOf, here, type Spot } from './story/steps';
-import { camFocus, npcList, syncPrey } from './world';
+import { camFocus, exitToward, npcList, syncPrey } from './world';
 import { store } from '../ui/store';
 
 /** Display name: the player's changes with the story, Graypaw's after the ceremony. */
@@ -71,16 +70,10 @@ export function objective(): string {
 /** Where the current goal is, on whichever map. */
 export const goal = () => here().target?.() ?? null;
 
-/** Exit tile on each map toward each other map. */
-const LINKS: Record<MapId, Partial<Record<MapId, [number, number]>>> = {
-  garden: { forest: [33, 11], camp: [33, 11] },
-  forest: { garden: [0, 20], camp: [32, 21] },
-  camp: { forest: [15, 21], garden: [15, 21] },
-};
 /** The goal if it is on this map, otherwise the exit that leads toward it. */
 export function goalHere(): Spot | null {
   const g = goal();
   if (!g || g.map === S.map) return g;
-  const l = LINKS[S.map][g.map];
-  return l ? at(S.map, l[0], l[1]) : null;
+  const e = exitToward(S.map, g.map);
+  return e ? at(S.map, e.mark[0], e.mark[1]) : null;
 }

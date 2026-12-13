@@ -1,10 +1,10 @@
 // Map layouts as tile-letter grids, generated from seeded random so they never change.
 // G grass, L lawn, f flowers, D dirt path, S sand, p fresh-kill pile, X flat rock, M marsh,
 // Y fern, T tree, O great oak, P pine, B bush, R rock, h highrock, W water, F fence,
-// H house, K bracken wall, N den.
+// H house, K bracken wall, N den, V moor grass, E heather, Q Thunderpath, U tunnel mouth.
 import { rng } from './util';
 
-export type MapId = 'garden' | 'forest' | 'camp';
+export type MapId = 'garden' | 'forest' | 'camp' | 'moor';
 
 export class Grid {
   g: string[][];
@@ -15,7 +15,7 @@ export class Grid {
   get(x: number, y: number): string { return x < 0 || y < 0 || x >= this.w || y >= this.h ? '#' : this.g[y]![x]!; }
 }
 
-export const SOLID = new Set(['T', 'P', 'B', 'R', 'W', 'F', 'H', 'K', 'h', 'N', 'O', '#']);
+export const SOLID = new Set(['T', 'P', 'B', 'R', 'W', 'F', 'H', 'K', 'h', 'N', 'O', 'Q', '#']);
 const OBSTACLE = 'TPBR';
 
 function disc(m: Grid, cx: number, cy: number, r: number, c: string, ry = r) {
@@ -84,6 +84,7 @@ function buildForest() {
   for (let x = 0; x < 58; x++) m.set(x, 45, x < 31 ? 'P' : 'T');
   for (let y = 0; y < 46; y++) m.set(0, y, 'F');
   m.set(0, 20, 'D');
+  path(m, [[36, 8], [36, 0]]); // north from Fourtrees, up onto the moor
   return m;
 }
 
@@ -97,4 +98,20 @@ function buildCamp() {
   return m;
 }
 
-export const MAPS: Record<MapId, Grid> = { garden: buildGarden(), forest: buildForest(), camp: buildCamp() };
+/** WindClan's moor: open heather and short grass, gorse, the old camp hollow, and the Thunderpath to the east. */
+function buildMoor() {
+  const m = new Grid(48, 34, 'V'), r = rng(23);
+  for (let y = 0; y < 34; y++) for (let x = 0; x < 48; x++) { const v = r(); m.set(x, y, v < 0.3 ? 'E' : v < 0.35 ? 'B' : v < 0.38 ? 'R' : 'V'); }
+  // The old WindClan camp: a sandy hollow ringed with gorse, open on the west.
+  disc(m, 16, 14, 5, 'B', 4.5); disc(m, 16, 14, 4, 'S', 3.5); rect(m, 11, 13, 12, 15, 'S');
+  // The Thunderpath, with a tunnel underneath where the road crosses a ditch.
+  rect(m, 43, 0, 44, 33, 'Q'); m.set(43, 24, 'U'); m.set(44, 24, 'U');
+  for (let y = 0; y < 34; y++) for (let x = 45; x < 48; x++) m.set(x, y, r() < 0.3 ? 'E' : 'V');
+  path(m, [[0, 17], [8, 15], [11, 14]], 'D'); path(m, [[21, 14], [30, 18], [38, 23], [42, 24]], 'D');
+  for (let x = 0; x < 48; x++) { m.set(x, 0, 'R'); m.set(x, 33, 'R'); }
+  for (let y = 0; y < 34; y++) { m.set(0, y, 'R'); m.set(47, y, 'R'); }
+  m.set(0, 17, 'D');
+  return m;
+}
+
+export const MAPS: Record<MapId, Grid> = { garden: buildGarden(), forest: buildForest(), camp: buildCamp(), moor: buildMoor() };

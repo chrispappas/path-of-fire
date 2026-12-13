@@ -48,10 +48,6 @@ export const B2CH1 = (): StepTable => ({
     target: () => at('camp', 15, 6),
     talk: { bluestar: windclanMission },
   },
-  110: {
-    chapter: 'B2 · 2 · Bringing WindClan home',
-    goal: 'To be continued: chapter 2 is on its way',
-  },
 });
 
 /** From the book 1 end screen: dawn after the vigil. */
@@ -132,6 +128,5 @@ async function windclanMission() {
   const c = await choose(['We’ll find them. Where do we start?', 'Why us?']);
   await say('bluestar', c === 0 ? 'Past the moor, toward Highstones. Follow your nose.' : 'Because you both have travelled further than any warrior here. And because I trust you.');
   if (c === 1) S.trust++;
-  await narr('Chapter 1 complete! Chapter 2, Bringing WindClan home, is on its way.');
   setStep(110);
 }

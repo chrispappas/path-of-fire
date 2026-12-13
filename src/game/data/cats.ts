@@ -25,5 +25,9 @@ export const CATS: Record<string, Cat> = {
   barley: { n: 'Barley', pal: 'barley', d: 'A friendly black-and-white loner who lives in a barn near Highstones, where mice are plentiful and nobody fights over borders.' },
   cinderpaw: { n: 'Cinderpaw', pal: 'cinderpaw', d: 'A fluffy dark gray she-cat with bright blue eyes, your first apprentice. She asks a hundred questions a day and wants to try everything at once.' },
   brackenpaw: { n: 'Brackenpaw', pal: 'brackenpaw', d: "Cinderpaw's brother, a golden-brown tabby. Steadier than his sister, and Graystripe's first apprentice." },
+  tallstar: { n: 'Tallstar', pal: 'tallstar', d: 'Leader of WindClan, a black-and-white tom with a very long tail. Proud, thin from hunger, and slow to trust any cat from the forest.' },
+  deadfoot: { n: 'Deadfoot', pal: 'deadfoot', d: "WindClan's deputy, a black tom with a twisted forepaw. He fights fiercely to make up for it." },
+  onewhisker: { n: 'Onewhisker', pal: 'onewhisker', d: 'A young brown tabby WindClan warrior, friendly and curious. He was the first WindClan cat to greet you.' },
+  morningflower: { n: 'Morningflower', pal: 'morningflower', d: 'A WindClan queen, a tortoiseshell with a tiny kit she will not let out of her sight.' },
   sc: { n: 'ShadowClan warrior', pal: 'shadow' },
 };

@@ -68,10 +68,21 @@ describe('book 2', () => {
     await stalk(world.prey[0]!); expect(S.step).toBe(103);
     S.map = 'camp'; await talk('bluestar'); expect(S.step).toBe(110);
   });
+  test('chapter 2: bringing WindClan home', async () => {
+    store.autoChoice = (c) => c.length - 1; // the fighting answers
+    S.step = 110; S.name = 'Fireheart'; S.map = 'moor';
+    await onEnter(); expect(S.step).toBe(111);
+    await onMarker('windcamp'); expect(S.step).toBe(112);
+    await onMarker('tunnel'); expect(S.step).toBe(113);
+    expect(world.prey.length).toBe(1);
+    await stalk(world.prey[0]!); expect(S.step).toBe(114);
+    await onMarker('windcamp'); expect(S.step).toBe(115);
+    S.map = 'camp'; await talk('bluestar'); expect(S.step).toBe(120);
+  });
 });
 
 describe('maps', () => {
-  const spawn: Record<MapId, [number, number]> = { garden: [4, 7], forest: [32, 25], camp: [15, 18] };
+  const spawn: Record<MapId, [number, number]> = { garden: [4, 7], forest: [32, 25], camp: [15, 18], moor: [2, 17] };
   test('every place and every cat can be walked to', () => {
     for (const map of Object.keys(MAPS) as MapId[]) {
       const [sx, sy] = spawn[map];

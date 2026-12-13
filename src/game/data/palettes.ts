@@ -25,5 +25,9 @@ export const PAL: Record<string, Pal> = {
   barley: { b: '#2a2a2e', d: '#18181c', l: '#f0f0f0', e: '#e8c84a', o: '#0a0a0c' },
   cinderpaw: { b: '#55565e', d: '#3a3b42', l: '#7a7b84', e: '#6cb6ff', o: '#141418' },
   brackenpaw: { b: '#a8742e', d: '#6e4a1a', l: '#d8b078', e: '#e8c84a', o: '#2a1808' },
+  tallstar: { b: '#222226', d: '#141418', l: '#eeeeee', e: '#e8b040', o: '#08080a' },
+  deadfoot: { b: '#2c2c30', d: '#1a1a1e', l: '#4a4a50', e: '#e0c050', o: '#0a0a0c' },
+  onewhisker: { b: '#8a6a44', d: '#5a4228', l: '#c0a27a', e: '#e8c84a', o: '#22160a' },
+  morningflower: { b: '#b07a3a', d: '#3a2618', l: '#e8c8a0', e: '#d8b030', o: '#22140a' },
   redtail: { b: '#a8542a', d: '#6e3014', l: '#d89a6a', e: '#e0b030', o: '#2a1006' },
 };
