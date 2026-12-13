@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { cam, eng, interact, render, tapAt, update } from '../game/engine';
 import { nearest } from '../game/movement';
 import { catName, knows } from '../game/progress';
+import { S } from '../game/state';
 import { npcList } from '../game/world';
 import { VH, VW, setView } from '../game/util';
 import { dialogCtl } from './Dialogue';
@@ -19,6 +20,7 @@ export function Stage({ children }: { children?: ComponentChildren }) {
   const box = useRef<HTMLDivElement>(null);
   const ref = useRef<HTMLCanvasElement>(null);
   const tags = useRef<HTMLDivElement>(null);
+  const me = useRef<HTMLDivElement>(null);
   const [act, setAct] = useState<string | null>(null);
   const [css, setCss] = useState({ w: 0, h: 0 });
 
@@ -43,6 +45,9 @@ export function Stage({ children }: { children?: ComponentChildren }) {
     const placeTags = () => {
       const layer = tags.current!, c = ref.current!;
       const k = c.clientWidth / VW, offX = c.offsetLeft;
+      const m = me.current!;
+      m.style.display = store.screen === 'play' ? '' : 'none';
+      m.style.transform = `translate(${Math.round(offX + (S.x - eng.camX) * k)}px, ${Math.round((S.y - eng.camY - 13) * k)}px) translate(-50%, -100%)`;
       const cats = store.screen === 'play' ? npcList().filter((n) => knows(n.id)) : [];
       while (layer.children.length < cats.length) layer.appendChild(document.createElement('div'));
       [...layer.children].forEach((el, i) => {
@@ -78,6 +83,7 @@ export function Stage({ children }: { children?: ComponentChildren }) {
     <div id="stage" ref={box}>
       <canvas id="cv" ref={ref} style={{ width: css.w + 'px', height: css.h + 'px' }} onPointerDown={onDown} />
       <div class="tags" ref={tags} aria-hidden="true" />
+      <div class="tags" aria-hidden="true"><div class="me" ref={me}><i /></div></div>
       <div id="banner" style={{ opacity: store.banner ? 1 : 0 }}>{store.banner}</div>
       {act && !store.dialog && <button id="act" class={settings.stick === 'right' ? 'left' : ''} onClick={() => void interact(nearest())}>{act}</button>}
       {settings.stick !== 'off' && !store.dialog && store.screen === 'play' && <Joystick side={settings.stick} />}

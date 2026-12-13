@@ -28,6 +28,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 /* Cat name tags, placed each frame by Stage. */
 .tags{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:2}
 .tags div{position:absolute;left:0;top:0;padding:0 6px;font-size:17px;line-height:1.2;color:#fff8e0;background:#0009;border-radius:4px;white-space:nowrap}
+/* "This is you": a bobbing arrow over the player's cat. */
+.tags .me{background:none;padding:0}
+.tags .me i{display:block;width:0;height:0;border:7px solid transparent;border-top:9px solid var(--fire);border-bottom:0;filter:drop-shadow(0 2px 0 #000a);animation:bob 1s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-4px)}}
 #act.left{right:auto;left:10px}
 .stick{position:absolute;bottom:22px;width:128px;height:128px;border-radius:50%;background:#0006;border:3px solid #e9d9a680;display:grid;place-items:center;touch-action:none;z-index:4}
 .stick.left{left:22px}.stick.right{right:22px}
