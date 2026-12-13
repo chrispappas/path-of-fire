@@ -80,9 +80,31 @@ export function npcList(map: MapId = S.map): Npc[] {
     const o = scripted.get(n.id);
     if (o) return { id: n.id, x: o.x, y: o.y, walking: o.walking, left: o.left, pose: o.pose ?? 'stand' };
     const [x, y] = tp(...(typeof n.p === 'function' ? n.p() : n.p));
+    const t = map === 'camp' && tenseNow() ? tense.get(n.id) : undefined;
+    if (t) { const [x, y] = tp(...(typeof n.p === 'function' ? n.p() : n.p)); return { id: n.id, x, y, pose: t.pose }; }
     const w = map === 'camp' ? wander.get(n.id) : undefined;
     return { id: n.id, x: x + (w?.ox ?? 0), y: y + (w?.oy ?? 0), walking: !!w?.walking, left: w?.left, pose: !w || w.walking ? 'stand' : w.stretch > 0 ? 'stretch' : w.pose };
   });
+}
+
+/** The night Spottedleaf is found (step 42): the Clan stands on edge, bristling now and then, sitting only briefly. */
+const tenseNow = () => S.step === 42 && S.map === 'camp';
+const tense = new Map<string, { pose: 'stand' | 'arch' | 'sit'; left: number }>();
+export function tenseTick(dt: number) {
+  if (!tenseNow()) return;
+  for (const n of NPCS) {
+    if (n.map !== 'camp' || !n.when()) continue;
+    let t = tense.get(n.id);
+    if (!t) tense.set(n.id, (t = { pose: 'stand', left: Math.random() * 3 }));
+    t.left -= dt;
+    if (t.left > 0) continue;
+    // After bristling or sitting, always stand again for a while.
+    if (t.pose !== 'stand') { t.pose = 'stand'; t.left = 2 + Math.random() * 3; continue; }
+    const r = Math.random();
+    if (r < 0.55) { t.pose = 'arch'; t.left = 0.8 + Math.random() * 0.8; }
+    else if (r < 0.8) { t.pose = 'sit'; t.left = 1 + Math.random() * 1.2; }
+    else t.left = 1 + Math.random() * 2;
+  }
 }
 
 /** Camp cats pad about near their spot: offsets from home, in pixels. shouldStretch is decided when a rest begins. */

@@ -9,7 +9,7 @@ import { onEnter, onMarker, stalk } from './story/scenes';
 import { talk } from './story/talk';
 import { mapCanvas, overheadCanvas } from './tiles';
 import { T, VH, VW, clamp, tp, wait } from './util';
-import { MARKERS, PREY, camFocus, npcList, syncPrey, wanderTick, world, type Marker } from './world';
+import { MARKERS, PREY, camFocus, npcList, syncPrey, tenseTick, wanderTick, world, type Marker } from './world';
 import { store } from '../ui/store';
 
 const SPEED = 78; // px per second
@@ -96,6 +96,7 @@ async function checkTriggers() {
 }
 
 export function update(dt: number) {
+  if (store.screen === 'play') tenseTick(dt); // runs during scenes too
   if (eng.busy || store.screen !== 'play') { eng.moving = false; return; }
   wanderTick(dt, (x, y) => !blocked(x, y) && Math.hypot(x - S.x, y - S.y) > 14);
   const k = eng.keys;
