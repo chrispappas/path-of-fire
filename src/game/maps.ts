@@ -4,7 +4,7 @@
 // H house, K bracken wall, N den, V moor grass, E heather, Q Thunderpath, U tunnel mouth, Z stepping stones.
 import { rng } from './util';
 
-export type MapId = 'garden' | 'forest' | 'camp' | 'moor';
+export type MapId = 'garden' | 'forest' | 'camp' | 'moor' | 'highstones';
 
 export class Grid {
   g: string[][];
@@ -15,7 +15,7 @@ export class Grid {
   get(x: number, y: number): string { return x < 0 || y < 0 || x >= this.w || y >= this.h ? '#' : this.g[y]![x]!; }
 }
 
-export const SOLID = new Set(['T', 'P', 'B', 'R', 'W', 'F', 'H', 'K', 'h', 'N', 'O', 'Q', 'Z', 'J', 'A', '#']); // Z: RiverClan can cross; you can't
+export const SOLID = new Set(['T', 'P', 'B', 'R', 'W', 'F', 'H', 'K', 'h', 'N', 'O', 'Q', 'Z', 'J', 'A', 'c', '*', '#']); // Z: RiverClan can cross; you can't
 const OBSTACLE = 'TPBR';
 
 function disc(m: Grid, cx: number, cy: number, r: number, c: string, ry = r) {
@@ -115,9 +115,23 @@ function buildMoor() {
   rect(m, 45, 18, 46, 25, 'D'); // through the tunnel, the track up to the farm
   path(m, [[0, 17], [8, 15], [11, 14]], 'D'); path(m, [[21, 14], [30, 18], [38, 23], [42, 24]], 'D');
   for (let x = 0; x < W; x++) { m.set(x, 0, 'R'); m.set(x, 33, 'R'); }
+  path(m, [[29, 8], [29, 1]], 'D'); rect(m, 28, 0, 30, 0, 'D'); // north to Highstones
   for (let y = 0; y < 34; y++) { m.set(0, y, 'R'); m.set(W - 1, y, 'R'); }
   m.set(0, 17, 'D');
   return m;
 }
 
-export const MAPS: Record<MapId, Grid> = { garden: buildGarden(), forest: buildForest(), camp: buildCamp(), moor: buildMoor() };
+/** Highstones: a tunnel (Mothermouth) winding up through the rock to the cave of the Moonstone. c is rock wall, C cave floor, * the Moonstone. */
+function buildHighstones() {
+  const m = new Grid(24, 30, 'c');
+  const pts: [number, number][] = [[12, 29], [12, 25], [8, 21], [9, 16], [14, 13], [12, 9]];
+  for (let i = 0; i < pts.length - 1; i++) {
+    const [a, b] = pts[i]!, [e, f] = pts[i + 1]!, n = Math.max(Math.abs(e - a), Math.abs(f - b)) * 2;
+    for (let k = 0; k <= n; k++) disc(m, a + ((e - a) * k) / n, b + ((f - b) * k) / n, 1.3, 'C');
+  }
+  disc(m, 12, 6, 5, 'C', 4);
+  m.set(12, 5, '*');
+  return m;
+}
+
+export const MAPS: Record<MapId, Grid> = { garden: buildGarden(), forest: buildForest(), camp: buildCamp(), moor: buildMoor(), highstones: buildHighstones() };

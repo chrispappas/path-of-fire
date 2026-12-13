@@ -31,6 +31,7 @@ export const PAL: Record<string, Pal> = {
   morningflower: { b: '#b07a3a', d: '#3a2618', l: '#e8c8a0', e: '#d8b030', o: '#22140a' },
   silverstream: { b: '#b8bcc4', d: '#6c7280', l: '#e6e8ee', e: '#6cb6ff', o: '#262830' },
   crookedstar: { b: '#a88a62', d: '#6a5236', l: '#d4bc98', e: '#e0b030', o: '#24180c' },
+  rogue: { b: '#7a7064', d: '#4a4238', l: '#a49a8c', e: '#c8c040', o: '#1a1612' },
   river: { b: '#7a6a52', d: '#4c4030', l: '#a8987c', e: '#9ad070', o: '#1a140c' },
   redtail: { b: '#a8542a', d: '#6e3014', l: '#d89a6a', e: '#e0b030', o: '#2a1006' },
 };

@@ -196,7 +196,7 @@ const followers = (): [string, number][] => here().followers?.(S.map) ?? [];
 
 export function render(cx: CanvasRenderingContext2D, now: number) {
   const { camX, camY } = eng;
-  cx.fillStyle = S.map === 'camp' ? '#28501f' : S.map === 'moor' ? '#5a6436' : '#163a1c'; // edge colour beyond small maps
+  cx.fillStyle = S.map === 'camp' ? '#28501f' : S.map === 'moor' ? '#5a6436' : S.map === 'highstones' ? '#1a1720' : '#163a1c'; // edge colour beyond small maps
   cx.fillRect(0, 0, VW, VH);
   cx.drawImage(mapCanvas(S.map, seasonOf()), -Math.round(camX), -Math.round(camY));
   const ents: { y: number; f: () => void }[] = [];

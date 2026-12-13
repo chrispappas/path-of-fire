@@ -143,10 +143,25 @@ describe('book 2', () => {
     S.map = 'moor'; await onMarker('barn'); expect(S.step).toBe(222);
     S.map = 'camp'; await talk('bluestar'); expect(S.step).toBe(230);
   });
+  test('book 3 chapter 4: Mothermouth', async () => {
+    store.autoChoice = () => 0;
+    S.step = 230; S.name = 'Fireheart'; S.map = 'camp';
+    await talk('bluestar'); expect(S.step).toBe(231);
+    S.map = 'highstones'; await onMarker('moonstone'); expect(S.step).toBe(232);
+    S.map = 'camp'; await onEnter(); expect(S.step).toBe(240);
+  });
+  test('book 3 chapter 5: Tigerclaw\'s attack', async () => {
+    store.autoChoice = () => 0;
+    S.step = 240; S.name = 'Fireheart'; S.map = 'forest';
+    await onMarker('sandy'); expect(S.step).toBe(241);
+    S.map = 'camp'; await onEnter(); expect(S.step).toBe(242);
+    await talk('bluestar'); expect(S.step).toBe(243);
+    await talk('bluestar'); expect(S.step).toBe(244);
+  });
 });
 
 describe('maps', () => {
-  const spawn: Record<MapId, [number, number]> = { garden: [4, 7], forest: [32, 25], camp: [15, 18], moor: [2, 17] };
+  const spawn: Record<MapId, [number, number]> = { garden: [4, 7], forest: [32, 25], camp: [15, 18], moor: [2, 17], highstones: [12, 27] };
   test('every place and every cat can be walked to', () => {
     for (const map of Object.keys(MAPS) as MapId[]) {
       const [sx, sy] = spawn[map];

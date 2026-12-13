@@ -24,10 +24,6 @@ export const B3CH3 = (): StepTable => ({
     target: () => at('camp', 15, 6),
     talk: { bluestar: disbelief },
   },
-  230: {
-    chapter: 'B3 · 4 · Mothermouth',
-    goal: 'To be continued: chapter 4 is on its way',
-  },
 });
 
 async function leave() {

@@ -14,6 +14,7 @@ export const MARKERS: Record<MapId, Marker[]> = {
   ],
   garden: [{ id: 'woods', name: 'The woods', x: 16, y: 11, r: 2 }],
   camp: [],
+  highstones: [{ id: 'moonstone', name: 'The Moonstone', x: 12, y: 7, r: 2.5 }],
   moor: [
     { id: 'windcamp', name: 'WindClan’s old camp', x: 16, y: 14, r: 3 },
     { id: 'tunnel', name: 'The Thunderpath tunnel', x: 41, y: 24, r: 2.5 },
@@ -29,6 +30,8 @@ export const EXITS: Exit[] = [
   { from: 'forest', to: 'camp', x0: 31, y0: 18, x1: 33, y1: 20, at: [15, 18], mark: [32, 20], back: [0, 10] },
   { from: 'forest', to: 'moor', x0: 34, y0: -9, x1: 38, y1: 0, at: [1.6, 17], mark: [36, 0], back: [0, 10] },
   { from: 'camp', to: 'forest', x0: 0, y0: 20, x1: 99, y1: 99, at: [32, 25], mark: [15, 21], back: [0, -10] },
+  { from: 'moor', to: 'highstones', x0: 27, y0: -9, x1: 31, y1: 0, at: [12, 27.4], mark: [29, 0], back: [0, 10] },
+  { from: 'highstones', to: 'moor', x0: 0, y0: 29, x1: 99, y1: 99, at: [29, 1.6], mark: [12, 29], back: [0, -10] },
   { from: 'moor', to: 'forest', x0: -9, y0: 0, x1: 0, y1: 99, at: [36, 1.6], mark: [0, 17], back: [10, 0] },
 ];
 /** The exit to take from `from` toward `to`, through other maps if needed. */

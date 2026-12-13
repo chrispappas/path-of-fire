@@ -22,8 +22,8 @@ Starts from the book 1 end screen ("Begin Book 2"). Sandpaw and Dustpaw are warr
 - [x] **Ch 1 · Silverstream (200–203).** Silverstream's kits are coming; flood season. Written gently: she dies; the kits live and go with Graystripe's choice.
 - [x] **Ch 2 · Graystripe leaves (210–213).** He goes to RiverClan with his kits; friendship choices affect flavour only.
 - [x] **Ch 3 · Ravenpaw's story (220–222).** Trip to Barley's farm (moor, through the tunnel); Ravenpaw finally tells the whole truth about Redtail.
-- [ ] **Ch 4 · Mothermouth / Highstones (230–).** Cave map. Bluestar shares tongues with StarClan.
-- [ ] **Ch 5 · Tigerclaw's attack (240–).** Tigerclaw and rogues attack Bluestar in her den; you stop him; he is exiled. Fireheart becomes deputy. Book end screen.
+- [x] **Ch 4 · Mothermouth / Highstones (230–233).** Cave map `highstones`, north off the moor. Bluestar shares tongues with StarClan.
+- [x] **Ch 5 · Tigerclaw's attack (240–244).** Tigerclaw and rogues attack Bluestar in her den; you stop him; he is exiled. Fireheart becomes deputy. Book end screen.
 
 ## Seasons
 Set `season` on the step where it changes (it carries forward). So far: book 1 greenleaf, leaf-fall from step 30; book 2 leaf-fall from 100, leaf-bare from 120. Book 2 ch 5–6 should reach newleaf; book 3 runs newleaf → greenleaf.
