@@ -158,6 +158,15 @@ describe('book 2', () => {
     await talk('bluestar'); expect(S.step).toBe(243);
     await talk('bluestar'); expect(S.step).toBe(244);
   });
+  test('book 4 chapter 1: the new deputy', async () => {
+    store.autoChoice = () => 0;
+    S.step = 300; S.name = 'Fireheart'; S.map = 'camp';
+    for (const id of ['whitestorm', 'sandpaw', 'dustpaw']) await talk(id);
+    expect(S.step).toBe(301);
+    S.map = 'garden'; await onMarker('fence'); expect(S.step).toBe(302);
+    S.map = 'camp'; await onEnter(); expect(S.step).toBe(303);
+    await talk('bluestar'); expect(S.step).toBe(310);
+  });
 });
 
 describe('maps', () => {

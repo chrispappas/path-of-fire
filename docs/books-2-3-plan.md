@@ -35,3 +35,11 @@ New file `src/game/story/bookN/chM.ts` exporting a step table (see `steps.ts` fo
 - Maps: moor (done), Highstones cave; a RiverClan-side map later if needed. A new map needs: `MapId` + builder in `maps.ts`, any new tiles in `tiles.ts`, `MARKERS` and `EXITS` in `world.ts`, spawns in the test and `DevBar`.
 - Cats/palettes: Cinderpaw, Brackenpaw, Tallstar, Deadfoot, Onewhisker, Morningflower, Silverstream (done); Mudclaw, Crookedstar, Darkstripe, Mistyfoot, Stonefur…
 - Tests: extend `tests/story.test.ts` with each chapter (the dev toolbar and chapter titles come from the step tables).
+
+## Book 4, *Rising Storm* (steps 300–)
+Fireheart is deputy. Greenleaf into a drought. Hard moments (the fire, Yellowfang's death) written gently.
+- [x] **Ch 1 · The new deputy (300–302).** Organise patrols; visit Princess at the garden fence; she gives you Cloudkit; the Clan grumbles.
+- [ ] **Ch 2 · Cloudpaw (310–).** Cloudpaw's training; he sneaks back to Twolegs for food and is carried off in a Twoleg monster.
+- [ ] **Ch 3 · Bluestar's fear (320–).** Bluestar trusts no one; the dog-scent near Snakerocks (setup for book 5).
+- [ ] **Ch 4 · Fire (330–).** Drought; fire sweeps the forest and camp; you lead the Clan to the river; Yellowfang stays behind and is lost (gently).
+- [ ] **Ch 5 · Tigerstar (340–).** At the Gathering, ShadowClan's new leader is revealed: Tigerclaw, now Tigerstar. Book end screen.

@@ -31,6 +31,8 @@ export const CATS: Record<string, Cat> = {
   morningflower: { n: 'Morningflower', pal: 'morningflower', d: 'A WindClan queen, a tortoiseshell with a tiny kit she will not let out of her sight.' },
   silverstream: { n: 'Silverstream', pal: 'silverstream', d: 'A slender silver tabby of RiverClan, daughter of their leader, Crookedstar. Bold, quick-witted and a strong swimmer.' },
   crookedstar: { n: 'Crookedstar', pal: 'crookedstar', d: "Leader of RiverClan, a big light brown tabby with a badly twisted jaw. Silverstream's father. Proud of his Clan and quick to defend its borders." },
+  princess: { n: 'Princess', pal: 'princess', d: 'Your sister from your kittypet days: a pretty tabby-and-white with a collar and a bell. Gentle and curious about the wild.' },
+  cloudkit: { n: 'Cloudkit', pal: 'cloudkit', d: 'Princess’s eldest kit, a fluffy white tom. Bold, cheeky, and more interested in his dinner than the warrior code.' },
   rogue: { n: 'Rogue', pal: 'rogue' },
   rc: { n: 'RiverClan warrior', pal: 'river' },
   sc: { n: 'ShadowClan warrior', pal: 'shadow' },

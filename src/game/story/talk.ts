@@ -96,6 +96,8 @@ const TALK: Record<string, (s: number, f: Flags) => Promise<unknown>> = {
   onewhisker: () => say('onewhisker', pick(['Race you to that rock! ...No? Fair. Forest cats are slow on the open moor.', 'I can smell rabbit already. Real moor rabbit!'])),
   morningflower: () => say('morningflower', 'Hush, little one. We’re home now.'),
   silverstream: () => say('silverstream', 'You’re on the wrong side of the river for this conversation, ThunderClan.'),
+  cloudkit: () => say('cloudkit', S.step >= 310 ? 'Hunting is boring. Why can’t prey just come to me?' : 'Is it true you were a kittypet too? You don’t LOOK soft.'),
+  princess: () => say('princess', 'Look after him, won’t you? He’s my firstborn.'),
   crookedstar: () => say('crookedstar', 'RiverClan has long memories, ThunderClan. Remember that.'),
   brackenpaw: async () => say('brackenpaw', pick(['Graystripe showed me a stalking trick. Then he fell in a puddle. Don’t tell him I told you.', 'My sister never stops talking. Never.', 'I’m going to be the best hunter in ThunderClan. After you. Maybe.'])),
 };

@@ -15,6 +15,7 @@ export function catName(id: string): string {
   // Book 2: Sandpaw and Dustpaw have earned their warrior names.
   if (S.step >= 100 && id === 'sandpaw') return 'Sandstorm';
   if (S.step >= 100 && id === 'dustpaw') return 'Dustpelt';
+  if (S.step >= 310 && id === 'cloudkit') return 'Cloudpaw';
   return CATS[id]?.n ?? id;
 }
 

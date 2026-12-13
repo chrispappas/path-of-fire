@@ -12,7 +12,7 @@ export const MARKERS: Record<MapId, Marker[]> = {
     { id: 'fourtrees', name: 'Fourtrees', x: 36, y: 7, r: 3 }, { id: 'shadowborder', name: 'ShadowClan border', x: 20, y: 42, r: 3 },
     { id: 'campgate', name: 'ThunderClan camp', x: 32, y: 24, r: 1.5 },
   ],
-  garden: [{ id: 'woods', name: 'The woods', x: 16, y: 11, r: 2 }],
+  garden: [{ id: 'woods', name: 'The woods', x: 16, y: 11, r: 2 }, { id: 'fence', name: 'The garden fence', x: 12, y: 11, r: 2 }],
   camp: [],
   highstones: [{ id: 'moonstone', name: 'The Moonstone', x: 12, y: 7, r: 2.5 }],
   moor: [
@@ -82,6 +82,7 @@ export const NPCS: NpcDef[] = [
   { id: 'sandpaw', map: 'camp', p: [16, 15], when: () => true },
   { id: 'dustpaw', map: 'camp', p: [18, 17], when: () => true },
   { id: 'frostfur', map: 'camp', p: [20, 17], when: () => true },
+  { id: 'cloudkit', map: 'camp', p: [21, 18], when: () => s() >= 303 },
   // Book 2: the new apprentices.
   { id: 'cinderpaw', map: 'camp', p: [11, 17], when: () => s() >= 100 },
   { id: 'brackenpaw', map: 'camp', p: [12, 18], when: () => s() >= 100 },
