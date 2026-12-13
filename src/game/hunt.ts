@@ -2,6 +2,8 @@
 import type { PreyKind } from './world';
 import { store } from '../ui/store';
 
+const GRACE = 0.03;
+
 export class HuntSession {
   ok = 0;
   bad = 0;
@@ -15,8 +17,8 @@ export class HuntSession {
   over = false;
 
   constructor(public kind: PreyKind, public tut: boolean, private done: (caught: boolean) => void) {
-    this.w = tut ? 0.34 : 0.26;
-    this.spd = tut ? 0.7 : 0.95;
+    this.w = tut ? 0.38 : 0.32;
+    this.spd = tut ? 0.55 : 0.7;
     this.place();
   }
   private place() { this.zs = 0.1 + Math.random() * (0.8 - this.w); }
@@ -30,13 +32,14 @@ export class HuntSession {
 
   press(now = performance.now()) {
     if (this.over) return;
-    if (this.pos >= this.zs && this.pos <= this.zs + this.w) {
-      this.ok++; this.msg = 'Silent paws...'; this.w = Math.max(0.12, this.w - 0.04); this.spd += 0.18;
+    // A little forgiveness at each edge of the green zone (GRACE), since presses land a frame or two late.
+    if (this.pos >= this.zs - GRACE && this.pos <= this.zs + this.w + GRACE) {
+      this.ok++; this.msg = 'Silent paws...'; this.w = Math.max(0.22, this.w - 0.03); this.spd += 0.08;
     } else { this.bad++; this.msg = 'Crunch! A twig snaps!'; }
     this.msgUntil = now + 700;
     this.place();
     if (this.ok >= 3) { this.msg = 'POUNCE! Caught it!'; this.msgUntil = now + 900; this.end(true); }
-    else if (this.bad >= 3) this.end(false);
+    else if (this.bad >= 4) this.end(false);
     store.emit();
   }
   private end(r: boolean) {

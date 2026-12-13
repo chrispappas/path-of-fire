@@ -54,7 +54,7 @@ export function Hunt({ s }: { s: HuntSession }) {
         <div class="z" style={{ left: s.zs * 100 + '%', width: s.w * 100 + '%' }} />
         <div class="needle" ref={needle} />
       </div>
-      <div class="row"><span>Steps closer: <b>{s.ok}</b>/3</span><span>Noises made: <b>{s.bad}</b>/3</span></div>
+      <div class="row"><span>Steps closer: <b>{s.ok}</b>/3</span><span>Noises made: <b>{s.bad}</b>/4</span></div>
       <button class="btn big" onClick={() => s.press()}>Creep forward! (Space)</button>
     </div></div>
   );
