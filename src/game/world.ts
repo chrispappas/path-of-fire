@@ -56,7 +56,7 @@ export const NPCS: NpcDef[] = [
   { id: 'lionheart', map: 'forest', p: [29, 33], when: () => s() === 20 },
   { id: 'graypaw', map: 'forest', p: [31, 33], when: () => s() === 20 },
 ];
-export interface Npc { id: string; x: number; y: number; walking?: boolean; left?: boolean; pose?: 'stand' | 'stretch' | RestPose }
+export interface Npc { id: string; x: number; y: number; walking?: boolean; left?: boolean; pose?: 'stand' | 'stretch' | 'arch' | RestPose }
 type RestPose = 'stand' | 'sit' | 'loaf' | 'side';
 /** How a cat settles while it waits. Elders mostly loaf and doze on their sides; the rest mostly sit. */
 const restPose = (id: string): RestPose => {

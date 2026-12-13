@@ -6,7 +6,7 @@ import { blocked } from '../movement';
 import { PLACES, choose, gainXP, learn, learnLore, learnMove, narr, say, setStep } from '../progress';
 import { S, save } from '../state';
 import { VW, tp, wait } from '../util';
-import { PREY, npcHome, scripted, syncPrey, world, type Prey } from '../world';
+import { PREY, npcHome, npcList, scripted, syncPrey, world, type Prey } from '../world';
 import { store } from '../../ui/store';
 
 /* ---------- hunting ---------- */
@@ -47,8 +47,10 @@ export async function chores() {
 async function ch1Catch() {
   await say('me', 'I caught it! My very first catch. It tastes like... the forest.');
   S.flags.gpMet = 1;
+  pose('graypaw', 'arch');
   await narr('Before you can take a second bite, something heavy slams into you from the bracken!');
   const r = await battle('graypaw', { intro: 'A gray blur with teeth and claws! Fight back!' });
+  pose('graypaw', null);
   await say('graypaw', r === 'win' ? 'Okay, okay! Ow. You fight pretty well for a kittypet. Really well, actually.'
     : 'Ha! Got you! Don’t look so worried, my claws were sheathed. You’re not bad for a kittypet.');
   await say('graypaw', 'I’m Graypaw. I’m training to be a warrior of ThunderClan. You’re lucky it was me who found you, not a real warrior.');
@@ -87,11 +89,13 @@ export async function onEnter() {
     await say('bluestar', 'Let all cats old enough to catch their own prey gather beneath the Highrock for a Clan meeting!');
     await narr('Eyes turn toward you. Some are curious. Some are cold.');
     await say('bluestar', 'I have brought a newcomer. This young cat wishes to train as a ThunderClan apprentice.');
+    pose('longtail', 'arch');
     await say('longtail', 'A kittypet? Look at his collar! He stinks of Twolegs. ThunderClan doesn’t need soft-bellied house cats.');
     const c = await choose(['I’m not soft. Want to find out?', 'Say nothing and look away.']);
     if (c === 0) await say('longtail', 'Brave words, kittypet!');
     else await narr('You try to ignore him, but Longtail leaps from the crowd, claws gleaming!');
     const r = await battle('longtail', { intro: 'Longtail lunges! The whole Clan is watching.' });
+    pose('longtail', null);
     await narr('In the scuffle, Longtail’s claws hook your collar. With a snap it tears free and drops into the dust.');
     await say('longtail', r === 'win' ? '...Lucky blow. Don’t think this changes anything.' : 'See? Soft as a mouse’s belly.');
     await say('bluestar', 'Enough. Look, the newcomer has lost his Twoleg collar. Let StarClan see that he has left his old life behind him.');
@@ -167,6 +171,15 @@ export async function onMarker(id: string) {
   if (id === 'campgate' && s === 41) return narr('Fourtrees is north of here. Ravenpaw and Graypaw are following you.');
 }
 
+/** Hold a cat in a pose where it stands right now (null lets it go back to normal). */
+function pose(id: string, p: 'arch' | 'side' | null) {
+  if (!p) { scripted.delete(id); store.emit(); return; }
+  const n = npcList().find((c) => c.id === id);
+  if (!n) return;
+  scripted.set(id, { x: n.x, y: n.y, walking: false, left: S.x < n.x, pose: p });
+  store.emit();
+}
+
 /** Cats walk in together from just past the right edge of the screen to their usual spots. */
 async function walkIn(ids: string[], ms = 1800) {
   const legs = ids.flatMap((id, i) => {
@@ -188,6 +201,7 @@ async function walkIn(ids: string[], ms = 1800) {
 export async function yellowfangFound() {
   await narr('A rank smell hangs between the pines. Fresh blood, and a cat who is not ThunderClan.');
   await narr('A matted dark gray she-cat crouches over a half-eaten rabbit. Her flat face swings toward you, orange eyes blazing.');
+  pose('yellowfang', 'arch');
   await say('yellowfang', 'Hah! A ThunderClan kittypet. Go on, then. Fight me, if your whiskers can stand it.');
   const r = await battle('yellowfang', { intro: 'The old she-cat is thin, but her claws are long and her eyes are fierce.' });
   await say('yellowfang', r === 'win' ? 'Hmph. I’m old and half-starved, that’s all. Not bad, kittypet. Not bad.' : 'Too slow, youngster... but I’m too weak to finish this.');
