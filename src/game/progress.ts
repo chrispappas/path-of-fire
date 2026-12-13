@@ -1,5 +1,6 @@
 // Story progress: dialogue helpers, learning, XP, objectives and the guide arrow's target.
 import { CATS } from './data/cats';
+import type { Size } from './sprites';
 import { LORE } from './data/lore';
 import { MOVES } from './data/combat';
 import { S, save } from './state';
@@ -9,6 +10,19 @@ import { camFocus, exitToward, npcList, syncPrey } from './world';
 import { store } from '../ui/store';
 
 /** Display name: the player's changes with the story, Graypaw's after the ceremony. */
+const BIG = new Set(['tigerclaw', 'lionheart', 'whitestorm', 'clawface', 'brokenstar', 'crookedstar']);
+/** How big a cat is at this point in the story: kits grow into apprentices, apprentices into warriors. */
+export function catSize(id: string): Size {
+  const s = S.step;
+  if (id === 'me') return s < 70 ? 'app' : 'adult';
+  if (id === 'cloudkit') return s < 310 ? 'kit' : 'app';
+  if (id === 'graypaw') return S.flags.graystripe ? 'adult' : 'app';
+  if (id === 'sandpaw' || id === 'dustpaw') return s < 100 ? 'app' : 'adult';
+  if (id === 'cinderpaw') return s < 330 ? 'app' : 'adult';
+  if (id === 'ravenpaw' || id === 'brackenpaw') return 'app';
+  return BIG.has(id) ? 'big' : 'adult';
+}
+
 export function catName(id: string): string {
   if (id === 'me') return S.name;
   if (id === 'graypaw' && S.flags.graystripe) return 'Graystripe';

@@ -2,8 +2,8 @@
 import { CATS } from './data/cats';
 import { MAPS, type MapId } from './maps';
 import { blocked, findPathPx, interactables, type Interactable } from './movement';
-import { flash, goalHere, knows, learnLore, say } from './progress';
-import { catSpr, type Pose, dogSpr } from './sprites';
+import { flash, goalHere, knows, learnLore, say, catSize } from './progress';
+import { catSpr, type Pose, type Size, dogSpr } from './sprites';
 import { S, reset, save, type GameState } from './state';
 import { onEnter, onMarker, stalk } from './story/scenes';
 import { here, seasonOf } from './story/steps';
@@ -146,17 +146,19 @@ export function tapAt(wx: number, wy: number) {
 }
 
 /* ---------- drawing ---------- */
-function drawCat(cx: CanvasRenderingContext2D, pal: string, x: number, y: number, flip: boolean, frame: number, pose: Pose = 'stand', ghost = false) {
+function drawCat(cx: CanvasRenderingContext2D, pal: string, x: number, y: number, flip: boolean, frame: number, pose: Pose = 'stand', ghost = false, size: Size = 'adult') {
   if (ghost) {
     // A StarClan spirit: pale, see-through, drifting slightly, no shadow.
     cx.globalAlpha = 0.55;
-    cx.drawImage(catSpr(pal + ':ghost', frame, flip, pose), Math.round(x) - 8 - eng.camX, Math.round(y - 11 + Math.sin(performance.now() / 500) * 1.5) - eng.camY);
+    cx.drawImage(catSpr(pal + ':ghost', frame, flip, pose, size), Math.round(x) - 8 - eng.camX, Math.round(y - 11 + Math.sin(performance.now() / 500) * 1.5) - eng.camY);
     cx.globalAlpha = 1;
     return;
   }
+  const k = size === 'big' ? 1.25 : 1, sw = size === 'kit' ? 8 : size === 'app' ? 10 : Math.round(12 * k);
   cx.fillStyle = '#0005';
-  cx.fillRect(Math.round(x) - 6 - eng.camX, Math.round(y) - 1 - eng.camY, 12, 3);
-  cx.drawImage(catSpr(pal, frame, flip, pose), Math.round(x) - 8 - eng.camX, Math.round(y) - 11 - eng.camY);
+  cx.fillRect(Math.round(x) - sw / 2 - eng.camX, Math.round(y) - 1 - eng.camY, sw, 3);
+  // Big cats: the same sprite scaled up (nearest-neighbour), anchored at the feet.
+  cx.drawImage(catSpr(pal, frame, flip, pose, size), Math.round(x - 8 * k) - eng.camX, Math.round(y - 11 * k) - eng.camY, Math.round(16 * k), Math.round(12 * k));
 }
 /** The golden guide paw: four round toe beans over a rounded pad. o = outline, y = gold, h = highlight. */
 const PAW = [
@@ -201,7 +203,7 @@ export function render(cx: CanvasRenderingContext2D, now: number) {
   cx.drawImage(mapCanvas(S.map, seasonOf()), -Math.round(camX), -Math.round(camY));
   const ents: { y: number; f: () => void }[] = [];
   const step = ((now / 180) | 0) % 2;
-  for (const n of npcList()) ents.push({ y: n.y, f: () => drawCat(cx, CATS[n.id]!.pal, n.x, n.y, n.walking ? !!n.left : S.x < n.x, n.walking ? step : 0, n.pose, n.ghost) });
+  for (const n of npcList()) ents.push({ y: n.y, f: () => drawCat(cx, CATS[n.id]!.pal, n.x, n.y, n.walking ? !!n.left : S.x < n.x, n.walking ? step : 0, n.pose, n.ghost, catSize(n.id)) });
   for (const d of world.dogs) ents.push({ y: d.y, f: () => {
     cx.fillStyle = '#0005'; cx.fillRect(Math.round(d.x) - 9 - camX, Math.round(d.y) - 1 - camY, 18, 3);
     cx.drawImage(dogSpr(d.running ? step : 0, d.left, d.lead), Math.round(d.x) - 11 - camX, Math.round(d.y) - 13 - camY);
@@ -220,9 +222,9 @@ export function render(cx: CanvasRenderingContext2D, now: number) {
   const walk = eng.moving ? ((now / 150) | 0) % 2 : 0;
   for (const [id, back] of followers()) {
     const t = eng.trail[Math.max(0, eng.trail.length - back)] ?? [S.x - 12, S.y, S.dir];
-    ents.push({ y: t[1], f: () => drawCat(cx, CATS[id]!.pal, t[0], t[1], t[2] < 0, walk) });
+    ents.push({ y: t[1], f: () => drawCat(cx, CATS[id]!.pal, t[0], t[1], t[2] < 0, walk, 'stand', false, catSize(id)) });
   }
-  ents.push({ y: S.y, f: () => drawCat(cx, 'rusty', S.x, S.y, S.dir < 0, eng.moving ? ((eng.anim / 0.15) | 0) % 2 : 0, eng.moving ? 'stand' : eng.playerPose) });
+  ents.push({ y: S.y, f: () => drawCat(cx, 'rusty', S.x, S.y, S.dir < 0, eng.moving ? ((eng.anim / 0.15) | 0) % 2 : 0, eng.moving ? 'stand' : eng.playerPose, false, catSize('me')) });
   ents.sort((a, b) => a.y - b.y).forEach((e) => e.f());
 
   // Guide: a bobbing paw over the goal, or an arrow at the screen edge pointing to it.

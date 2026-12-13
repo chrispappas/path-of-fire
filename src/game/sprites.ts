@@ -98,13 +98,26 @@ const POSES: Record<string, string[]> = { sit: SIT, loaf: LOAF, stretch: STRETCH
 const HEAD: Record<string, [number, number]> = { sit: [-3, 0], loaf: [-1, 5], stretch: [-1, 4], side: [-1, 7], arch: [-1, 2] };
 
 export type Pose = 'stand' | 'walk' | 'sit' | 'loaf' | 'stretch' | 'side' | 'arch';
+/** How big a cat is drawn: kits and apprentices get smaller grids; big warriors are drawn scaled up. */
+export type Size = 'kit' | 'app' | 'adult' | 'big';
+/** Rows and columns cut out of each pose's grid to make an apprentice or a kit: body rows and mid-body columns,
+ *  so the head keeps its size (young cats look all head) and the feet stay on the ground. */
+const CUT: Record<'kit' | 'app', Record<string, [number[], number[]]>> = {
+  app: { stand: [[8], [8, 9]], sit: [[8], []], loaf: [[], [4, 5]], stretch: [[], [6, 7]], side: [[], [4, 5]], arch: [[8], []] },
+  kit: { stand: [[7, 8], [6, 7, 8, 9]], sit: [[6, 8], [5]], loaf: [[], [3, 4, 5]], stretch: [[8], [5, 6, 7]], side: [[], [3, 4, 5, 6]], arch: [[7, 8], [7]] },
+};
+function shrink(grid: string[], [rows, cols]: [number[], number[]]): string[] {
+  const kept = grid.filter((_, y) => !rows.includes(y)).map((r) => [...r].filter((_, x) => !cols.includes(x)).join(''));
+  const pad = '.'.repeat(cols.length);
+  return [...rows.map(() => '.'.repeat(16)), ...kept.map((r) => pad + r)];
+}
 const cache = new Map<string, HTMLCanvasElement>();
 /** Mix a #rrggbb colour halfway toward a pale blue-white. */
 const pale = (hex: string) => '#' + [1, 3, 5].map((i, k) => Math.round((parseInt(hex.slice(i, i + 2), 16) + [220, 235, 255][k]!) / 2).toString(16).padStart(2, '0')).join('');
 
 /** Sprite facing right (or left when flipped); frame 0/1 are the walk cycle; pose picks sit and the like. */
-export function catSpr(pal: string, frame = 0, flip = false, pose: Pose = 'stand'): HTMLCanvasElement {
-  const k = `${pal}${frame}${flip}${pose}`;
+export function catSpr(pal: string, frame = 0, flip = false, pose: Pose = 'stand', size: Size = 'adult'): HTMLCanvasElement {
+  const k = `${pal}${frame}${flip}${pose}${size}`;
   const hit = cache.get(k);
   if (hit) return hit;
   // 'name:ghost' draws that cat pale, as a StarClan spirit: every colour mixed halfway to a cool white.
@@ -115,7 +128,9 @@ export function catSpr(pal: string, frame = 0, flip = false, pose: Pose = 'stand
   c.width = 16; c.height = 12;
   const g = c.getContext('2d')!;
   const col: Record<string, string> = { o: p.o, b: p.b, d: p.d, l: p.l, e: p.e, n: ghost ? pale('#d77a8a') : '#d77a8a' };
-  const grid = POSES[pose] ?? BODY.concat(LEGS[frame]!), [hx, hy] = HEAD[pose] ?? [0, 0];
+  const full = POSES[pose] ?? BODY.concat(LEGS[frame]!), [hx, hy0] = HEAD[pose] ?? [0, 0];
+  const cut = size === 'kit' || size === 'app' ? CUT[size][POSES[pose] ? pose : 'stand'] : undefined;
+  const grid = cut ? shrink(full, cut) : full, hy = hy0 + (cut ? cut[0].filter((r) => r > 2 + hy0).length : 0);
   grid.forEach((r, y) => [...r].forEach((ch, x) => {
     const v = col[ch];
     if (v) { g.fillStyle = v; g.fillRect(flip ? 15 - x : x, y, 1, 1); }
