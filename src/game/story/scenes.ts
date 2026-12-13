@@ -294,7 +294,8 @@ async function raid() {
 }
 
 export async function ending() {
-  pose('bluestar', 'sit'); // she sits on the Highrock for the ceremony
+  // The whole Clan sits for the ceremony, Bluestar on the Highrock.
+  for (const n of npcList()) pose(n.id, 'sit');
   await say('bluestar', 'Let all cats old enough to catch their own prey gather beneath the Highrock!');
   await say('bluestar', 'Warriors of StarClan, look down on these two apprentices. They have trained hard, and tonight they risked everything to bring our kits home.');
   await say('bluestar', 'Graypaw, from this moment you will be known as Graystripe.');
