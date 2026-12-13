@@ -127,6 +127,15 @@ describe('book 2', () => {
     S.map = 'camp'; await talk('bluestar'); expect(S.step).toBe(203);
     S.map = 'forest'; await onMarker('sunning'); expect(S.step).toBe(210);
   });
+  test('book 3 chapter 2: Graystripe\'s choice', async () => {
+    store.autoChoice = () => 0;
+    S.step = 210; S.name = 'Fireheart'; S.map = 'camp';
+    await talk('bluestar'); expect(S.step).toBe(211);
+    await talk('graypaw'); expect(S.step).toBe(212);
+    S.map = 'forest'; await onMarker('sunning'); expect(S.step).toBe(213);
+    S.map = 'camp'; await onEnter(); expect(S.step).toBe(220);
+    expect(npcList('camp').some((n) => n.id === 'graypaw')).toBe(false); // he lives in RiverClan now
+  });
 });
 
 describe('maps', () => {

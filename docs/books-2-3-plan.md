@@ -20,7 +20,7 @@ Starts from the book 1 end screen ("Begin Book 2"). Sandpaw and Dustpaw are warr
 
 ## Book 3, *Forest of Secrets* (steps 200–280)
 - [x] **Ch 1 · Silverstream (200–203).** Silverstream's kits are coming; flood season. Written gently: she dies; the kits live and go with Graystripe's choice.
-- [ ] **Ch 2 · Graystripe leaves (220–).** He goes to RiverClan with his kits; friendship choices affect flavour only.
+- [x] **Ch 2 · Graystripe leaves (210–213).** He goes to RiverClan with his kits; friendship choices affect flavour only.
 - [ ] **Ch 3 · Ravenpaw's story (240–).** Trip to Barley's barn; Ravenpaw finally tells the whole truth about Redtail.
 - [ ] **Ch 4 · Mothermouth / Highstones (250–).** Cave map. Bluestar shares tongues with StarClan.
 - [ ] **Ch 5 · Tigerclaw's attack (260–280).** Tigerclaw and rogues attack Bluestar in her den; you stop him; he is exiled. Fireheart becomes deputy. Book end screen.

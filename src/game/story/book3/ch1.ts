@@ -53,10 +53,6 @@ export const B3CH1 = (): StepTable => ({
     places: { sunning: kits },
     talk: { graypaw: kits, silverstream: kits },
   },
-  210: {
-    chapter: 'B3 · 2 · Graystripe’s choice',
-    goal: 'To be continued: chapter 2 is on its way',
-  },
 });
 
 async function secret() {
@@ -107,6 +103,5 @@ async function kits() {
   if (c === 0) { S.friend++; await narr('You press against your friend’s shoulder. He leans into you, and you sit together until the stars come out.'); }
   else await narr('The little she-kit squirms against your chest, warm and alive. Graystripe watches you with the saddest smile you’ve ever seen.');
   await say('graypaw', 'They’re all I’ve got left of her, Fireheart. I’m taking them home. Our home.');
-  await narr('Chapter 1 complete! Chapter 2, Graystripe’s Choice, is on its way.');
   setStep(210);
 }
