@@ -5,7 +5,7 @@ import { S } from '../../state';
 import { tp, wait } from '../../util';
 import { scripted, syncPrey } from '../../world';
 import { store } from '../../../ui/store';
-import { moveTo, pose } from '../scenes';
+import { moveTo, pose, runTo } from '../scenes';
 import { at, huntTarget, type StepTable } from '../steps';
 
 const graystripe = (): [string, number][] => [['graypaw', 16]];
@@ -19,8 +19,9 @@ export const B2CH3 = (): StepTable => ({
     target: () => at('forest', 53, 22),
     // Graystripe follows you until the scene at the river, where he becomes a cat on the map.
     followers: () => (S.flags.gsRiver ? [] : graystripe()),
+    marks: [{ map: 'forest', x: 58, y: 19, kind: 'icehole', when: () => !!S.flags.iceHole }],
     cats: [
-      { id: 'graypaw', map: 'forest', p: [55, 22], when: () => !!S.flags.gsRiver },
+      { id: 'graypaw', map: 'forest', p: [55, 20], when: () => !!S.flags.gsRiver },
       { id: 'silverstream', map: 'forest', p: [62, 24], when: () => !!S.flags.ssRiver, far: true },
     ],
     places: { sunning: throughTheIce },
@@ -71,30 +72,49 @@ async function throughTheIce() {
   await narr('Leaf-bare has frozen the edges of the river. The rocks are slick with frost, and your breath smokes in the cold.');
   S.flags.gsRiver = 1; store.emit();
   await say('graypaw', 'A vole! On the ice! Watch this, Fireheart. Dinner is served!');
-  // He bounds out onto the ice... and it gives way.
-  await moveTo('graypaw', ...tp(58, 23), 700);
-  await narr('There is a crack like a snapping branch. The ice tips, and Graystripe vanishes into the black water!');
-  const [wx, wy] = tp(59, 24);
-  scripted.set('graypaw', { x: wx, y: wy, walking: false, left: false, pose: 'side' });
+  // He bounds north along the bank and out onto the shelf of ice... and it gives way.
+  await moveTo('graypaw', ...tp(58, 19), 900);
+  S.flags.iceHole = 1;
+  const [hx, hy] = tp(58, 19);
+  scripted.set('graypaw', { x: hx, y: hy + 3, walking: false, left: false, pose: 'side' });
   store.emit();
+  await narr('There is a crack like a snapping branch. The ice tips, and Graystripe vanishes into the black water!');
+  await runTo(...tp(56, 18), 600); // you sprint to the edge of the bank
   const c = await choose(['Leap in after him!', 'Run along the bank, yowling for help!']);
+  if (c === 1) {
+    // The current sweeps him downstream; you race along the bank beside him.
+    const run = runTo(...tp(56, 22), 1400);
+    await moveTo('graypaw', tp(59, 23)[0], tp(59, 23)[1] + 3, 1400, 'side');
+    await run;
+  } else {
+    await moveTo('graypaw', tp(59, 20)[0], tp(59, 20)[1] + 3, 900, 'side'); // pulled out into the current
+  }
   await narr(c === 0
     ? 'You crouch to leap, but the current is already dragging him away, too fast to follow.'
     : 'You race along the bank, yowling, but the current carries him faster than you can run.');
-  // A silver cat dives in from the far bank and drags him to shore.
+  // A silver cat runs along the far bank until she is level with him, dives in, and drags him to shore by the scruff.
   S.flags.ssRiver = 1; store.emit();
   learn('silverstream');
-  await narr('Then a silver shape cuts through the water from the far bank: a RiverClan she-cat, swimming hard. She seizes Graystripe’s scruff and hauls him back toward the rocks.');
-  await moveTo('silverstream', ...tp(57, 24), 1200);
-  // She drops him on the bank beside her.
-  scripted.set('graypaw', { x: tp(54, 24)[0] + 4, y: tp(55, 24)[1], walking: false, left: false, pose: 'side' });
-  store.emit();
+  const gs = scripted.get('graypaw')!;
+  await moveTo('silverstream', tp(62, 0)[0], gs.y, 700);
+  await narr('Then a silver shape races along the far bank, and dives. A RiverClan she-cat, swimming hard, straight for Graystripe.');
+  await moveTo('silverstream', gs.x + 9, gs.y, 900);
+  // She has him by the scruff: he moves just in front of her all the way to the bank.
+  const bankX = tp(57, 0)[0] - 2, from = gs.x + 9, ms = 1100;
+  for (let t = 0; t <= ms; t += 16) {
+    const x = from + (bankX + 9 - from) * Math.min(1, t / ms);
+    scripted.set('silverstream', { x, y: gs.y, walking: t < ms, left: true, pose: 'stand' });
+    scripted.set('graypaw', { x: x - 9, y: gs.y, walking: false, left: true, pose: 'side' });
+    store.emit();
+    await wait(16);
+  }
   await say('silverstream', 'Hold still, you great lump! Do ThunderClan cats really not know how to swim?');
   await say('graypaw', '*cough* ...Who... who are you?');
   await say('silverstream', 'Silverstream. And you’re welcome.');
   await narr('Before you can thank her, she slips back into the water and is gone. Graystripe stares after her, dripping and shivering.');
   pose('silverstream', null); delete S.flags.ssRiver;
-  await moveTo('graypaw', ...tp(55, 23), 500, 'sit');
+  const g = scripted.get('graypaw')!;
+  await moveTo('graypaw', g.x - 4, g.y, 300, 'sit');
   await say('graypaw', 'Did you see her eyes, Fireheart? ...Did you see how she swam?');
   pose('graypaw', null); delete S.flags.gsRiver;
   await gainXP(5);

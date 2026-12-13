@@ -26,6 +26,8 @@ export const eng = {
   /** Camera, in whole pixels, so the map and every sprite move together. camFX/camFY hold the smooth position. */
   camX: 0, camY: 0, camFX: 0, camFY: 0,
   anim: 0,
+  /** A scene is walking the player (runTo): keep the walk animation going while busy. */
+  scriptWalk: false,
   moving: false,
   /** Recent player positions, for cats that follow you. */
   trail: [] as [number, number, number][],
@@ -99,7 +101,7 @@ async function checkTriggers() {
 
 export function update(dt: number) {
   if (store.screen === 'play') tenseTick(dt); // runs during scenes too
-  if (eng.busy || store.screen !== 'play') { eng.moving = false; return; }
+  if (eng.busy || store.screen !== 'play') { eng.moving = eng.scriptWalk; return; }
   wanderTick(dt, (x, y) => !blocked(x, y) && Math.hypot(x - S.x, y - S.y) > 14);
   const k = eng.keys;
   let dx = (k.arrowright || k.d ? 1 : 0) - (k.arrowleft || k.a ? 1 : 0);
@@ -179,6 +181,17 @@ function paw(cx: CanvasRenderingContext2D, x: number, y: number) {
     if (ch !== '.') { cx.fillStyle = PAW_C[ch]; cx.fillRect(x + c, y + r, 1, 1); }
   }));
 }
+/** A hole broken in river ice: a pale ice sheet with cracks running out from dark open water. */
+function iceHole(cx: CanvasRenderingContext2D, x: number, y: number) {
+  x = Math.round(x); y = Math.round(y);
+  const P = (a: number, b: number, w: number, h: number, c: string) => { cx.fillStyle = c; cx.fillRect(x + a, y + b, w, h); };
+  P(-3, -2, 22, 20, '#cfe0ea'); P(-2, -3, 20, 22, '#cfe0ea'); P(-1, -1, 18, 18, '#e4eef4');
+  // cracks
+  for (const [a, b] of [[0, 1], [1, 2], [2, 3], [15, 0], [14, 1], [13, 3], [16, 15], [15, 14], [13, 13], [-1, 13], [0, 12], [2, 12], [8, -2], [8, -1], [9, 1]] as const) P(a, b, 1, 1, '#7a98ae');
+  // open water
+  P(3, 4, 10, 8, '#0e2a52'); P(4, 3, 8, 10, '#0e2a52'); P(5, 5, 6, 6, '#08193a'); P(4, 4, 2, 1, '#3a6a9a'); P(10, 10, 2, 1, '#3a6a9a');
+}
+
 /** Cats that walk behind you at some story steps: [cat id, how far back in the trail]. */
 const followers = (): [string, number][] => here().followers?.(S.map) ?? [];
 
@@ -190,6 +203,7 @@ export function render(cx: CanvasRenderingContext2D, now: number) {
   const ents: { y: number; f: () => void }[] = [];
   const step = ((now / 180) | 0) % 2;
   for (const n of npcList()) ents.push({ y: n.y, f: () => drawCat(cx, CATS[n.id]!.pal, n.x, n.y, n.walking ? !!n.left : S.x < n.x, n.walking ? step : 0, n.pose, n.ghost) });
+  for (const mk of here().marks ?? []) if (mk.map === S.map && (mk.when?.() ?? true)) iceHole(cx, mk.x * T - camX, mk.y * T - camY);
   for (const p of world.prey) {
     p.t += 0.02;
     ents.push({ y: p.y, f: () => {

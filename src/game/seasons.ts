@@ -19,6 +19,9 @@ function fromHsl(h: number, s: number, l: number): [number, number, number] {
 const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
 const lerpHue = (a: number, b: number, k: number) => a + (b - a) * k;
 
+/** Is this colour leaves or grass (yellow-green to green)? */
+function isLeafy(r: number, g: number, b: number) { const [h, s] = toHsl(r, g, b); return h >= 55 && h <= 170 && s > 0.12; }
+
 /** One colour in a season. Only leaves/grass (yellow-green to green) and water (blue) change. */
 export function tint(r: number, g: number, b: number, season: Season, variant = 0): [number, number, number] {
   if (season === 'greenleaf') return [r, g, b];
@@ -54,9 +57,10 @@ export function seasonal(c: HTMLCanvasElement, season: Season) {
     const key = (((d[i]! << 16) | (d[i + 1]! << 8) | d[i + 2]!) * 8) + variant;
     let t = memo.get(key);
     if (!t) memo.set(key, (t = tint(d[i]!, d[i + 1]!, d[i + 2]!, season, variant)));
-    const changed = t[0] !== d[i] || t[1] !== d[i + 1] || t[2] !== d[i + 2];
+    // Snow settles on land (leaves and grass), not on the water.
+    const onLand = season === 'leaf-bare' && isLeafy(d[i]!, d[i + 1]!, d[i + 2]!);
     [d[i], d[i + 1], d[i + 2]] = t;
-    if (season === 'leaf-bare' && changed) {
+    if (onLand) {
       const p = i / 4, x = p % c.width, y = (p / c.width) | 0;
       const n = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453;
       if (n - Math.floor(n) < 0.035) { d[i] = 240; d[i + 1] = 244; d[i + 2] = 250; }

@@ -9,6 +9,8 @@ type Cols = [string, string, string, string];
 let moorGround = false;
 /** The season being drawn (set while a map canvas is built). */
 let drawSeason: Season = 'greenleaf';
+/** The map being drawn (set while a map canvas is built), so a tile can look at its neighbours. */
+let drawMap: MapId | null = null;
 /** Has this tree dropped its leaves? All of them in leaf-bare, about a third in leaf-fall. Pines never do. */
 const isBare = (tx: number, ty: number) => drawSeason === 'leaf-bare' || (drawSeason === 'leaf-fall' && hash(tx, ty, 5) < 0.35);
 
@@ -73,7 +75,12 @@ export function drawTile(g: CanvasRenderingContext2D, c: string, tx: number, ty:
     case 'p': base('#cdb27a', ['#dcc490']); P(4, 8, 8, 4, '#7a5a3a'); P(5, 6, 3, 3, '#9a7a5a'); P(9, 7, 3, 2, '#6a4a2a'); break;
     case 'X':
       P(0, 0, 16, 16, '#a39d8c'); P(0, 15, 16, 1, '#8a8576'); P((h(1) * 10) | 0, (h(2) * 12) | 0, 5, 1, '#8a8576');
-      P((h(3) * 10) | 0, (h(4) * 12) | 0, 4, 1, '#bdb8aa'); P(15, 0, 1, 16, '#958f80'); break;
+      P((h(3) * 10) | 0, (h(4) * 12) | 0, 4, 1, '#bdb8aa'); P(15, 0, 1, 16, '#958f80');
+      if (drawSeason === 'leaf-bare' && h(10) < 0.35) { // a thin icy glaze: flat, pale blue-grey, one glint
+        const x = 1 + ((h(11) * 7) | 0), y = 2 + ((h(12) * 9) | 0), w = 6 + ((h(13) * 4) | 0);
+        P(x + 1, y, w - 2, 1, '#b4c6cc'); P(x, y + 1, w, 2, '#b4c6cc'); P(x + 2, y + 1, w - 4, 1, '#c8d8de'); P(x + 2, y + 1, 1, 1, '#eef6fa');
+      }
+      break;
     case 'M': base('#3e5636', ['#4c683e', '#2d4228', '#6a5a3a']); if (h(9) < 0.3) { P(5, 7, 6, 3, '#2f4a52'); P(6, 8, 4, 1, '#4a6e78'); } break;
     case 'Y':
       grass();
@@ -96,6 +103,15 @@ export function drawTile(g: CanvasRenderingContext2D, c: string, tx: number, ty:
     case 'R': grass(); blob(8, 9, 6.6, ['#3e3c38', '#66635c', '#8d8a80', '#b4b0a4']); break;
     case 'h': base('#cdb27a', ['#b59a62']); P(0, 1, 16, 15, '#7f7b72'); P(1, 1, 14, 3, '#a8a498'); P(0, 13, 16, 3, '#5e5a52'); P(3, 6, 5, 1, '#6c6860'); P(9, 9, 4, 1, '#6c6860'); break;
     case 'W':
+      if (drawSeason === 'leaf-bare' && drawMap && (MAPS[drawMap].get(tx - 1, ty) === 'W') !== (MAPS[drawMap].get(tx + 1, ty) === 'W')) {
+        // Leaf-bare: a shelf of ice along the bank, cracked, with a darker edge where it meets open water.
+        const shore = MAPS[drawMap].get(tx - 1, ty) === 'W' ? -1 : 16; // which side the open water is on
+        P(0, 0, 16, 16, '#c4d8e2');
+        for (let i = 0; i < 3; i++) P((h(i + 5) * 12) | 0, (h(i) * 14) | 0, 3, 1, '#a6c0ce');
+        P((h(9) * 10) | 0, (h(8) * 10) | 0, 1, 4, '#8aa8ba'); P(3 + ((h(7) * 8) | 0), 2 + ((h(6) * 10) | 0), 2, 1, '#eef6fa');
+        P(shore < 0 ? 0 : 15, 0, 1, 16, '#7a9cb2');
+        break;
+      }
       P(0, 0, 16, 16, '#3572a6');
       for (let i = 0; i < 3; i++) P((h(i + 5) * 10) | 0, (h(i) * 14) | 0, 5, 1, '#6aa8d8');
       P(0, 0, 16, 1, '#2a5e8a'); break;
@@ -203,9 +219,9 @@ export function mapCanvas(id: MapId, season: Season = 'greenleaf'): HTMLCanvasEl
     c = document.createElement('canvas');
     c.width = m.w * T; c.height = m.h * T;
     const g = c.getContext('2d')!;
-    moorGround = id === 'moor'; drawSeason = season;
+    moorGround = id === 'moor'; drawSeason = season; drawMap = id;
     for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) drawTile(g, m.get(x, y), x, y);
-    moorGround = false; drawSeason = 'greenleaf';
+    moorGround = false; drawSeason = 'greenleaf'; drawMap = null;
     for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) if (m.get(x, y) === 'O') greatOak(g, x, y, 'trunk');
     seasonal(c, season);
     rendered.set(key, c);

@@ -201,6 +201,19 @@ export async function walkIn(ids: string[], from: 'left' | 'right' | 'upright' =
   for (const l of legs) scripted.delete(l.id);
 }
 
+/** Run the player to a point (pixels) during a scene, walking animation and all. */
+export async function runTo(x: number, y: number, ms = 600) {
+  const x0 = S.x, y0 = S.y;
+  if (x !== x0) S.dir = x > x0 ? 1 : -1;
+  eng.scriptWalk = true;
+  for (let t = 0; t <= ms; t += 16) {
+    const k = Math.min(1, t / ms);
+    S.x = x0 + (x - x0) * k; S.y = y0 + (y - y0) * k; eng.anim += 0.016;
+    await wait(16);
+  }
+  eng.scriptWalk = false;
+}
+
 /** Walk a cat from where it stands to a point (pixels), then hold it there facing the way it walked. Release with pose(id, null). */
 export async function moveTo(id: string, x: number, y: number, ms = 800, end: Npc['pose'] = 'stand') {
   const n = npcList().find((c) => c.id === id);
