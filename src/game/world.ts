@@ -51,19 +51,22 @@ export const NPCS: NpcDef[] = [
   { id: 'lionheart', map: 'forest', p: [29, 33], when: () => s() === 20 },
   { id: 'graypaw', map: 'forest', p: [31, 33], when: () => s() === 20 },
 ];
-export interface Npc { id: string; x: number; y: number; walking?: boolean; left?: boolean; sit?: boolean }
+export interface Npc { id: string; x: number; y: number; walking?: boolean; left?: boolean; pose?: 'stand' | 'stretch' | RestPose }
+type RestPose = 'stand' | 'sit' | 'loaf';
+/** How a cat settles while it waits: mostly sitting, sometimes loafing. */
+const restPose = (): RestPose => { const r = Math.random(); return r < 0.45 ? 'sit' : r < 0.75 ? 'loaf' : 'stand'; };
 /** Where the camera looks while a cat is speaking; null follows the player. */
 export const camFocus = { at: null as { x: number; y: number } | null };
 export function npcList(map: MapId = S.map): Npc[] {
   return NPCS.filter((n) => n.map === map && n.when()).map((n) => {
     const [x, y] = tp(...(typeof n.p === 'function' ? n.p() : n.p));
     const w = map === 'camp' ? wander.get(n.id) : undefined;
-    return { id: n.id, x: x + (w?.ox ?? 0), y: y + (w?.oy ?? 0), walking: !!w?.walking, left: w?.left, sit: !!w && !w.walking && w.sit };
+    return { id: n.id, x: x + (w?.ox ?? 0), y: y + (w?.oy ?? 0), walking: !!w?.walking, left: w?.left, pose: !w || w.walking ? 'stand' : w.stretch > 0 ? 'stretch' : w.pose };
   });
 }
 
 /** Camp cats pad about near their spot: offsets from home, in pixels. */
-interface Wander { ox: number; oy: number; tx: number; ty: number; wait: number; walking: boolean; left?: boolean; sit: boolean }
+interface Wander { ox: number; oy: number; tx: number; ty: number; wait: number; walking: boolean; left?: boolean; pose: RestPose; stretch: number }
 const wander = new Map<string, Wander>();
 const ROAM = 14, PACE = 12;
 
@@ -73,13 +76,19 @@ export function wanderTick(dt: number, free: (x: number, y: number) => boolean) 
   for (const n of NPCS) {
     if (n.map !== 'camp' || !n.when()) continue;
     let w = wander.get(n.id);
-    if (!w) wander.set(n.id, (w = { ox: 0, oy: 0, tx: (Math.random() - 0.5) * ROAM, ty: (Math.random() - 0.5) * ROAM * 0.6, wait: Math.random() * 3, walking: false, sit: Math.random() < 0.6 }));
-    if (w.wait > 0) { w.wait -= dt; w.walking = false; continue; }
+    if (!w) wander.set(n.id, (w = { ox: 0, oy: 0, tx: (Math.random() - 0.5) * ROAM, ty: (Math.random() - 0.5) * ROAM * 0.6, wait: Math.random() * 3, walking: false, pose: restPose(), stretch: 0 }));
+    if (w.wait > 0) {
+      w.wait -= dt; w.walking = false;
+      // Settled cats stretch for a moment before getting up.
+      if (w.wait <= 0 && w.pose !== 'stand') { w.pose = 'stand'; w.stretch = 0.9; }
+      continue;
+    }
+    if (w.stretch > 0) { w.stretch -= dt; continue; }
     const [hx, hy] = tp(...(typeof n.p === 'function' ? n.p() : n.p));
     const dx = w.tx - w.ox, dy = w.ty - w.oy, d = Math.hypot(dx, dy), step = PACE * dt;
     if (d <= step) {
       // Arrived: sit a while, then pick a new spot near home.
-      w.ox = w.tx; w.oy = w.ty; w.walking = false; w.wait = 1.5 + Math.random() * 4; w.sit = Math.random() < 0.6;
+      w.ox = w.tx; w.oy = w.ty; w.walking = false; w.wait = 1.5 + Math.random() * 4; w.pose = restPose();
       const a = Math.random() * Math.PI * 2, r = Math.random() * ROAM;
       w.tx = Math.cos(a) * r; w.ty = Math.sin(a) * r * 0.6;
       if (!free(hx + w.tx, hy + w.ty)) { w.tx = w.ox; w.ty = w.oy; }

@@ -182,7 +182,7 @@ export function render(cx: CanvasRenderingContext2D, now: number) {
   cx.drawImage(mapCanvas(S.map), -Math.round(camX), -Math.round(camY));
   const ents: { y: number; f: () => void }[] = [];
   const step = ((now / 180) | 0) % 2;
-  for (const n of npcList()) ents.push({ y: n.y, f: () => drawCat(cx, CATS[n.id]!.pal, n.x, n.y, n.walking ? !!n.left : S.x < n.x, n.walking ? step : 0, n.sit ? 'sit' : 'stand') });
+  for (const n of npcList()) ents.push({ y: n.y, f: () => drawCat(cx, CATS[n.id]!.pal, n.x, n.y, n.walking ? !!n.left : S.x < n.x, n.walking ? step : 0, n.pose) });
   for (const p of world.prey) {
     p.t += 0.02;
     ents.push({ y: p.y, f: () => {

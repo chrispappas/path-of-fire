@@ -32,12 +32,42 @@ const SIT = [
   '.oooobbbbolblo..',
   'obbbbooooooooo..',
 ];
+/** Loafing: tucked into a low bundle, paws hidden. */
+const LOAF = [
+  '................',
+  '................',
+  '................',
+  '................',
+  '..........o..o..',
+  '.........oboobo.',
+  '...oooooobbbbbo.',
+  '..obbdbbdoebbeo.',
+  '.obbbdbbdolnnlo.',
+  '.obbbbbbbbbllbo.',
+  'obbbbbbbbbllllo.',
+  '.ooooooooooooo..',
+];
+/** Stretching: front paws reaching forward and low, rump up, tail high. */
+const STRETCH = [
+  'o...............',
+  'ob..............',
+  '.bo.............',
+  '..oooooo..o..o..',
+  '..obbdbbooboobo.',
+  '..obbbdbbobbbbo.',
+  '..obbbbdboebbeo.',
+  '..obbobbbolnnlo.',
+  '..obbo.ooobllbo.',
+  '..obbo..obbbbbbo',
+  '..olbo...ollollo',
+  '..oooo....oooooo',
+];
 /** Extra poses, each a full 16×12 grid. */
-const POSES: Record<string, string[]> = { sit: SIT };
+const POSES: Record<string, string[]> = { sit: SIT, loaf: LOAF, stretch: STRETCH };
 /** Where the head sits in each pose, relative to standing (for scars and one-eye marks). */
-const HEAD: Record<string, [number, number]> = { sit: [-3, 0] };
+const HEAD: Record<string, [number, number]> = { sit: [-3, 0], loaf: [-1, 5], stretch: [-1, 4] };
 
-export type Pose = 'stand' | 'walk' | 'sit';
+export type Pose = 'stand' | 'walk' | 'sit' | 'loaf' | 'stretch';
 const cache = new Map<string, HTMLCanvasElement>();
 
 /** Sprite facing right (or left when flipped); frame 0/1 are the walk cycle; pose picks sit and the like. */
