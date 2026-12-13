@@ -19,8 +19,8 @@ function drawScene(bc: CanvasRenderingContext2D, s: BattleSession, now: number) 
   bc.fillStyle = '#0004'; bc.fillRect(30, 94, 64, 6); bc.fillRect(146, 82, 64, 6);
   (s.opt.ally ?? []).forEach((a, i) => { bc.globalAlpha = 0.85; bc.drawImage(catSpr(CATS[a]!.pal, 0, false), 6 + i * 10, 64 + i * 10, 32, 24); bc.globalAlpha = 1; });
   const blink = (until: number) => until > now && ((now / 60) | 0) % 2 === 1;
-  if (!blink(fx.flashP)) bc.drawImage(catSpr('rusty', ((now / 400) | 0) % 2, false), 30 + Math.sin(now / 120) * fx.shakeP, 50, 64, 48);
-  if (!blink(fx.flashF)) bc.drawImage(catSpr(s.F.pal, ((now / 430) | 0) % 2, true), 146 + Math.sin(now / 120) * fx.shakeF, 38, 64, 48);
+  if (!blink(fx.flashP)) bc.drawImage(catSpr('rusty', 0, false, fx.lungeP > now ? 'stretch' : 'arch'), 30 + (fx.lungeP > now ? 10 : 0) + Math.sin(now / 120) * fx.shakeP, 50, 64, 48);
+  if (!blink(fx.flashF)) bc.drawImage(catSpr(s.F.pal, 0, true, fx.lungeF > now ? 'stretch' : 'arch'), 146 - (fx.lungeF > now ? 10 : 0) + Math.sin(now / 120) * fx.shakeF, 38, 64, 48);
   fx.shakeP *= 0.9; fx.shakeF *= 0.9;
 }
 

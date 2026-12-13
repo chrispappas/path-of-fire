@@ -62,12 +62,42 @@ const STRETCH = [
   '..olbo...ollollo',
   '..oooo....oooooo',
 ];
+/** Lying on its side, eyes closed, dozing. */
+const SIDE = [
+  '................',
+  '................',
+  '................',
+  '................',
+  '................',
+  '................',
+  '..........o..o..',
+  '..ooooooooboobo.',
+  '.obbdbbdbobbbbo.',
+  'obllbbbbbobddbo.',
+  'obllllllbolnnlo.',
+  '.ooooooooooooo..',
+];
+/** Ready to fight: back arched high, tail up, legs stiff. */
+const ARCH = [
+  '.o..............',
+  'obo...ooo.......',
+  'obo.oobbboo..o..',
+  'obooobdbboboobo.',
+  '.obbbbbbbobbbbo.',
+  '..obbbbbboebbeo.',
+  '..obbo.obolnnlo.',
+  '..obbo.ob.oooo..',
+  '..obbo.obo......',
+  '..obbo.obo......',
+  '..olbo.olo......',
+  '..oooo.ooo......',
+];
 /** Extra poses, each a full 16×12 grid. */
-const POSES: Record<string, string[]> = { sit: SIT, loaf: LOAF, stretch: STRETCH };
+const POSES: Record<string, string[]> = { sit: SIT, loaf: LOAF, stretch: STRETCH, side: SIDE, arch: ARCH };
 /** Where the head sits in each pose, relative to standing (for scars and one-eye marks). */
-const HEAD: Record<string, [number, number]> = { sit: [-3, 0], loaf: [-1, 5], stretch: [-1, 4] };
+const HEAD: Record<string, [number, number]> = { sit: [-3, 0], loaf: [-1, 5], stretch: [-1, 4], side: [-1, 7], arch: [-1, 2] };
 
-export type Pose = 'stand' | 'walk' | 'sit' | 'loaf' | 'stretch';
+export type Pose = 'stand' | 'walk' | 'sit' | 'loaf' | 'stretch' | 'side' | 'arch';
 const cache = new Map<string, HTMLCanvasElement>();
 
 /** Sprite facing right (or left when flipped); frame 0/1 are the walk cycle; pose picks sit and the like. */

@@ -52,9 +52,14 @@ export const NPCS: NpcDef[] = [
   { id: 'graypaw', map: 'forest', p: [31, 33], when: () => s() === 20 },
 ];
 export interface Npc { id: string; x: number; y: number; walking?: boolean; left?: boolean; pose?: 'stand' | 'stretch' | RestPose }
-type RestPose = 'stand' | 'sit' | 'loaf';
-/** How a cat settles while it waits: mostly sitting, sometimes loafing. */
-const restPose = (): RestPose => { const r = Math.random(); return r < 0.45 ? 'sit' : r < 0.75 ? 'loaf' : 'stand'; };
+type RestPose = 'stand' | 'sit' | 'loaf' | 'side';
+/** How a cat settles while it waits. Elders mostly loaf and doze on their sides; the rest mostly sit. */
+const restPose = (id: string): RestPose => {
+  const r = Math.random();
+  if (ELDERS.has(id)) return r < 0.4 ? 'side' : r < 0.8 ? 'loaf' : 'sit';
+  return r < 0.4 ? 'sit' : r < 0.65 ? 'loaf' : r < 0.8 ? 'side' : 'stand';
+};
+const ELDERS = new Set(['elders', 'halftail', 'oneeye']);
 /** Where the camera looks while a cat is speaking; null follows the player. */
 export const camFocus = { at: null as { x: number; y: number } | null };
 export function npcList(map: MapId = S.map): Npc[] {
@@ -76,8 +81,8 @@ const LONG_REST_STRETCH_PROB = 0.35;
 const STRETCH_SECS = 0.9;
 
 /** Start a rest: how long, how the cat settles, and whether it will stretch when it gets up. */
-function rest(w: Wander, len = MIN_REST + Math.random() * (MAX_REST - MIN_REST)) {
-  w.wait = len; w.walking = false; w.pose = restPose();
+function rest(w: Wander, id: string, len = MIN_REST + Math.random() * (MAX_REST - MIN_REST)) {
+  w.wait = len; w.walking = false; w.pose = restPose(id);
   w.shouldStretch = w.pose !== 'stand' && len >= LONG_REST && Math.random() < LONG_REST_STRETCH_PROB;
 }
 
@@ -89,7 +94,7 @@ export function wanderTick(dt: number, free: (x: number, y: number) => boolean) 
     let w = wander.get(n.id);
     if (!w) {
       wander.set(n.id, (w = { ox: 0, oy: 0, tx: (Math.random() - 0.5) * ROAM, ty: (Math.random() - 0.5) * ROAM * 0.6, wait: 0, walking: false, pose: 'stand', stretch: 0, shouldStretch: false }));
-      rest(w, Math.random() * MAX_REST); // stagger the first rests so cats don't all move at once
+      rest(w, n.id, Math.random() * MAX_REST); // stagger the first rests so cats don't all move at once
     }
     if (w.wait > 0) {
       w.wait -= dt; w.walking = false;
@@ -102,7 +107,7 @@ export function wanderTick(dt: number, free: (x: number, y: number) => boolean) 
     const dx = w.tx - w.ox, dy = w.ty - w.oy, d = Math.hypot(dx, dy), step = PACE * dt;
     if (d <= step) {
       // Arrived: sit a while, then pick a new spot near home.
-      w.ox = w.tx; w.oy = w.ty; rest(w);
+      w.ox = w.tx; w.oy = w.ty; rest(w, n.id);
       const a = Math.random() * Math.PI * 2, r = Math.random() * ROAM;
       w.tx = Math.cos(a) * r; w.ty = Math.sin(a) * r * 0.6;
       if (!free(hx + w.tx, hy + w.ty)) { w.tx = w.ox; w.ty = w.oy; }

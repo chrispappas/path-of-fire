@@ -12,7 +12,7 @@ function draw(hc: CanvasRenderingContext2D, s: HuntSession, now: number) {
   for (let i = 0; i < 8; i++) hc.fillRect(i * 26, 0, 18, 10 + ((hash(i, 3) * 8) | 0));
   const px = 20 + s.ok * 38;
   hc.fillStyle = '#0003'; hc.fillRect(px + 2, 58, 26, 4);
-  hc.drawImage(catSpr('rusty', 0, false), px, 40 + (s.ok ? 3 : 0), 32, 24);
+  hc.drawImage(catSpr('rusty', 0, false, 'loaf'), px, 40 + (s.ok ? 3 : 0), 32, 24);
   const qx = 168, qy = 56 + Math.sin(now / 300);
   hc.fillStyle = PREY[s.kind].c; hc.fillRect(qx, qy, 10, 6); hc.fillRect(qx - 3, qy + 1, 4, 4);
   hc.fillStyle = '#222'; hc.fillRect(qx - 3, qy + 1, 1, 1);

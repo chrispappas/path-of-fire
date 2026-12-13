@@ -1,6 +1,6 @@
 # Plan: more cat poses
 
-The goal is to give cats more poses than standing and walking: **sit**, **loaf**, **lying on side**, **stretch** and **battle arch**. Status: `sit`, `loaf`, `stretch` done; camp cats sit or loaf while resting and stretch before getting up. Next: `side`, then `arch`.
+The goal is to give cats more poses than standing and walking: **sit**, **loaf**, **lying on side**, **stretch** and **battle arch**. Status: done. All five poses are drawn and in use: camp rests (elders favour side and loaf), battle arch and lunge, and the hunting crouch.
 
 ## Where things are now
 - `src/game/sprites.ts`: `catSpr(pal, frame, flip)` builds one 16×12 sprite. It is made of a `BODY` grid (10 rows) plus a `LEGS` row pair for each walk frame. The letters are o outline, b base, d dark stripe, l light, e eye, n nose. The sprites are cached by key.

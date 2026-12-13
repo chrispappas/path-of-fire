@@ -21,7 +21,8 @@ export class BattleSession {
   lock = false;
   lost = false;
   /** Animation state read by the battle scene. */
-  fx = { shakeP: 0, shakeF: 0, flashP: 0, flashF: 0 };
+  /** Screen effects. lungeP/lungeF: until when each side shows its lunge (stretch) pose. */
+  fx = { shakeP: 0, shakeF: 0, flashP: 0, flashF: 0, lungeP: 0, lungeF: 0 };
 
   constructor(foeId: string, public opt: BattleOpts, private done: (r: Result) => void) {
     const f = FOES[foeId]!;
@@ -63,7 +64,7 @@ export class BattleSession {
       if (this.hits(S, F, mv.acc!, fB)) {
         let d = this.dmg(mv.pow!, S, F, pB.weak), pre = '';
         if (m === 'bellyrake' && F.last === 'pounce') { d = Math.round(d * 1.5); pre = 'Perfect timing! '; }
-        F.hp -= d; fx.shakeF = 6; fx.flashF = performance.now() + 400;
+        F.hp -= d; fx.shakeF = 6; fx.flashF = performance.now() + 400; fx.lungeP = performance.now() + 350;
         this.say(`${pre}Your ${mv.n.toLowerCase()} hits for ${d}!`);
       } else this.say(`${this.Name} dodges your ${mv.n.toLowerCase()}!`);
       pB.weak = false;
@@ -72,7 +73,7 @@ export class BattleSession {
     const allies = this.opt.ally ?? [];
     if (F.hp > 0 && allies.length && Math.random() < 0.45) {
       const a = allies[(Math.random() * allies.length) | 0]!, d = 3 + ((Math.random() * 4) | 0);
-      F.hp -= d; fx.shakeF = 4;
+      F.hp -= d; fx.shakeF = 4; fx.lungeP = performance.now() + 350;
       this.say(`${CATS[a]!.n} darts in and bites! (${d})`);
       await wait(700);
     }
@@ -84,7 +85,7 @@ export class BattleSession {
     else if (fm === 'taunt') this.say(`${this.Name} sneers: “Is that all, kittypet?”`);
     else if (this.hits(F, S, mv.acc!, pB)) {
       const d = this.dmg(mv.pow!, F, S, fB.weak);
-      S.hp -= d; fx.shakeP = 6; fx.flashP = performance.now() + 400;
+      S.hp -= d; fx.shakeP = 6; fx.flashP = performance.now() + 400; fx.lungeF = performance.now() + 350;
       this.say(`${this.Name} uses ${mv.n.toLowerCase()}! You take ${d}.`);
     } else this.say(`${this.Name}’s ${mv.n.toLowerCase()} misses${pB.ev ? ' as you twist away!' : '!'}`);
     fB.weak = false;
