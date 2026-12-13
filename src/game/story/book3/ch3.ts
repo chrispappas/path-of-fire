@@ -13,9 +13,9 @@ export const B3CH3 = (): StepTable => ({
   },
   221: {
     goal: 'Cross the moor and go through the tunnel to Barley’s farm',
-    target: () => at('moor', 45.5, 19),
+    target: () => at('moor', 51, 19),
     followers: (m) => (m === 'camp' ? [] : [['sandpaw', 14]]),
-    cats: [{ id: 'ravenpaw', map: 'moor', p: [46, 18] }, { id: 'barley', map: 'moor', p: [45, 17] }],
+    cats: [{ id: 'ravenpaw', map: 'moor', p: [50, 18] }, { id: 'barley', map: 'moor', p: [52, 18] }],
     places: { barn: theTruth },
     talk: { ravenpaw: theTruth },
   },

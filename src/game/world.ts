@@ -17,7 +17,7 @@ export const MARKERS: Record<MapId, Marker[]> = {
   moor: [
     { id: 'windcamp', name: 'WindClan’s old camp', x: 16, y: 14, r: 3 },
     { id: 'tunnel', name: 'The Thunderpath tunnel', x: 41, y: 24, r: 2.5 },
-    { id: 'barn', name: 'Barley’s farm', x: 45.5, y: 19, r: 2 },
+    { id: 'barn', name: 'Barley’s barn', x: 51, y: 19, r: 2.5 },
   ],
 };
 

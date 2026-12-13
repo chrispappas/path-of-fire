@@ -15,7 +15,7 @@ export class Grid {
   get(x: number, y: number): string { return x < 0 || y < 0 || x >= this.w || y >= this.h ? '#' : this.g[y]![x]!; }
 }
 
-export const SOLID = new Set(['T', 'P', 'B', 'R', 'W', 'F', 'H', 'K', 'h', 'N', 'O', 'Q', 'Z', '#']); // Z: RiverClan can cross; you can't
+export const SOLID = new Set(['T', 'P', 'B', 'R', 'W', 'F', 'H', 'K', 'h', 'N', 'O', 'Q', 'Z', 'J', 'A', '#']); // Z: RiverClan can cross; you can't
 const OBSTACLE = 'TPBR';
 
 function disc(m: Grid, cx: number, cy: number, r: number, c: string, ry = r) {
@@ -101,17 +101,21 @@ function buildCamp() {
 
 /** WindClan's moor: open heather and short grass, gorse, the old camp hollow, and the Thunderpath to the east. */
 function buildMoor() {
-  const m = new Grid(48, 34, 'V'), r = rng(23);
+  const W = 58, m = new Grid(W, 34, 'V'), r = rng(23);
   for (let y = 0; y < 34; y++) for (let x = 0; x < 48; x++) { const v = r(); m.set(x, y, v < 0.3 ? 'E' : v < 0.35 ? 'B' : v < 0.38 ? 'R' : 'V'); }
   // The old WindClan camp: a sandy hollow ringed with gorse, open on the west.
   disc(m, 16, 14, 5, 'B', 4.5); disc(m, 16, 14, 4, 'S', 3.5); rect(m, 11, 13, 12, 15, 'S');
   // The Thunderpath, with a tunnel underneath where the road crosses a ditch.
   rect(m, 43, 0, 44, 33, 'Q'); m.set(43, 24, 'U'); m.set(44, 24, 'U');
-  for (let y = 0; y < 34; y++) for (let x = 45; x < 48; x++) m.set(x, y, r() < 0.3 ? 'E' : 'V');
-  rect(m, 45, 18, 46, 25, 'D'); // through the tunnel, the track up to the Twoleg farm (Barley's barn)
+  for (let y = 0; y < 34; y++) for (let x = 45; x < W; x++) m.set(x, y, r() < 0.3 ? 'E' : 'V');
+  // Past the Thunderpath: the Twoleg farm. A red barn (J walls, A roof, I open doorway) in a yard of beaten earth.
+  rect(m, 46, 18, 56, 26, 'D');
+  rect(m, 48, 12, 54, 13, 'A'); rect(m, 48, 14, 54, 17, 'J'); m.set(51, 17, 'I');
+  for (const [x, y] of [[47, 11], [55, 11], [46, 27], [56, 27]] as const) m.set(x, y, 'B');
+  rect(m, 45, 18, 46, 25, 'D'); // through the tunnel, the track up to the farm
   path(m, [[0, 17], [8, 15], [11, 14]], 'D'); path(m, [[21, 14], [30, 18], [38, 23], [42, 24]], 'D');
-  for (let x = 0; x < 48; x++) { m.set(x, 0, 'R'); m.set(x, 33, 'R'); }
-  for (let y = 0; y < 34; y++) { m.set(0, y, 'R'); m.set(47, y, 'R'); }
+  for (let x = 0; x < W; x++) { m.set(x, 0, 'R'); m.set(x, 33, 'R'); }
+  for (let y = 0; y < 34; y++) { m.set(0, y, 'R'); m.set(W - 1, y, 'R'); }
   m.set(0, 17, 'D');
   return m;
 }

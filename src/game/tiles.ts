@@ -102,6 +102,20 @@ export function drawTile(g: CanvasRenderingContext2D, c: string, tx: number, ty:
     case 'B': grass(); blob(8, 9.5, 6, ['#1e4620', '#2f6a2e', '#3f7d36', '#5a9a48']); if (h(5) < 0.4) { P(5, 8, 1, 1, '#d8305a'); P(10, 11, 1, 1, '#d8305a'); } break;
     case 'R': grass(); blob(8, 9, 6.6, ['#3e3c38', '#66635c', '#8d8a80', '#b4b0a4']); break;
     case 'h': base('#cdb27a', ['#b59a62']); P(0, 1, 16, 15, '#7f7b72'); P(1, 1, 14, 3, '#a8a498'); P(0, 13, 16, 3, '#5e5a52'); P(3, 6, 5, 1, '#6c6860'); P(9, 9, 4, 1, '#6c6860'); break;
+    case 'J': // barn wall: faded red planks with dark seams and a white trim board
+      P(0, 0, 16, 16, '#9a3a2c'); for (let x = 0; x < 16; x += 4) P(x, 0, 1, 16, '#6e2820');
+      P(2, (h(1) * 14) | 0, 1, 2, '#b85040'); P(10, (h(2) * 14) | 0, 1, 2, '#b85040');
+      if (drawMap && MAPS[drawMap].get(tx, ty + 1) !== 'J' && MAPS[drawMap].get(tx, ty + 1) !== 'I') P(0, 13, 16, 3, '#d8d2c4');
+      break;
+    case 'I': // the barn's open doorway: dark inside, a bit of straw on the floor
+      P(0, 0, 16, 16, '#1e1612'); P(0, 0, 2, 16, '#d8d2c4'); P(14, 0, 2, 16, '#d8d2c4'); P(3, 12, 4, 1, '#c8a850'); P(8, 14, 5, 1, '#c8a850'); P(5, 10, 3, 1, '#a88838');
+      break;
+    case 'A': // barn roof: grey slates in rows, darker eave on the lower row
+      P(0, 0, 16, 16, '#5a5650'); for (let y = 3; y < 16; y += 4) P(0, y, 16, 1, '#403c38');
+      for (let y = 0; y < 16; y += 4) P(((y / 4) % 2) * 4 + 2, y, 1, 3, '#403c38');
+      if (drawMap && MAPS[drawMap].get(tx, ty - 1) !== 'A') P(0, 0, 16, 2, '#78746c');
+      if (drawMap && MAPS[drawMap].get(tx, ty + 1) !== 'A') P(0, 14, 16, 2, '#2e2a26');
+      break;
     case 'Z': { // stepping stones: two small, uneven, rounded stones; at the banks in leaf-bare they sit in shore ice
       const wet = (t: string) => t === 'W' || t === 'Z';
       const edge = drawSeason === 'leaf-bare' && drawMap && wet(MAPS[drawMap].get(tx - 1, ty)) !== wet(MAPS[drawMap].get(tx + 1, ty));
