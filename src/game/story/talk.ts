@@ -2,7 +2,7 @@
 import { catName, choose, flash, gainXP, learn, learnLore, learnMove, narr, say, setStep } from '../progress';
 import { S } from '../state';
 import { pick } from '../util';
-import { borderMeeting, chores, ending, spar, yellowfangFound } from './scenes';
+import { apprenticeCeremony, borderMeeting, chores, ending, spar, windclanMission, yellowfangFound } from './scenes';
 
 type Flags = typeof S.flags;
 const MEETABLE = ['graypaw', 'ravenpaw', 'spottedleaf', 'tigerclaw', 'lionheart', 'elders', 'halftail', 'oneeye', 'whitestorm', 'sandpaw', 'dustpaw', 'longtail', 'frostfur'];
@@ -74,6 +74,9 @@ const TALK: Record<string, (s: number, f: Flags) => Promise<unknown>> = {
       return chores();
     }
     if (s === 70) return ending();
+    if (s === 100) return apprenticeCeremony();
+    if (s === 103) return windclanMission();
+    if (s === 101 || s === 102) return say('bluestar', 'Your apprentice is waiting, Fireheart.');
     if (s >= 12 && s < 20) return say('bluestar', 'Learn the territory well, Firepaw. A warrior who doesn’t know his borders can’t defend them.');
     if (s === 30 || s === 31) return say('bluestar', 'An apprentice’s duties come first: the elders must be fed.');
     if (s > 70) return say('bluestar', 'Rest, Fireheart. StarClan has more for you yet.');
@@ -204,4 +207,12 @@ const TALK: Record<string, (s: number, f: Flags) => Promise<unknown>> = {
   sandpaw: (s) => say('sandpaw', s >= 70 ? 'Fine. You’re a warrior. But I’ll still out-hunt you.' : 'Don’t get in my way, kittypet. Some of us were born in this forest.'),
   dustpaw: (s) => say('dustpaw', s >= 70 ? 'Hmph. Congratulations, I suppose.' : 'Shouldn’t you be licking your fur or something? That’s what kittypets do.'),
   frostfur: (s) => say('frostfur', s >= 70 ? 'My kits are home because of you, Fireheart. I will never forget it.' : 'Shh. My kits are sleeping. Aren’t they beautiful?'),
+
+  cinderpaw: async (s) => {
+    if (s === 100) return say('cinderpaw', 'Bluestar’s about to say something important. I can tell. Her whiskers are doing the serious thing.');
+    if (s === 101) return say('cinderpaw', 'Sandy Hollow is this way, right? Or that way? Lead on, Fireheart!');
+    if (s === 102) return say('cinderpaw', 'I smell something! Is it a mouse? Is it a fox? It’s probably a mouse.');
+    return say('cinderpaw', pick(['Can we train again tomorrow? At dawn? Before dawn?', 'Brackenpaw says Graystripe lets him eat first. Is that true?', 'Yellowfang let me sort her herbs! Well, she didn’t stop me.']));
+  },
+  brackenpaw: async () => say('brackenpaw', pick(['Graystripe showed me a stalking trick. Then he fell in a puddle. Don’t tell him I told you.', 'My sister never stops talking. Never.', 'I’m going to be the best hunter in ThunderClan. After you. Maybe.'])),
 };

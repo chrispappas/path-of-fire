@@ -1,5 +1,6 @@
 // Places and Clan words for the lore book: id → [title, text].
 export const LORE: Record<string, [string, string]> = {
+  windclan: ['WindClan', 'The Clan of the open moor: small, swift cats who chase rabbits across the heather. Brokenstar of ShadowClan drove them from their home.'],
   kittypet: ['Kittypet', 'What Clan cats call a cat who lives with Twolegs. Not a compliment.'],
   twoleg: ['Twoleg', 'Clan word for a human. Twolegs live in nests (houses) and drive monsters along the Thunderpath.'],
   freshkill: ['Fresh-kill', 'Prey caught for the Clan. The elders, queens and kits eat first. An apprentice never eats before the Clan is fed.'],

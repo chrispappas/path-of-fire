@@ -4,6 +4,7 @@ import { CATS } from '../game/data/cats';
 import { MOVES } from '../game/data/combat';
 import { LORE } from '../game/data/lore';
 import { catName } from '../game/progress';
+import { book2 } from '../game/story/scenes';
 import { catSpr } from '../game/sprites';
 import { S, wipe } from '../game/state';
 import { settings, type StickSide } from './settings';
@@ -33,7 +34,7 @@ function End() {
     <p>{st >= 4 ? 'Bluestar trusts you deeply, Graystripe would follow you anywhere, and even Yellowfang has a soft spot for you (not that she’d admit it).'
       : st >= 2 ? 'Your Clanmates are starting to forget you were ever a kittypet. Most of them, anyway.'
       : 'Some cats still whisper “kittypet” behind your back. You’ll prove them wrong.'}</p>
-    <p class="small">The story continues in Book 2, <i>Fire and Ice</i>.</p>
+    {S.step < 100 && <button class="btn" onClick={() => { void book2(); }}>Begin Book 2: <i>Fire and Ice</i></button>}
     <button class="btn" onClick={close}>Keep exploring camp</button>
   </div>;
 }

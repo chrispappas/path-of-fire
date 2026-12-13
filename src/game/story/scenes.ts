@@ -28,6 +28,7 @@ export async function stalk(p: Prey) {
     syncPrey(); store.emit();
     return;
   }
+  if (S.step === 102) return cinderCatch(name);
   if (S.step === 32) { S.flags.ygPrey = 1; return narr(`A plump ${name}. Yellowfang will grumble, but she’ll eat it.`); }
   return narr(`You caught a ${name}!`);
 }
@@ -168,6 +169,7 @@ export async function onMarker(id: string) {
   if (id === 'tallpines' && s === 31) return yellowfangFound();
   if (id === 'fourtrees' && s === 41) return ravenpawEscapes();
   if (id === 'shadowborder' && s === 50) return borderMeeting();
+  if (id === 'sandy' && s === 101) return cinderTraining();
   if (id === 'campgate' && s === 41) return narr('Fourtrees is north of here. Ravenpaw and Graypaw are following you.');
 }
 
@@ -347,4 +349,72 @@ export async function ending() {
   await narr('When you turn, there is only starlight. Across the clearing, Tigerclaw is watching you, his amber eyes unreadable.');
   setStep(80);
   store.set({ menu: 'end' });
+}
+
+/* ---------- book 2, chapter 1: new apprentices ---------- */
+/** From the book 1 end screen: dawn after the vigil. */
+export async function book2() {
+  store.set({ fading: true });
+  await wait(480);
+  delete S.flags.vigil; delete S.flags.ghost; scripted.clear(); eng.playerPose = 'stand';
+  S.map = 'camp'; S.x = 15 * 16 + 8; S.y = 9 * 16 + 8;
+  setStep(100);
+  cam(true);
+  store.set({ fading: false, menu: null });
+  await wait(400);
+  await narr('Book 2: Fire and Ice. Moons pass. Leaf-fall turns the forest gold, and Sandpaw and Dustpaw earn their warrior names: Sandstorm and Dustpelt.');
+  await narr('Then one cold morning, Bluestar calls the Clan together. Two of Frostfur’s kits are old enough to begin their training.');
+}
+
+export async function apprenticeCeremony() {
+  for (const n of npcList()) pose(n.id, 'sit');
+  await say('bluestar', 'Cinderkit, Brackenkit, step forward. From this day until you earn your warrior names, you will be Cinderpaw and Brackenpaw.');
+  await say('bluestar', 'Fireheart, you are ready for your first apprentice. You will mentor Cinderpaw. Teach her your courage and your quick wits.');
+  learn('cinderpaw');
+  await narr('A small dark gray she-cat bounds over and touches her nose to yours, her blue eyes blazing with excitement.');
+  await say('bluestar', 'Graystripe, you will mentor Brackenpaw.');
+  learn('brackenpaw');
+  pose('tigerclaw', 'arch');
+  await narr('Tigerclaw’s tail lashes. He had wanted Brackenpaw for himself. He says nothing, but his amber eyes follow you.');
+  pose('tigerclaw', null);
+  for (const n of npcList()) pose(n.id, null);
+  await say('cinderpaw', 'Fireheart! Can we go out right now? Can I see the whole territory? Can I fight a fox?');
+  const c = await choose(['Slow down! We’ll start at Sandy Hollow.', 'A fox? Let’s start with a mouse.']);
+  await say('cinderpaw', c === 0 ? 'Sandy Hollow! That’s where the apprentices train, right? Race you!' : 'A mouse is a start. A big mouse, though.');
+  setStep(101);
+}
+
+async function cinderTraining() {
+  await narr('The sandy hollow is soft and warm underpaw. Cinderpaw skids to a stop beside you, already crouching.');
+  await say('cinderpaw', 'Show me a battle move! The best one!');
+  const c = await choose(['First, the hunter’s crouch. Keep your tail still.', 'Let’s spar. Claws sheathed.']);
+  if (c === 0) {
+    await narr('You show her how to crouch low, weight on the haunches, tail tucked. She wobbles, then gets it.');
+    await say('cinderpaw', 'My tail keeps twitching on its own! ...There. Like a stone. Am I a stone?');
+  } else {
+    await narr('She launches herself at you with a squeak and bowls into your legs. You roll, and she lands on your chest, triumphant.');
+    await say('cinderpaw', 'I won! ...Did you let me win? You let me win.');
+    S.friend++;
+  }
+  await say('me', 'Good. Now let’s see you hunt. Find a scent and follow it.');
+  setStep(102);
+}
+
+async function cinderCatch(name: string) {
+  await narr(`You crouch and creep, and Cinderpaw copies every paw-step. With one pounce, the ${name} is yours.`);
+  await say('cinderpaw', 'You hardly made a sound! Next time I’ll catch one. Maybe two. Maybe a whole squirrel!');
+  await narr('You let her carry the fresh-kill home. She holds her head high the whole way.');
+  setStep(103);
+}
+
+export async function windclanMission() {
+  await say('bluestar', 'Fireheart. Cinderpaw tells me you’ve taught her well already. Good. I have a harder task for you.');
+  await say('bluestar', 'Since Brokenstar drove WindClan from the moor, the forest has been out of balance. Without them, the prey runs wild and the other Clans grow bold.');
+  learnLore('windclan');
+  await say('bluestar', 'You and Graystripe will find WindClan and bring them home.');
+  const c = await choose(['We’ll find them. Where do we start?', 'Why us?']);
+  await say('bluestar', c === 0 ? 'Past the moor, toward Highstones. Follow your nose.' : 'Because you both have travelled further than any warrior here. And because I trust you.');
+  if (c === 1) S.trust++;
+  await narr('Chapter 1 complete! Chapter 2, Bringing WindClan home, is on its way.');
+  setStep(110);
 }

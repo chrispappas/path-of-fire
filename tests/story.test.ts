@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, test } from 'vitest';
 import { findPath } from '../src/game/movement';
 import { MAPS, type MapId } from '../src/game/maps';
 import { S, fresh, reset } from '../src/game/state';
-import { onEnter, onMarker, stalk } from '../src/game/story/scenes';
+import { book2, onEnter, onMarker, stalk } from '../src/game/story/scenes';
 import { talk } from '../src/game/story/talk';
 import { setSpeed, tp } from '../src/game/util';
 import { MARKERS, NPCS, world } from '../src/game/world';
@@ -53,6 +53,18 @@ describe('book 1', () => {
   test('plays through taking the last answer every time', async () => {
     await playBook1((c) => c.length - 1);
     expect(S.flags.told).toBe('gray');
+  });
+});
+
+describe('book 2', () => {
+  test('chapter 1: new apprentices', async () => {
+    store.autoChoice = () => 0;
+    await book2(); expect([S.step, S.map]).toEqual([100, 'camp']);
+    await talk('bluestar'); expect(S.step).toBe(101);
+    S.map = 'forest'; await onMarker('sandy'); expect(S.step).toBe(102);
+    expect(world.prey.length).toBe(1);
+    await stalk(world.prey[0]!); expect(S.step).toBe(103);
+    S.map = 'camp'; await talk('bluestar'); expect(S.step).toBe(110);
   });
 });
 

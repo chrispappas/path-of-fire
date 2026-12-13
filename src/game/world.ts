@@ -63,6 +63,9 @@ export const NPCS: NpcDef[] = [
   { id: 'sandpaw', map: 'camp', p: [16, 15], when: () => true },
   { id: 'dustpaw', map: 'camp', p: [18, 17], when: () => true },
   { id: 'frostfur', map: 'camp', p: [20, 17], when: () => true },
+  // Book 2: the new apprentices. Cinderpaw follows you (engine followers) while you train her.
+  { id: 'cinderpaw', map: 'camp', p: [11, 17], when: () => s() >= 100 && s() !== 101 && s() !== 102 },
+  { id: 'brackenpaw', map: 'camp', p: [12, 18], when: () => s() >= 100 },
   { id: 'lionheart', map: 'forest', p: [29, 33], when: () => s() === 20 },
   { id: 'graypaw', map: 'forest', p: [31, 33], when: () => s() === 20 },
 ];
@@ -179,6 +182,7 @@ function wantPrey(): number {
   if (S.map !== 'forest') return 0;
   if (S.step === 30 && S.caught < 3) return 3 - S.caught;
   if (S.step === 32 && !S.flags.ygPrey) return 1;
+  if (S.step === 102) return 1;
   return 0;
 }
 /** Keep the right amount of prey on the current map for the current step. */

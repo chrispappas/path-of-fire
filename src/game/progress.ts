@@ -12,6 +12,9 @@ import { store } from '../ui/store';
 export function catName(id: string): string {
   if (id === 'me') return S.name;
   if (id === 'graypaw' && S.flags.graystripe) return 'Graystripe';
+  // Book 2: Sandpaw and Dustpaw have earned their warrior names.
+  if (S.step >= 100 && id === 'sandpaw') return 'Sandstorm';
+  if (S.step >= 100 && id === 'dustpaw') return 'Dustpelt';
   return CATS[id]?.n ?? id;
 }
 
@@ -58,7 +61,8 @@ export function setStep(n: number) { S.step = n; syncPrey(); save(); store.emit(
 export function chapter(): string {
   const s = S.step;
   return s < 10 ? '1 · The kittypet' : s < 20 ? '2 · A new name' : s < 30 ? '3 · The territory' : s < 40 ? '4 · The prisoner'
-    : s < 50 ? '5 · Secrets' : s < 70 ? '6 · Fire will save the Clan' : 'The end of the beginning';
+    : s < 50 ? '5 · Secrets' : s < 70 ? '6 · Fire will save the Clan' : s < 100 ? 'The end of the beginning'
+    : s < 110 ? 'B2 · 1 · New apprentices' : 'B2 · 2 · Bringing WindClan home';
 }
 
 export const PLACES = ['sandy', 'snake', 'sunning', 'tallpines', 'fourtrees'];
@@ -82,6 +86,11 @@ export function objective(): string {
     case 42: return 'Return to camp';
     case 50: return 'Track Yellowfang to the ShadowClan border';
     case 70: return 'Talk to Bluestar';
+    case 100: return 'Clan meeting: talk to Bluestar';
+    case 101: return 'Take Cinderpaw to Sandy Hollow';
+    case 102: return 'Show Cinderpaw how to hunt';
+    case 103: return 'Report to Bluestar';
+    case 110: return 'To be continued: chapter 2 is on its way';
     default: return '';
   }
 }
@@ -118,7 +127,9 @@ export function goal(): Spot | null {
     case 41: return at('forest', 36, 8);
     case 42: return at('camp', 15, 15);
     case 50: return at('forest', 20, 42);
-    case 70: return at('camp', 15, 5);
+    case 70: case 100: case 103: return at('camp', 15, 6);
+    case 101: return at('forest', 30, 34);
+    case 102: return (S.map === 'forest' && nearestPrey()) || at('forest', 30, 34);
     default: return null;
   }
 }

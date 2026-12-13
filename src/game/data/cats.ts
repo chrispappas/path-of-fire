@@ -23,5 +23,7 @@ export const CATS: Record<string, Cat> = {
   brokenstar: { n: 'Brokenstar', pal: 'brokenstar', d: "ShadowClan's cruel leader. He drove WindClan from its home and makes kits fight before they are ready." },
   redtail: { n: 'Redtail', pal: 'redtail', d: "ThunderClan's deputy. He died at the battle of Sunningrocks a moon before you arrived. The Clan still mourns him." },
   barley: { n: 'Barley', pal: 'barley', d: 'A friendly black-and-white loner who lives in a barn near Highstones, where mice are plentiful and nobody fights over borders.' },
+  cinderpaw: { n: 'Cinderpaw', pal: 'cinderpaw', d: 'A fluffy dark gray she-cat with bright blue eyes, your first apprentice. She asks a hundred questions a day and wants to try everything at once.' },
+  brackenpaw: { n: 'Brackenpaw', pal: 'brackenpaw', d: "Cinderpaw's brother, a golden-brown tabby. Steadier than his sister, and Graystripe's first apprentice." },
   sc: { n: 'ShadowClan warrior', pal: 'shadow' },
 };

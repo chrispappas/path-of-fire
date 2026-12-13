@@ -23,5 +23,7 @@ export const PAL: Record<string, Pal> = {
   brokenstar: { b: '#5a3e2a', d: '#2e1e12', l: '#7a5a40', e: '#f0a020', o: '#140c06' },
   frostfur: { b: '#f4f4f6', d: '#d8d8de', l: '#ffffff', e: '#6cb6ff', o: '#3a3a44' },
   barley: { b: '#2a2a2e', d: '#18181c', l: '#f0f0f0', e: '#e8c84a', o: '#0a0a0c' },
+  cinderpaw: { b: '#55565e', d: '#3a3b42', l: '#7a7b84', e: '#6cb6ff', o: '#141418' },
+  brackenpaw: { b: '#a8742e', d: '#6e4a1a', l: '#d8b078', e: '#e8c84a', o: '#2a1808' },
   redtail: { b: '#a8542a', d: '#6e3014', l: '#d89a6a', e: '#e0b030', o: '#2a1006' },
 };
