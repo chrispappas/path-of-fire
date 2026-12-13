@@ -187,6 +187,22 @@ describe('book 2', () => {
     await onMarker('fourtrees'); expect(S.step).toBe(341);
     S.map = 'camp'; await onEnter(); expect(S.step).toBe(342);
   });
+  test('book 5: a dangerous path', async () => {
+    store.autoChoice = () => 0;
+    S.step = 400; S.name = 'Fireheart'; S.map = 'camp';
+    await talk('sandpaw'); expect(S.step).toBe(401);
+    S.map = 'garden'; await talk('cloudkit'); expect(S.step).toBe(402);
+    S.map = 'camp'; await onEnter(); expect(S.step).toBe(410);
+    expect(npcList('camp').some((n) => n.id === 'cloudkit')).toBe(true);
+    S.map = 'forest'; await onMarker('snake'); expect(S.step).toBe(412);
+    S.map = 'camp'; await talk('bluestar'); expect(S.step).toBe(420);
+    S.map = 'forest'; await onMarker('fourtrees'); expect(S.step).toBe(421);
+    S.map = 'camp'; await onEnter(); expect(S.step).toBe(430);
+    await talk('bluestar'); expect(S.step).toBe(431);
+    S.map = 'forest'; await onMarker('snake'); expect(S.step).toBe(433);
+    await talk('bluestar'); expect(S.step).toBe(434);
+    S.map = 'camp'; await onEnter(); expect(S.step).toBe(435);
+  });
 });
 
 describe('maps', () => {

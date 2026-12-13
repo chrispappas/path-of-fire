@@ -68,7 +68,7 @@ export const NPCS: NpcDef[] = [
   { id: 'bluestar', map: 'garden', p: [27, 12], when: () => !!S.flags.bsMet && s() < 10 },
   { id: 'lionheart', map: 'garden', p: [27, 9], when: () => !!S.flags.bsMet && s() < 10 },
   // Step 70: Bluestar stands on the lower ledge of the Highrock for the ceremony.
-  { id: 'bluestar', map: 'camp', p: () => (s() === 70 ? [15, 4] : s() === 10 || s() > 70 ? [15, 5] : [17, 7]), when: () => true },
+  { id: 'bluestar', map: 'camp', p: () => (s() === 70 ? [15, 4] : s() === 10 || s() > 70 ? [15, 5] : [17, 7]), when: () => s() < 433 }, // dies at the gorge at 433
   { id: 'lionheart', map: 'camp', p: [11, 8], when: () => s() !== 20 },
   { id: 'tigerclaw', map: 'camp', p: [19, 9], when: () => s() < 243 }, // exiled at 243
   { id: 'graypaw', map: 'camp', p: [10, 13], when: () => s() < 213 && ((s() !== 41 && s() !== 20 && s() < 50) || s() > 70 || !!S.flags.vigil) }, // from 213 he lives in RiverClan
@@ -83,7 +83,8 @@ export const NPCS: NpcDef[] = [
   { id: 'sandpaw', map: 'camp', p: [16, 15], when: () => true },
   { id: 'dustpaw', map: 'camp', p: [18, 17], when: () => true },
   { id: 'frostfur', map: 'camp', p: [20, 17], when: () => true },
-  { id: 'cloudkit', map: 'camp', p: [21, 18], when: () => s() >= 303 && s() < 312 }, // carried off by Twolegs at 312
+  { id: 'cloudkit', map: 'camp', p: () => (s() >= 402 ? [9, 17] : [21, 18]), when: () => (s() >= 303 && s() < 312) || s() >= 402 }, // carried off by Twolegs at 312, home at 402
+  { id: 'brindleface', map: 'camp', p: [22, 18], when: () => s() >= 303 && s() < 410 },
   // Book 2: the new apprentices.
   { id: 'cinderpaw', map: 'camp', p: () => (s() >= 152 ? [24, 11] : [11, 17]), when: () => s() >= 100 }, // in the medicine den once she trains there
   { id: 'brackenpaw', map: 'camp', p: [12, 18], when: () => s() >= 100 },

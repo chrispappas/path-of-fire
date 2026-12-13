@@ -45,3 +45,10 @@ Fireheart is deputy. Greenleaf into a drought. Hard moments (the fire, Yellowfan
 - [x] **Ch 5 · Tigerstar (340–342).** At the Gathering, ShadowClan's new leader is revealed: Tigerclaw, now Tigerstar. Book end screen.
 
 Book 4 chapters 2–5 live together in `story/book4/rest.ts`.
+
+## Book 5, *A Dangerous Path* (steps 400–435), all in `story/book5.ts`
+Newleaf. Hard moments (Brindleface, Bluestar's death) written gently.
+- [x] **Ch 1 · Cloudpaw comes home (400–402).** You and Sandstorm search past the garden and find him.
+- [x] **Ch 2 · Brindleface (410–412).** Found dead near Snakerocks; a trail of rabbits leads toward camp. Pack, pack.
+- [x] **Ch 3 · Bluestar's war (420–422).** She marches on WindClan at Fourtrees; you step between; Tallstar and Bluestar stand down.
+- [x] **Ch 4 · The pack (430–435).** You lead the dogs to the gorge; Bluestar knocks the lead dog over and falls; Mistyfoot and Stonefur pull her out; she names you leader-to-be and dies. Book end.

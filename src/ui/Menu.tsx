@@ -7,6 +7,7 @@ import { catName } from '../game/progress';
 import { book2 } from '../game/story/book2/ch1';
 import { book3 } from '../game/story/book3/ch1';
 import { book4 } from '../game/story/book4/ch1';
+import { book5 } from '../game/story/book5';
 import { SEASON_NAME } from '../game/seasons';
 import { seasonOf } from '../game/story/steps';
 import { catSpr } from '../game/sprites';
@@ -33,8 +34,10 @@ function Portrait({ pal, on }: { pal: string; on: boolean }) {
 function End() {
   const st = S.trust + S.friend;
   return <div>
-    <h1>{S.step >= 342 ? 'Rising Storm' : S.step >= 244 ? 'Forest of Secrets' : S.step >= 154 ? 'Fire and Ice' : 'Fireheart'}</h1>
-    <p>{S.step >= 342
+    <h1>{S.step >= 435 ? 'A Dangerous Path' : S.step >= 342 ? 'Rising Storm' : S.step >= 244 ? 'Forest of Secrets' : S.step >= 154 ? 'Fire and Ice' : 'Fireheart'}</h1>
+    <p>{S.step >= 435
+      ? 'You have finished Book 5. The pack is gone, and Bluestar has gone to hunt with StarClan. ThunderClan is yours to lead now, Fireheart.'
+      : S.step >= 342
       ? 'You have finished Book 4. The forest burned and grew back, Yellowfang walks with StarClan, and ShadowClan has a new leader with amber eyes. Tigerstar is coming.'
       : S.step >= 244
       ? 'You have finished Book 3. Tigerclaw’s secret is out and he is gone from ThunderClan, and you, once a kittypet called Rusty, are now Clan deputy. But the forest has not seen the last of him.'
@@ -44,6 +47,7 @@ function End() {
     <p>{st >= 4 ? 'Bluestar trusts you deeply, Graystripe would follow you anywhere, and even Yellowfang has a soft spot for you (not that she’d admit it).'
       : st >= 2 ? 'Your Clanmates are starting to forget you were ever a kittypet. Most of them, anyway.'
       : 'Some cats still whisper “kittypet” behind your back. You’ll prove them wrong.'}</p>
+    {S.step >= 342 && S.step < 400 && <button class="btn" onClick={() => { void book5(); }}>Begin Book 5: <i>A Dangerous Path</i></button>}
     {S.step >= 244 && S.step < 300 && <button class="btn" onClick={() => { void book4(); }}>Begin Book 4: <i>Rising Storm</i></button>}
     {S.step >= 154 && S.step < 200 && <button class="btn" onClick={() => { void book3(); }}>Begin Book 3: <i>Forest of Secrets</i></button>}
     {S.step < 100 && <button class="btn" onClick={() => { void book2(); }}>Begin Book 2: <i>Fire and Ice</i></button>}
