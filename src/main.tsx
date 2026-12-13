@@ -1,8 +1,10 @@
 import { render } from 'preact';
 import { App } from './ui/App';
+import { startGamepad } from './ui/gamepad';
 import './styles.css';
 
 render(<App />, document.getElementById('app')!);
+startGamepad();
 
 // Dev only: poke the game from the browser console, e.g. PF.S.step, PF.battle('clawface').
 if (import.meta.env.DEV) {

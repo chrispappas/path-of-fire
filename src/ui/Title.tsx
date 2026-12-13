@@ -47,7 +47,7 @@ export function Title() {
         <button class="btn big" onClick={() => { startGame(fresh()); save(); }}>New game</button>
         {saved && saved.step > 0 && <button class="btn big" onClick={() => startGame(saved)}>Continue</button>}
       </div>
-      <p class="small">Move: tap or click where to go, or use the arrow keys / WASD. Talk and interact: tap a cat, or press Space. Progress saves automatically in this browser.</p>
+      <p class="small">Move: tap or click where to go, or use the arrow keys / WASD. Talk and interact: tap a cat, or press Space. Xbox-style controllers work too: stick or D-pad to move, A to talk, Start for the menu. Progress saves automatically in this browser.</p>
       <p class="small">A fan game made for play at home, inspired by Erin Hunter’s <i>Warriors: Into the Wild</i>.</p>
     </div></div>
   );

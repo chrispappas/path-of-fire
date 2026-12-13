@@ -93,3 +93,6 @@ p{margin:4px 0}
 .devbar{display:flex;gap:6px;align-items:center;justify-content:center;padding:4px;background:#2a0f2a;border-top:2px dashed #b05ab0;font-size:18px}
 .devbar button{min-width:40px;min-height:32px;background:#3a1a3a;color:#f6d8f6;border:1px solid #b05ab0;border-radius:4px}
 .devbar button:disabled{opacity:.35}
+
+/* Controller: show which button the D-pad is on. */
+body.pad .btn:focus { outline: 3px solid #ffd45a; outline-offset: 2px; }
