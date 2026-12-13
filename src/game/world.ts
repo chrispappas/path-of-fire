@@ -51,14 +51,44 @@ export const NPCS: NpcDef[] = [
   { id: 'lionheart', map: 'forest', p: [29, 33], when: () => s() === 20 },
   { id: 'graypaw', map: 'forest', p: [31, 33], when: () => s() === 20 },
 ];
-export interface Npc { id: string; x: number; y: number }
+export interface Npc { id: string; x: number; y: number; walking?: boolean; left?: boolean }
 /** Where the camera looks while a cat is speaking; null follows the player. */
 export const camFocus = { at: null as { x: number; y: number } | null };
 export function npcList(map: MapId = S.map): Npc[] {
   return NPCS.filter((n) => n.map === map && n.when()).map((n) => {
     const [x, y] = tp(...(typeof n.p === 'function' ? n.p() : n.p));
-    return { id: n.id, x, y };
+    const w = map === 'camp' ? wander.get(n.id) : undefined;
+    return { id: n.id, x: x + (w?.ox ?? 0), y: y + (w?.oy ?? 0), walking: !!w?.walking, left: w?.left };
   });
+}
+
+/** Camp cats pad about near their spot: offsets from home, in pixels. */
+interface Wander { ox: number; oy: number; tx: number; ty: number; wait: number; walking: boolean; left?: boolean }
+const wander = new Map<string, Wander>();
+const ROAM = 14, PACE = 12;
+
+/** Move the camp cats a little. `free(x, y)` says whether a spot is walkable and clear of the player. */
+export function wanderTick(dt: number, free: (x: number, y: number) => boolean) {
+  if (S.map !== 'camp') return;
+  for (const n of NPCS) {
+    if (n.map !== 'camp' || !n.when()) continue;
+    let w = wander.get(n.id);
+    if (!w) wander.set(n.id, (w = { ox: 0, oy: 0, tx: (Math.random() - 0.5) * ROAM, ty: (Math.random() - 0.5) * ROAM * 0.6, wait: Math.random() * 3, walking: false }));
+    if (w.wait > 0) { w.wait -= dt; w.walking = false; continue; }
+    const [hx, hy] = tp(...(typeof n.p === 'function' ? n.p() : n.p));
+    const dx = w.tx - w.ox, dy = w.ty - w.oy, d = Math.hypot(dx, dy), step = PACE * dt;
+    if (d <= step) {
+      // Arrived: sit a while, then pick a new spot near home.
+      w.ox = w.tx; w.oy = w.ty; w.walking = false; w.wait = 1.5 + Math.random() * 4;
+      const a = Math.random() * Math.PI * 2, r = Math.random() * ROAM;
+      w.tx = Math.cos(a) * r; w.ty = Math.sin(a) * r * 0.6;
+      if (!free(hx + w.tx, hy + w.ty)) { w.tx = w.ox; w.ty = w.oy; }
+      continue;
+    }
+    const nx = w.ox + (dx / d) * step, ny = w.oy + (dy / d) * step;
+    if (!free(hx + nx, hy + ny)) { w.tx = w.ox; w.ty = w.oy; w.wait = 1; continue; }
+    w.ox = nx; w.oy = ny; w.walking = true; w.left = dx < 0;
+  }
 }
 
 export const PREY = {

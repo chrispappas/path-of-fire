@@ -9,7 +9,7 @@ import { onEnter, onMarker, stalk } from './story/scenes';
 import { talk } from './story/talk';
 import { mapCanvas, overheadCanvas } from './tiles';
 import { T, VH, VW, clamp, tp, wait } from './util';
-import { MARKERS, PREY, camFocus, npcList, syncPrey, world, type Marker } from './world';
+import { MARKERS, PREY, camFocus, npcList, syncPrey, wanderTick, world, type Marker } from './world';
 import { store } from '../ui/store';
 
 const SPEED = 78; // px per second
@@ -95,6 +95,7 @@ async function checkTriggers() {
 
 export function update(dt: number) {
   if (eng.busy || store.screen !== 'play') { eng.moving = false; return; }
+  wanderTick(dt, (x, y) => !blocked(x, y) && Math.hypot(x - S.x, y - S.y) > 14);
   const k = eng.keys;
   let dx = (k.arrowright || k.d ? 1 : 0) - (k.arrowleft || k.a ? 1 : 0);
   let dy = (k.arrowdown || k.s ? 1 : 0) - (k.arrowup || k.w ? 1 : 0);
@@ -180,7 +181,8 @@ export function render(cx: CanvasRenderingContext2D, now: number) {
   cx.fillRect(0, 0, VW, VH);
   cx.drawImage(mapCanvas(S.map), -Math.round(camX), -Math.round(camY));
   const ents: { y: number; f: () => void }[] = [];
-  for (const n of npcList()) ents.push({ y: n.y, f: () => drawCat(cx, CATS[n.id]!.pal, n.x, n.y, S.x < n.x, 0) });
+  const step = ((now / 180) | 0) % 2;
+  for (const n of npcList()) ents.push({ y: n.y, f: () => drawCat(cx, CATS[n.id]!.pal, n.x, n.y, n.walking ? !!n.left : S.x < n.x, n.walking ? step : 0) });
   for (const p of world.prey) {
     p.t += 0.02;
     ents.push({ y: p.y, f: () => {
@@ -204,10 +206,12 @@ export function render(cx: CanvasRenderingContext2D, now: number) {
   if (over) cx.drawImage(over, -Math.round(camX), -Math.round(camY));
   const g = eng.busy ? null : goalHere();
   if (g) {
-    const sx = g.x - camX, sy = g.y - camY;
+    // If the goal is a cat padding about, follow the cat.
+    const cat = npcList().find((n) => Math.abs(n.x - g.x) < 20 && Math.abs(n.y - g.y) < 20);
+    const sx = (cat?.x ?? g.x) - camX, sy = (cat?.y ?? g.y) - camY;
     if (sx > 8 && sx < VW - 8 && sy > 8 && sy < VH - 8) {
       // Sit above the cat's name tag, if it has one showing.
-      const tagged = npcList().some((n) => knows(n.id) && Math.abs(n.x - g.x) < 6 && Math.abs(n.y - g.y) < 6);
+      const tagged = !!cat && knows(cat.id);
       paw(cx, sx, sy - (tagged ? 32 : 20) + Math.sin(now / 200) * 2);
     }
     else {
