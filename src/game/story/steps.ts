@@ -9,6 +9,7 @@ import { world } from '../world';
 import { BOOK1 } from './book1';
 import { B2CH1 } from './book2/ch1';
 import { B2CH2 } from './book2/ch2';
+import { B2CH3 } from './book2/ch3';
 
 export interface Spot { map: MapId; x: number; y: number }
 type Run = () => Promise<unknown>;
@@ -30,8 +31,8 @@ export interface Step {
   followers?: (map: MapId) => [string, number][];
   /** Darkness over the map, 0–1. */
   night?: number | (() => number);
-  /** Cats who appear at this step only (a patrol, a cat waiting somewhere). They replace that cat's usual spot on the same map. */
-  cats?: (Omit<NpcDef, 'when'> & { when?: () => boolean })[];
+  /** Cats who appear at this step only (a patrol, a cat waiting somewhere). They replace that cat's usual spot on the same map. `far`: out of reach on purpose (across the river). */
+  cats?: (Omit<NpcDef, 'when'> & { when?: () => boolean; far?: boolean })[];
   /** Cats that sit still at a given tile at this step, instead of their usual spot. */
   sit?: Record<string, [number, number]>;
   /** Camp cats stand on edge (stand/arch/sit only). */
@@ -53,7 +54,7 @@ export interface Step {
 export type StepTable = Record<number, Step>;
 
 // Every book and chapter, in story order.
-const books = () => [BOOK1, B2CH1, B2CH2];
+const books = () => [BOOK1, B2CH1, B2CH2, B2CH3];
 let table: StepTable | null = null;
 // Built on first use (not at import), so book files can import scene and progress code freely.
 const all = () => (table ??= Object.assign({}, ...books().map((b) => b())) as StepTable);

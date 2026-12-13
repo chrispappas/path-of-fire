@@ -7,7 +7,7 @@ import { PLACES, choose, gainXP, learn, learnLore, learnMove, narr, say, setStep
 import { S, save } from '../state';
 import { VW, tp, wait } from '../util';
 import { here } from './steps';
-import { DENS, PREY, npcHome, npcList, scripted, world, type Prey } from '../world';
+import { DENS, PREY, npcHome, npcList, scripted, world, type Npc, type Prey } from '../world';
 import { store } from '../../ui/store';
 
 /* ---------- hunting ---------- */
@@ -199,6 +199,19 @@ export async function walkIn(ids: string[], from: 'left' | 'right' | 'upright' =
     await wait(16);
   }
   for (const l of legs) scripted.delete(l.id);
+}
+
+/** Walk a cat from where it stands to a point (pixels), then hold it there facing the way it walked. Release with pose(id, null). */
+export async function moveTo(id: string, x: number, y: number, ms = 800, end: Npc['pose'] = 'stand') {
+  const n = npcList().find((c) => c.id === id);
+  if (!n) return;
+  const left = x < n.x;
+  for (let t = 0; t <= ms; t += 16) {
+    const k = Math.min(1, t / ms);
+    scripted.set(id, { x: n.x + (x - n.x) * k, y: n.y + (y - n.y) * k, walking: k < 1, left, pose: k < 1 ? 'stand' : end });
+    store.emit();
+    await wait(16);
+  }
 }
 
 export async function yellowfangFound() {

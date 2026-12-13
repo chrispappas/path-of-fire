@@ -79,6 +79,16 @@ describe('book 2', () => {
     await onMarker('windcamp'); expect(S.step).toBe(115);
     S.map = 'camp'; await talk('bluestar'); expect(S.step).toBe(120);
   });
+  test('chapter 3: the river', async () => {
+    store.autoChoice = () => 0;
+    S.step = 120; S.name = 'Fireheart'; S.map = 'forest';
+    await onMarker('sunning'); expect(S.step).toBe(121);
+    S.map = 'camp'; await onEnter(); expect(S.step).toBe(122);
+    S.map = 'forest'; await onMarker('sunning'); expect([S.step, S.flags.gsSecret]).toEqual([123, 'kept']);
+    await stalk(world.prey[0]!); await stalk(world.prey[0]!); expect(S.flags.gsPrey).toBe(2);
+    S.map = 'camp'; await talk('tigerclaw'); expect(S.step).toBe(124);
+    await talk('graypaw'); expect(S.step).toBe(130);
+  });
 });
 
 describe('maps', () => {
@@ -86,7 +96,7 @@ describe('maps', () => {
   test('every place and every cat can be walked to', () => {
     for (const map of Object.keys(MAPS) as MapId[]) {
       const [sx, sy] = spawn[map];
-      const cats = [...NPCS, ...stepIds().flatMap((s) => here(s).cats ?? [])];
+      const cats = [...NPCS, ...stepIds().flatMap((s) => (here(s).cats ?? []).filter((c) => !c.far))];
       const seats = stepIds().flatMap((s) => (map === 'camp' ? Object.values(here(s).sit ?? {}) : []));
       const targets = [...MARKERS[map].map((m) => [m.x, m.y]), ...seats, ...cats.filter((n) => n.map === map && typeof n.p !== 'function').map((n) => n.p as [number, number])];
       for (const [x, y] of targets) expect(findPath(map, sx, sy, Math.floor(x!), Math.floor(y!)), `${map} ${x},${y}`).not.toBeNull();

@@ -29,5 +29,6 @@ export const CATS: Record<string, Cat> = {
   deadfoot: { n: 'Deadfoot', pal: 'deadfoot', d: "WindClan's deputy, a black tom with a twisted forepaw. He fights fiercely to make up for it." },
   onewhisker: { n: 'Onewhisker', pal: 'onewhisker', d: 'A young brown tabby WindClan warrior, friendly and curious. He was the first WindClan cat to greet you.' },
   morningflower: { n: 'Morningflower', pal: 'morningflower', d: 'A WindClan queen, a tortoiseshell with a tiny kit she will not let out of her sight.' },
+  silverstream: { n: 'Silverstream', pal: 'silverstream', d: 'A slender silver tabby of RiverClan, daughter of their leader, Crookedstar. Bold, quick-witted and a strong swimmer.' },
   sc: { n: 'ShadowClan warrior', pal: 'shadow' },
 };

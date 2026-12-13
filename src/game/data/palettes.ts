@@ -29,5 +29,6 @@ export const PAL: Record<string, Pal> = {
   deadfoot: { b: '#2c2c30', d: '#1a1a1e', l: '#4a4a50', e: '#e0c050', o: '#0a0a0c' },
   onewhisker: { b: '#8a6a44', d: '#5a4228', l: '#c0a27a', e: '#e8c84a', o: '#22160a' },
   morningflower: { b: '#b07a3a', d: '#3a2618', l: '#e8c8a0', e: '#d8b030', o: '#22140a' },
+  silverstream: { b: '#b8bcc4', d: '#6c7280', l: '#e6e8ee', e: '#6cb6ff', o: '#262830' },
   redtail: { b: '#a8542a', d: '#6e3014', l: '#d89a6a', e: '#e0b030', o: '#2a1006' },
 };

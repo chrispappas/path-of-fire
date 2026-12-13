@@ -5,7 +5,7 @@ import { S } from '../../state';
 import { wait } from '../../util';
 import { npcList, scripted } from '../../world';
 import { store } from '../../../ui/store';
-import { pose } from '../scenes';
+import { moveTo, pose } from '../scenes';
 import { at, huntTarget, type StepTable } from '../steps';
 
 const cinderFollows = (): [string, number][] => [['cinderpaw', 16]];
@@ -69,14 +69,7 @@ async function noseTouch() {
   const c = npcList().find((n) => n.id === 'cinderpaw');
   if (!c) return;
   S.dir = c.x > S.x ? 1 : -1;
-  const side = S.dir, to = { x: S.x + side * 13, y: S.y };
-  const steps = 20;
-  for (let i = 1; i <= steps; i++) {
-    const k = i / steps;
-    scripted.set('cinderpaw', { x: c.x + (to.x - c.x) * k, y: c.y + (to.y - c.y) * k, walking: i < steps, left: side > 0, pose: 'stand' });
-    store.emit();
-    await wait(40);
-  }
+  await moveTo('cinderpaw', S.x + S.dir * 13, S.y);
 }
 
 async function apprenticeCeremony() {

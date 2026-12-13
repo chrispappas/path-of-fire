@@ -56,10 +56,6 @@ export const B2CH2 = (): StepTable => ({
     cats: windclanAt(AT_HOME),
     talk: { bluestar: report },
   },
-  120: {
-    chapter: 'B2 · 3 · The river',
-    goal: 'To be continued: chapter 3 is on its way',
-  },
 });
 
 async function onTheMoor() {
@@ -128,6 +124,5 @@ async function report() {
   await say('bluestar', 'You have done more than return a Clan, Fireheart. You have made a friend of one. That may matter more than you know.');
   await say('tigerclaw', 'A friend? WindClan will steal our prey as soon as they have the strength. Mark my words.');
   await narr('Graystripe stands at the camp entrance, staring toward the river. He doesn’t seem to hear you when you call his name.');
-  await narr('Chapter 2 complete! Chapter 3, The river, is on its way.');
   setStep(120);
 }

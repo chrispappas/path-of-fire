@@ -11,7 +11,8 @@ Starts from the book 1 end screen ("Begin Book 2"). Sandpaw and Dustpaw are warr
   - 100 Talk to Bluestar (ceremony) · 101 Take Cinderpaw to Sandy Hollow (she follows you) · 102 Hunt with Cinderpaw · 103 Report to Bluestar → she sends you and Graystripe to find WindClan.
 - [x] **Ch 2 · Bringing WindClan home (110–115).** New **moor** map (north of Fourtrees): WindClan's empty camp, and the Thunderpath tunnel where WindClan shelters.
   - 110 Head onto the moor (Graystripe follows) · 111 Search the old camp · 112 Follow the scent to the tunnel (Deadfoot challenges; fight or talk) · 113 Catch prey for the kits · 114 Lead WindClan home (they follow) · 115 Report to Bluestar (Graystripe staring at the river).
-- [ ] **Ch 3 · The river (120–).** New **river/RiverClan border** map. Graystripe falls in; Silverstream saves him. Graystripe starts sneaking off. You cover for him.
+- [x] **Ch 3 · The river (120–124).** Uses the forest's river at Sunningrocks (no new map needed).
+  - 120 Patrol Sunningrocks: Graystripe falls through the ice, Silverstream pulls him out · 121 Back to camp · 122 Find Graystripe with Silverstream at dusk (keep his secret or warn him) · 123 Hunt for two and face Tigerclaw's questions · 124 Talk to Graystripe.
 - [ ] **Ch 4 · Leaf-bare (130–).** Hunger, the Gathering, Fireheart worried about Graystripe; Tigerclaw's influence; Cinderpaw's eagerness.
 - [ ] **Ch 5 · The attack on WindClan (150–).** ShadowClan and RiverClan move on WindClan; ThunderClan goes to help. Battle on the moor.
 - [ ] **Ch 6 · Tigerclaw's plot (170–180).** Cinderpaw is hurt on the Thunderpath (meant for Bluestar). She becomes Yellowfang's apprentice. Book end screen.
@@ -27,6 +28,6 @@ Starts from the book 1 end screen ("Begin Book 2"). Sandpaw and Dustpaw are warr
 New file `src/game/story/bookN/chM.ts` exporting a step table (see `steps.ts` for every field), added to `books()` in `steps.ts`. Keep the chapter's scenes in that file.
 
 ## New pieces needed (as they come up)
-- Maps: moor (done), river, Highstones cave. A new map needs: `MapId` + builder in `maps.ts`, any new tiles in `tiles.ts`, `MARKERS` and `EXITS` in `world.ts`, spawns in the test and `DevBar`.
-- Cats/palettes: Cinderpaw, Brackenpaw, Tallstar, Deadfoot, Onewhisker, Morningflower (done); Mudclaw, Silverstream, Crookedstar, Darkstripe, Mistyfoot, Stonefur…
+- Maps: moor (done), Highstones cave; a RiverClan-side map later if needed. A new map needs: `MapId` + builder in `maps.ts`, any new tiles in `tiles.ts`, `MARKERS` and `EXITS` in `world.ts`, spawns in the test and `DevBar`.
+- Cats/palettes: Cinderpaw, Brackenpaw, Tallstar, Deadfoot, Onewhisker, Morningflower, Silverstream (done); Mudclaw, Crookedstar, Darkstripe, Mistyfoot, Stonefur…
 - Tests: extend `tests/story.test.ts` with each chapter (the dev toolbar and chapter titles come from the step tables).
