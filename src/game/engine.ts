@@ -147,7 +147,14 @@ export function tapAt(wx: number, wy: number) {
 }
 
 /* ---------- drawing ---------- */
-function drawCat(cx: CanvasRenderingContext2D, pal: string, x: number, y: number, flip: boolean, frame: number, pose: Pose = 'stand') {
+function drawCat(cx: CanvasRenderingContext2D, pal: string, x: number, y: number, flip: boolean, frame: number, pose: Pose = 'stand', ghost = false) {
+  if (ghost) {
+    // A StarClan spirit: pale, see-through, drifting slightly, no shadow.
+    cx.globalAlpha = 0.55;
+    cx.drawImage(catSpr(pal + ':ghost', frame, flip, pose), Math.round(x) - 8 - eng.camX, Math.round(y - 11 + Math.sin(performance.now() / 500) * 1.5) - eng.camY);
+    cx.globalAlpha = 1;
+    return;
+  }
   cx.fillStyle = '#0005';
   cx.fillRect(Math.round(x) - 6 - eng.camX, Math.round(y) - 1 - eng.camY, 12, 3);
   cx.drawImage(catSpr(pal, frame, flip, pose), Math.round(x) - 8 - eng.camX, Math.round(y) - 11 - eng.camY);
@@ -191,7 +198,7 @@ export function render(cx: CanvasRenderingContext2D, now: number) {
   cx.drawImage(mapCanvas(S.map), -Math.round(camX), -Math.round(camY));
   const ents: { y: number; f: () => void }[] = [];
   const step = ((now / 180) | 0) % 2;
-  for (const n of npcList()) ents.push({ y: n.y, f: () => drawCat(cx, CATS[n.id]!.pal, n.x, n.y, n.walking ? !!n.left : S.x < n.x, n.walking ? step : 0, n.pose) });
+  for (const n of npcList()) ents.push({ y: n.y, f: () => drawCat(cx, CATS[n.id]!.pal, n.x, n.y, n.walking ? !!n.left : S.x < n.x, n.walking ? step : 0, n.pose, n.ghost) });
   for (const p of world.prey) {
     p.t += 0.02;
     ents.push({ y: p.y, f: () => {

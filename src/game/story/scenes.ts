@@ -337,8 +337,13 @@ export async function ending() {
   if (S.flags.promise) await narr('You think of Ravenpaw, safe in his barn. One day, you promised. One day.');
   await vigil();
   await narr('That night you sit your silent vigil, as all new warriors must. Above you, Silverpelt glitters. A sweet scent of herbs drifts past.');
-  eng.playerPose = 'stand'; store.emit(); // the scent brings you to your paws
+  eng.playerPose = 'stand'; // the scent brings you to your paws
+  // Spottedleaf, come from StarClan, just beside you.
+  S.flags.ghost = 1;
+  scripted.set('spottedleaf', { x: S.x + 22, y: S.y - 4, walking: false, left: true, pose: 'sit', ghost: true });
+  store.emit();
   await say('spottedleaf', 'Fireheart. Remember: fire will save our Clan. Be strong.');
+  delete S.flags.ghost; scripted.delete('spottedleaf'); store.emit();
   await narr('When you turn, there is only starlight. Across the clearing, Tigerclaw is watching you, his amber eyes unreadable.');
   setStep(80);
   store.set({ menu: 'end' });

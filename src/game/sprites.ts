@@ -99,24 +99,29 @@ const HEAD: Record<string, [number, number]> = { sit: [-3, 0], loaf: [-1, 5], st
 
 export type Pose = 'stand' | 'walk' | 'sit' | 'loaf' | 'stretch' | 'side' | 'arch';
 const cache = new Map<string, HTMLCanvasElement>();
+/** Mix a #rrggbb colour halfway toward a pale blue-white. */
+const pale = (hex: string) => '#' + [1, 3, 5].map((i, k) => Math.round((parseInt(hex.slice(i, i + 2), 16) + [220, 235, 255][k]!) / 2).toString(16).padStart(2, '0')).join('');
 
 /** Sprite facing right (or left when flipped); frame 0/1 are the walk cycle; pose picks sit and the like. */
 export function catSpr(pal: string, frame = 0, flip = false, pose: Pose = 'stand'): HTMLCanvasElement {
   const k = `${pal}${frame}${flip}${pose}`;
   const hit = cache.get(k);
   if (hit) return hit;
-  const p = PAL[pal] ?? PAL.rusty!;
+  // 'name:ghost' draws that cat pale, as a StarClan spirit: every colour mixed halfway to a cool white.
+  const ghost = pal.endsWith(':ghost'), base = ghost ? pal.slice(0, -6) : pal;
+  const p0 = PAL[base] ?? PAL.rusty!;
+  const p = ghost ? Object.fromEntries(Object.entries(p0).map(([k, v]) => [k, pale(v as string)])) as unknown as typeof p0 : p0;
   const c = document.createElement('canvas');
   c.width = 16; c.height = 12;
   const g = c.getContext('2d')!;
-  const col: Record<string, string> = { o: p.o, b: p.b, d: p.d, l: p.l, e: p.e, n: '#d77a8a' };
+  const col: Record<string, string> = { o: p.o, b: p.b, d: p.d, l: p.l, e: p.e, n: ghost ? pale('#d77a8a') : '#d77a8a' };
   const grid = POSES[pose] ?? BODY.concat(LEGS[frame]!), [hx, hy] = HEAD[pose] ?? [0, 0];
   grid.forEach((r, y) => [...r].forEach((ch, x) => {
     const v = col[ch];
     if (v) { g.fillStyle = v; g.fillRect(flip ? 15 - x : x, y, 1, 1); }
   }));
-  if (pal === 'clawface' || pal === 'tigerclaw') { g.fillStyle = '#d8a0a0'; g.fillRect(flip ? 3 - hx : 12 + hx, 2 + hy, 1, 2); }
-  if (pal === 'oneeye') { g.fillStyle = p.o; g.fillRect(flip ? 4 - hx : 11 + hx, 3 + hy, 1, 1); }
+  if (base === 'clawface' || base === 'tigerclaw') { g.fillStyle = '#d8a0a0'; g.fillRect(flip ? 3 - hx : 12 + hx, 2 + hy, 1, 2); }
+  if (base === 'oneeye') { g.fillStyle = p.o; g.fillRect(flip ? 4 - hx : 11 + hx, 3 + hy, 1, 1); }
   cache.set(k, c);
   return c;
 }

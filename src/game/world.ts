@@ -53,7 +53,7 @@ export const NPCS: NpcDef[] = [
   { id: 'tigerclaw', map: 'camp', p: [19, 9], when: () => true },
   { id: 'graypaw', map: 'camp', p: [10, 13], when: () => (s() !== 41 && s() !== 20 && s() < 50) || s() > 70 || !!S.flags.vigil },
   { id: 'ravenpaw', map: 'camp', p: [12, 15], when: () => s() < 41 },
-  { id: 'spottedleaf', map: 'camp', p: [24, 11], when: () => s() < 42 },
+  { id: 'spottedleaf', map: 'camp', p: [24, 11], when: () => s() < 42 || !!S.flags.ghost },
   { id: 'yellowfang', map: 'camp', p: () => (s() >= 70 ? [24, 11] : [25, 13]), when: () => (s() >= 32 && s() < 42) || s() >= 70 },
   { id: 'elders', map: 'camp', p: [6, 9], when: () => true },
   { id: 'halftail', map: 'camp', p: [4, 10], when: () => true },
@@ -66,7 +66,7 @@ export const NPCS: NpcDef[] = [
   { id: 'lionheart', map: 'forest', p: [29, 33], when: () => s() === 20 },
   { id: 'graypaw', map: 'forest', p: [31, 33], when: () => s() === 20 },
 ];
-export interface Npc { id: string; x: number; y: number; walking?: boolean; left?: boolean; pose?: 'stand' | 'stretch' | 'arch' | RestPose }
+export interface Npc { id: string; x: number; y: number; walking?: boolean; left?: boolean; ghost?: boolean; pose?: 'stand' | 'stretch' | 'arch' | RestPose }
 type RestPose = 'stand' | 'sit' | 'loaf' | 'side';
 /** How a cat settles while it waits. Elders mostly loaf and doze on their sides; the rest mostly sit. */
 const restPose = (id: string): RestPose => {
@@ -78,7 +78,7 @@ const ELDERS = new Set(['elders', 'halftail', 'oneeye']);
 /** Where the camera looks while a cat is speaking; null follows the player. */
 export const camFocus = { at: null as { x: number; y: number } | null };
 /** Scenes can move cats by hand: a pixel position that overrides where a cat normally stands. */
-export const scripted = new Map<string, { x: number; y: number; walking: boolean; left: boolean; pose?: Npc['pose'] }>();
+export const scripted = new Map<string, { x: number; y: number; walking: boolean; left: boolean; pose?: Npc['pose']; ghost?: boolean }>();
 /** Where a cat stands on a map right now (the entry whose `when` holds), in pixels. */
 export function npcHome(id: string, map: MapId = S.map): [number, number] | null {
   const n = NPCS.find((c) => c.id === id && c.map === map && c.when());
@@ -88,7 +88,7 @@ export function npcHome(id: string, map: MapId = S.map): [number, number] | null
 export function npcList(map: MapId = S.map): Npc[] {
   return NPCS.filter((n) => n.map === map && n.when()).map((n) => {
     const o = scripted.get(n.id);
-    if (o) return { id: n.id, x: o.x, y: o.y, walking: o.walking, left: o.left, pose: o.pose ?? 'stand' };
+    if (o) return { id: n.id, x: o.x, y: o.y, walking: o.walking, left: o.left, pose: o.pose ?? 'stand', ghost: o.ghost };
     const [x, y] = tp(...(typeof n.p === 'function' ? n.p() : n.p));
     const t = map === 'camp' && tenseNow() ? tense.get(n.id) : undefined;
     if (t) { const [x, y] = tp(...(typeof n.p === 'function' ? n.p() : n.p)); return { id: n.id, x, y, pose: t.pose }; }
