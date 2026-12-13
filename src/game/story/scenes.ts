@@ -1,12 +1,12 @@
 // Cutscenes and story events: what happens when you catch prey, enter camp, or reach a place.
 import { battle } from '../battle';
-import { fadeTo } from '../engine';
+import { eng, fadeTo } from '../engine';
 import { hunt } from '../hunt';
 import { blocked } from '../movement';
 import { PLACES, choose, gainXP, learn, learnLore, learnMove, narr, say, setStep } from '../progress';
 import { S, save } from '../state';
-import { tp } from '../util';
-import { PREY, syncPrey, world, type Prey } from '../world';
+import { VW, tp, wait } from '../util';
+import { PREY, npcHome, scripted, syncPrey, world, type Prey } from '../world';
 import { store } from '../../ui/store';
 
 /* ---------- hunting ---------- */
@@ -167,6 +167,24 @@ export async function onMarker(id: string) {
   if (id === 'campgate' && s === 41) return narr('Fourtrees is north of here. Ravenpaw and Graypaw are following you.');
 }
 
+/** Cats walk in together from just past the right edge of the screen to their usual spots. */
+async function walkIn(ids: string[], ms = 1800) {
+  const legs = ids.flatMap((id, i) => {
+    const home = npcHome(id);
+    if (!home) return [];
+    const from: [number, number] = [Math.max(home[0], eng.camX + VW) + 16 + i * 12, home[1]];
+    scripted.set(id, { x: from[0], y: from[1], walking: true, left: true });
+    return [{ id, from, to: home }];
+  });
+  store.emit();
+  for (let t = 0; t <= ms; t += 16) {
+    const k = Math.min(1, t / ms);
+    for (const l of legs) scripted.set(l.id, { x: l.from[0] + (l.to[0] - l.from[0]) * k, y: l.from[1], walking: k < 1, left: true });
+    await wait(16);
+  }
+  for (const l of legs) scripted.delete(l.id);
+}
+
 export async function yellowfangFound() {
   await narr('A rank smell hangs between the pines. Fresh blood, and a cat who is not ThunderClan.');
   await narr('A matted dark gray she-cat crouches over a half-eaten rabbit. Her flat face swings toward you, orange eyes blazing.');
@@ -177,8 +195,10 @@ export async function yellowfangFound() {
   const c = await choose(['Who are you?', 'You’re hurt. Let me help you.']);
   if (c === 1) { S.trust++; await say('yellowfang', 'Help? From a ThunderClan cat? StarClan must be laughing.'); }
   await say('yellowfang', 'I’m Yellowfang. Once of ShadowClan. Now... of nowhere.');
-  S.flags.ypatrol = 1; store.emit();
+  S.flags.ypatrol = 1;
+  const arriving = walkIn(['bluestar', 'tigerclaw', 'whitestorm']);
   await narr('Paws thunder through the pines. A ThunderClan patrol bursts into view: Bluestar, Tigerclaw and Whitestorm.');
+  await arriving;
   await say('tigerclaw', 'A ShadowClan cat, on our land, eating our prey! Kill her!');
   const d = await choose(['She’s starving and hurt. Let’s take her to camp.', 'Bluestar should decide.']);
   if (d === 0) S.trust++;

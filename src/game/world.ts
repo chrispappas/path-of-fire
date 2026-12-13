@@ -67,8 +67,18 @@ const restPose = (id: string): RestPose => {
 const ELDERS = new Set(['elders', 'halftail', 'oneeye']);
 /** Where the camera looks while a cat is speaking; null follows the player. */
 export const camFocus = { at: null as { x: number; y: number } | null };
+/** Scenes can move cats by hand: a pixel position that overrides where a cat normally stands. */
+export const scripted = new Map<string, { x: number; y: number; walking: boolean; left: boolean }>();
+/** Where a cat normally stands on a map, in pixels. */
+export function npcHome(id: string, map: MapId = S.map): [number, number] | null {
+  const n = NPCS.find((c) => c.id === id && c.map === map);
+  return n ? tp(...(typeof n.p === 'function' ? n.p() : n.p)) : null;
+}
+
 export function npcList(map: MapId = S.map): Npc[] {
   return NPCS.filter((n) => n.map === map && n.when()).map((n) => {
+    const o = scripted.get(n.id);
+    if (o) return { id: n.id, x: o.x, y: o.y, walking: o.walking, left: o.left, pose: 'stand' as const };
     const [x, y] = tp(...(typeof n.p === 'function' ? n.p() : n.p));
     const w = map === 'camp' ? wander.get(n.id) : undefined;
     return { id: n.id, x: x + (w?.ox ?? 0), y: y + (w?.oy ?? 0), walking: !!w?.walking, left: w?.left, pose: !w || w.walking ? 'stand' : w.stretch > 0 ? 'stretch' : w.pose };

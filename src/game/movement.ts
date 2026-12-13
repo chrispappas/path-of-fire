@@ -51,11 +51,21 @@ export function findPathPx(map: MapId, sx: number, sy: number, gx: number, gy: n
   const pts: [number, number][] = [];
   for (let c = goal; c !== start; c = prev[c]!) pts.push([(c % W) * G, ((c / W) | 0) * G]);
   pts.reverse();
-  // Keep only the corners.
-  return pts.filter((p, i) => {
-    const a = pts[i - 1], b = pts[i + 1];
-    return !a || !b || (b[0] - p[0]) * (p[1] - a[1]) !== (b[1] - p[1]) * (p[0] - a[0]);
-  });
+  // Smooth the grid path: from each point, head straight for the furthest point ahead with a clear line,
+  // so the cat walks diagonals instead of staircases.
+  const clear = (ax: number, ay: number, bx: number, by: number) => {
+    const n = Math.ceil(Math.hypot(bx - ax, by - ay) / 2);
+    for (let k = 1; k <= n; k++) if (blockedOn(map, ax + ((bx - ax) * k) / n, ay + ((by - ay) * k) / n)) return false;
+    return true;
+  };
+  const out: [number, number][] = [];
+  let cx = sx, cy = sy, i = 0;
+  while (i < pts.length) {
+    let j = i;
+    while (j + 1 < pts.length && clear(cx, cy, pts[j + 1]![0], pts[j + 1]![1])) j++;
+    out.push(pts[j]!); [cx, cy] = pts[j]!; i = j + 1;
+  }
+  return out;
 }
 
 /** Path between tiles (used by the tests): tile centres in, pixel waypoints out. */
