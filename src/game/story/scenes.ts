@@ -191,12 +191,16 @@ export async function yellowfangFound() {
   await say('yellowfang', 'Hah! A ThunderClan kittypet. Go on, then. Fight me, if your whiskers can stand it.');
   const r = await battle('yellowfang', { intro: 'The old she-cat is thin, but her claws are long and her eyes are fierce.' });
   await say('yellowfang', r === 'win' ? 'Hmph. I’m old and half-starved, that’s all. Not bad, kittypet. Not bad.' : 'Too slow, youngster... but I’m too weak to finish this.');
+  const yf = npcHome('yellowfang');
+  if (yf) { scripted.set('yellowfang', { x: yf[0], y: yf[1], walking: false, left: S.x < yf[0], pose: 'side' }); store.emit(); }
   await narr('She sinks to the ground. Under the matted fur you see a deep, infected wound.');
   const c = await choose(['Who are you?', 'You’re hurt. Let me help you.']);
   if (c === 1) { S.trust++; await say('yellowfang', 'Help? From a ThunderClan cat? StarClan must be laughing.'); }
   await say('yellowfang', 'I’m Yellowfang. Once of ShadowClan. Now... of nowhere.');
   S.flags.ypatrol = 1;
   const arriving = walkIn(['bluestar', 'tigerclaw', 'whitestorm']);
+  // Yellowfang scrambles up as the patrol bursts in.
+  void wait(500).then(() => { scripted.delete('yellowfang'); store.emit(); });
   await narr('Paws thunder through the pines. A ThunderClan patrol bursts into view: Bluestar, Tigerclaw and Whitestorm.');
   await arriving;
   await say('tigerclaw', 'A ShadowClan cat, on our land, eating our prey! Kill her!');
@@ -204,7 +208,7 @@ export async function yellowfangFound() {
   if (d === 0) S.trust++;
   await say('bluestar', 'We will take her back to camp as a prisoner. She may know why ShadowClan has grown so bold.');
   await say('bluestar', 'Firepaw, you found her, so she is your responsibility. Bring her fresh-kill, and fetch whatever herbs Spottedleaf says she needs.');
-  delete S.flags.ypatrol;
+  delete S.flags.ypatrol; scripted.delete('yellowfang');
   S.step = 32;
   await fadeTo('camp', ...tp(22, 13));
   setStep(32);
