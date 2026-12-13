@@ -145,26 +145,23 @@ function drawCat(cx: CanvasRenderingContext2D, pal: string, x: number, y: number
 }
 /** The golden guide paw: four round toe beans over a rounded pad. o = outline, y = gold, h = highlight. */
 const PAW = [
-  '......oo...oo......',
-  '.....oyyo.oyyo.....',
-  '....oyhyyoyhyyo....',
-  '....oyyyyoyyyyo....',
-  '..oo.oyyo.oyyo.oo..',
-  '.oyyo.oo...oo.oyyo.',
-  'oyhyyo.......oyhyyo',
-  'oyyyyo.......oyyyyo',
-  '.oyyo.........oyyo.',
-  '..oo..ooooooo..oo..',
-  '.....ohyyyyyyo.....',
-  '....ohyyyyyyyyo....',
-  '...oyyyyyyyyyyyo...',
-  '...oyyyyyyyyyyyo...',
-  '....oyyyyyyyyyo....',
-  '.....ooooooooo.....',
+  '.....ooo.ooo.....',
+  '....ohyyohyyo....',
+  '....oyyyoyyyo....',
+  '.ooooyyyoyyyoooo.',
+  'ohyyoooo.oooohyyo',
+  'oyyyo.......oyyyo',
+  'oyyyo.ooooo.oyyyo',
+  '.oooooyyyyyooooo.',
+  '...oyhyyyyyyyo...',
+  '..oyhyyyyyyyyyo..',
+  '..oyyyyyyyyyyyo..',
+  '...oyyyyyyyyyo...',
+  '....ooooooooo....',
 ];
 const PAW_C: Record<string, string> = { o: '#3a1a00', y: '#ffd24a', h: '#fff4b8' };
 function paw(cx: CanvasRenderingContext2D, x: number, y: number) {
-  x = Math.round(x) - 9; y = Math.round(y) - 12;
+  x = Math.round(x) - 8; y = Math.round(y) - 9;
   PAW.forEach((row, r) => [...row].forEach((ch, c) => {
     if (ch !== '.') { cx.fillStyle = PAW_C[ch]; cx.fillRect(x + c, y + r, 1, 1); }
   }));
