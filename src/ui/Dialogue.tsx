@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { CATS } from '../game/data/cats';
 import { catName } from '../game/progress';
 import { catSpr } from '../game/sprites';
+import { npcList } from '../game/world';
 import { store } from './store';
 
 /** Lets the canvas and keyboard advance the current line. */
@@ -28,7 +29,12 @@ export function Dialogue() {
     if (!d) return;
     const who = d.who;
     const g = por.current?.getContext('2d');
-    if (g && who) { g.clearRect(0, 0, 16, 12); g.drawImage(catSpr(who === 'me' ? 'rusty' : CATS[who]?.pal ?? 'shadow', 0, who !== 'me'), 0, 0); }
+    if (g && who) {
+      // The portrait matches how the speaker is posed on the map right now (lying down, sitting...).
+      const pose = who === 'me' ? 'stand' : npcList().find((n) => n.id === who)?.pose ?? 'stand';
+      g.clearRect(0, 0, 16, 12);
+      g.drawImage(catSpr(who === 'me' ? 'rusty' : CATS[who]?.pal ?? 'shadow', 0, who !== 'me', pose === 'stretch' ? 'stand' : pose), 0, 0);
+    }
     if (d.choices) { setSel(0); setTimeout(() => btns.current[0]?.focus(), 30); }
   }, [d]);
 
