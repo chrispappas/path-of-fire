@@ -3,7 +3,7 @@ import { MAPS, SOLID, type MapId } from './maps';
 import { S } from './state';
 import { T, tp } from './util';
 import { DENS, PREY, npcList, world, type Den, type Prey } from './world';
-import { catName } from './progress';
+import { catName, knows } from './progress';
 
 const solidAt = (px: number, py: number) => SOLID.has(MAPS[S.map].get(Math.floor(px / T), Math.floor(py / T)));
 /** Would the player's feet (a 10×5 box) overlap a solid tile at (x, y)? */
@@ -51,7 +51,7 @@ export type Interactable =
   | { kind: 'den'; d: Den; x: number; y: number; label: string };
 
 export function interactables(): Interactable[] {
-  const L: Interactable[] = npcList().map((n) => ({ kind: 'npc' as const, ...n, label: 'Talk to ' + catName(n.id) }));
+  const L: Interactable[] = npcList().map((n) => ({ kind: 'npc' as const, ...n, label: 'Talk to ' + (knows(n.id) ? catName(n.id) : 'this cat') }));
   for (const p of world.prey) L.push({ kind: 'prey', p, x: p.x, y: p.y, label: 'Stalk the ' + PREY[p.kind].n });
   if (S.map === 'camp') for (const d of DENS) { const [x, y] = tp(d.x, d.y); L.push({ kind: 'den', d, x, y: y + 6, label: 'Look: ' + d.n }); }
   return L;

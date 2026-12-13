@@ -15,6 +15,9 @@ export function catName(id: string): string {
   return CATS[id]?.n ?? id;
 }
 
+/** Has this cat spoken to you yet? (Older saves only recorded lore-book cats, so count those too.) */
+export const knows = (id: string) => !!(S.known[id] || S.codex[id]);
+
 export const flash = (t: string) => store.flash(t);
 export function learn(id: string) {
   if (!S.codex[id] && CATS[id]?.d) { S.codex[id] = 1; flash('Lore: ' + CATS[id]!.n); }
@@ -26,6 +29,7 @@ export function learnLore(id: string) {
 /** A cat speaks (id), the player speaks ('me'), or narration (null). Meeting a cat adds it to the lore book. */
 export async function say(id: string | null, text: string) {
   if (id && id !== 'me') {
+    S.known[id] = 1;
     learn(id);
     // Look at the speaker if they're standing on this map; otherwise keep the current view.
     const n = npcList().find((c) => c.id === id);

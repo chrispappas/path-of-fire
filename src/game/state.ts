@@ -7,7 +7,10 @@ export interface GameState {
   lvl: number; xp: number; max: number; hp: number; str: number; agi: number; def: number;
   moves: string[]; herbs: number; trust: number; friend: number;
   flags: Record<string, number | string>;
-  met: Record<string, 1>; codex: Record<string, 1>; lore: Record<string, 1>; visited: Record<string, 1>;
+  met: Record<string, 1>;
+  /** Cats who have spoken to you: their name tags show. */
+  known: Record<string, 1>;
+  codex: Record<string, 1>; lore: Record<string, 1>; visited: Record<string, 1>;
   caught: number;
 }
 
@@ -15,7 +18,7 @@ export const fresh = (): GameState => ({
   step: 0, map: 'garden', x: 4 * T + 8, y: 7 * T + 8, dir: 1, name: 'Rusty',
   lvl: 1, xp: 0, max: 30, hp: 30, str: 6, agi: 6, def: 4,
   moves: ['scratch', 'dodge'], herbs: 0, trust: 0, friend: 0,
-  flags: {}, met: {}, codex: { me: 1 }, lore: {}, visited: {}, caught: 0,
+  flags: {}, met: {}, known: {}, codex: { me: 1 }, lore: {}, visited: {}, caught: 0,
 });
 
 /** The live game. Import it anywhere; never reassign it (use reset). */

@@ -4,7 +4,7 @@ import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { cam, eng, interact, render, tapAt, update } from '../game/engine';
 import { nearest } from '../game/movement';
-import { catName } from '../game/progress';
+import { catName, knows } from '../game/progress';
 import { npcList } from '../game/world';
 import { VH, VW, setView } from '../game/util';
 import { dialogCtl } from './Dialogue';
@@ -43,7 +43,7 @@ export function Stage({ children }: { children?: ComponentChildren }) {
     const placeTags = () => {
       const layer = tags.current!, c = ref.current!;
       const k = c.clientWidth / VW, offX = c.offsetLeft;
-      const cats = store.screen === 'play' ? npcList() : [];
+      const cats = store.screen === 'play' ? npcList().filter((n) => knows(n.id)) : [];
       while (layer.children.length < cats.length) layer.appendChild(document.createElement('div'));
       [...layer.children].forEach((el, i) => {
         const n = cats[i], d = el as HTMLDivElement;
