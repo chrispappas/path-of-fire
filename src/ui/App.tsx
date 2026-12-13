@@ -39,7 +39,10 @@ export function App() {
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
       const k = e.key.toLowerCase();
-      if (store.screen !== 'play' || store.dialog || store.battle || store.hunt || store.menu) return;
+      if (store.screen !== 'play' || store.battle || store.hunt || store.menu) return;
+      const k0 = e.key.toLowerCase();
+      // The menu can open over a dialogue; the dialogue waits underneath.
+      if (store.dialog) { if (k0 === 'm' || k0 === 'escape') { e.preventDefault(); store.set({ menu: 'cats' }); } return; }
       if (k === ' ' || k === 'enter' || k === 'e') { e.preventDefault(); void interact(nearest()); return; }
       if (k === 'm' || k === 'escape') { if (!eng.busy) store.set({ menu: 'cats' }); return; }
       if (MOVE_KEYS.includes(k)) { eng.keys[k] = true; if (k.startsWith('arrow')) e.preventDefault(); }
@@ -57,7 +60,7 @@ export function App() {
       <header id="hud">
         <div id="chap">{playing ? 'Chapter ' + chapter() : 'Path of Fire'}</div>
         <Goal text={obj} />
-        <button id="menuBtn" class="btn" onClick={() => { if (playing && !eng.busy) store.set({ menu: 'cats' }); }}>Menu</button>
+        <button id="menuBtn" class="btn" onClick={() => { if (playing && (!eng.busy || store.dialog)) store.set({ menu: 'cats' }); }}>Menu</button>
       </header>
       <Stage><Dialogue /></Stage>
       {store.screen === 'title' && <Title />}

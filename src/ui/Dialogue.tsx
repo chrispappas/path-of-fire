@@ -40,6 +40,7 @@ export function Dialogue() {
   useEffect(() => {
     if (!d) return;
     const key = (e: KeyboardEvent) => {
+      if (store.menu) return; // menu open on top: its keys, not ours
       if (d.choices) {
         // Arrows (or W/S) pick a choice, Space/Enter answers it; number keys answer directly.
         const k = e.key.toLowerCase(), len = d.choices.length, n = parseInt(e.key);
