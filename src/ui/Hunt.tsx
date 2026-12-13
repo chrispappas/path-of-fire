@@ -18,14 +18,10 @@ function draw(hc: CanvasRenderingContext2D, s: HuntSession, now: number) {
   hc.fillStyle = '#222'; hc.fillRect(qx - 3, qy + 1, 1, 1);
   hc.fillStyle = '#d8a0a0'; hc.fillRect(qx + 10, qy + 4, 6, 1);
   if (s.bad > 0) { hc.fillStyle = '#fff'; hc.fillRect(qx - 2, qy - 8 - s.bad * 2, 2, 4); }
-  if (s.msgUntil > now) {
-    hc.fillStyle = '#000a'; hc.fillRect(50, 4, 100, 14);
-    hc.fillStyle = '#fff'; hc.font = '10px "VT323",sans-serif'; hc.textAlign = 'center'; hc.fillText(s.msg, 100, 14);
-  }
 }
 
 export function Hunt({ s }: { s: HuntSession }) {
-  const cv = useRef<HTMLCanvasElement>(null), needle = useRef<HTMLDivElement>(null);
+  const cv = useRef<HTMLCanvasElement>(null), needle = useRef<HTMLDivElement>(null), msg = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const hc = cv.current!.getContext('2d')!;
     hc.imageSmoothingEnabled = false;
@@ -34,6 +30,8 @@ export function Hunt({ s }: { s: HuntSession }) {
       if (!s.over) s.tick(Math.min(0.05, (now - last) / 1000));
       last = now;
       draw(hc, s, now);
+      // The message is page text over the canvas, so it stays sharp.
+      if (msg.current) { const on = s.msgUntil > now; msg.current.hidden = !on; if (on && msg.current.textContent !== s.msg) msg.current.textContent = s.msg; }
       if (needle.current) needle.current.style.left = `calc(${s.pos * 100}% - 2px)`;
       raf = requestAnimationFrame(f);
     };
@@ -46,9 +44,9 @@ export function Hunt({ s }: { s: HuntSession }) {
   return (
     <div class="ov"><div class="inner">
       <h2>Stalking a {PREY[s.kind].n}</h2>
-      <canvas id="hcv" ref={cv} width={200} height={80} />
+      <div class="hwrap"><canvas id="hcv" ref={cv} width={200} height={80} /><div class="hmsg" ref={msg} hidden /></div>
       <p class="small">{s.tut
-        ? 'Tap “Creep forward” (or press Space) when the white line is in the green. Three good steps and you pounce. Three noises and your prey escapes.'
+        ? 'Tap “Creep forward” (or press Space) when the white line is in the green. Three good steps and you pounce. Four noises and your prey escapes.'
         : 'Keep your tail still and your weight on your haunches.'}</p>
       <div class="meter">
         <div class="z" style={{ left: s.zs * 100 + '%', width: s.w * 100 + '%' }} />
