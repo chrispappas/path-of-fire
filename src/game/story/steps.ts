@@ -36,6 +36,8 @@ export interface Step {
   night?: number | (() => number);
   /** Cats who appear at this step only (a patrol, a cat waiting somewhere). They replace that cat's usual spot on the same map. `far`: out of reach on purpose (across the river). */
   cats?: (Omit<NpcDef, 'when'> & { when?: () => boolean; far?: boolean })[];
+  /** Cats missing from their usual spots at this step (e.g. Graystripe off at the river). Their `cats` scene spots still show. */
+  away?: string[];
   /** Things drawn on the ground at this step (tile x, y), e.g. a hole in the river ice. */
   marks?: { map: MapId; x: number; y: number; kind: 'icehole'; when?: () => boolean }[];
   /** Cats that sit still at a given tile at this step, instead of their usual spot. */

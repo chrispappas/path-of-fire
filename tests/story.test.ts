@@ -8,7 +8,7 @@ import { book2 } from '../src/game/story/book2/ch1';
 import { onEnter, onMarker, stalk } from '../src/game/story/scenes';
 import { talk } from '../src/game/story/talk';
 import { setSpeed, tp } from '../src/game/util';
-import { MARKERS, NPCS, world } from '../src/game/world';
+import { MARKERS, NPCS, npcList, world } from '../src/game/world';
 import { here, stepIds } from '../src/game/story/steps';
 import { store } from '../src/ui/store';
 
@@ -86,6 +86,8 @@ describe('book 2', () => {
     S.step = 120; S.name = 'Fireheart'; S.map = 'forest';
     await onMarker('sunning'); expect(S.step).toBe(121);
     S.map = 'camp'; await onEnter(); expect(S.step).toBe(122);
+    expect(npcList('camp').some((n) => n.id === 'graypaw')).toBe(false); // missing from camp
+    expect(npcList('forest').some((n) => n.id === 'graypaw')).toBe(true); // at the river
     S.map = 'forest'; await onMarker('sunning'); expect([S.step, S.flags.gsSecret]).toEqual([123, 'kept']);
     await stalk(world.prey[0]!); await stalk(world.prey[0]!); expect(S.flags.gsPrey).toBe(2);
     S.map = 'camp'; await talk('tigerclaw'); expect(S.step).toBe(124);

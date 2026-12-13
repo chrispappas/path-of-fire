@@ -30,11 +30,14 @@ export const B2CH3 = (): StepTable => ({
   121: {
     goal: 'Take Graystripe back to camp',
     target: () => at('camp', 15, 15),
-    followers: graystripe,
+    // He follows you home, then lies in the medicine clearing while Yellowfang warms him.
+    followers: (m) => (m === 'camp' ? [] : graystripe()),
+    cats: [{ id: 'graypaw', map: 'camp', p: [23, 12] }],
     enter: { camp: backInCamp },
   },
   122: {
     goal: 'Graystripe is missing. Search near Sunningrocks',
+    away: ['graypaw'], // not in camp: he's at the river
     target: () => at('forest', 55, 25),
     night: 0.2,
     cats: [
@@ -122,9 +125,11 @@ async function throughTheIce() {
 }
 
 async function backInCamp() {
+  pose('graypaw', 'side');
   await narr('Back in camp, Yellowfang packs Graystripe in moss and grumbles at him to stay out of rivers. He hardly hears her.');
   await say('cinderpaw', 'Graystripe fell in the river? Was it cold? Did he see a fish? Can I see the river?');
   await say('me', 'Not today, Cinderpaw. Not today.');
+  pose('graypaw', null);
   await narr('Days pass. Graystripe keeps slipping away from camp at dusk, and coming back smelling of river.');
   setStep(122);
 }

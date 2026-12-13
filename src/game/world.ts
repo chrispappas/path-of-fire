@@ -103,10 +103,10 @@ export function npcHome(id: string, map: MapId = S.map): [number, number] | null
 
 /** Every cat that may stand on a map now: its usual spots, plus the current step's scene cats, minus cats walking behind you. */
 function present(map: MapId): NpcDef[] {
-  const st = here(), trailing = new Set((st.followers?.(map) ?? []).map(([id]) => id));
+  const st = here(), trailing = new Set((st.followers?.(map) ?? []).map(([id]) => id)), away = new Set(st.away ?? []);
   const extra = (st.cats ?? []).filter((c) => c.map === map && (c.when?.() ?? true)).map((c) => ({ ...c, when: () => true }));
   // A scene cat replaces that cat's usual spot on the same map.
-  const base = NPCS.filter((n) => n.map === map && n.when() && !extra.some((e) => e.id === n.id));
+  const base = NPCS.filter((n) => n.map === map && n.when() && !away.has(n.id) && !extra.some((e) => e.id === n.id));
   return [...base, ...extra].filter((n) => !trailing.has(n.id));
 }
 
