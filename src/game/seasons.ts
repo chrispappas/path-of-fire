@@ -28,7 +28,7 @@ export function tint(r: number, g: number, b: number, season: Season, variant = 
   if (leafy) {
     if (season === 'newleaf') return fromHsl(h - 10, clamp01(s * 1.12), clamp01(l * 1.08));
     // Leaf-fall: russet through gold, drifting gradually across the map (variant 0–7).
-    if (season === 'leaf-fall') return fromHsl(lerpHue(h, 16 + variant * 4, 0.95), clamp01(s * 1.1 + 0.04), clamp01(l * 1.04));
+    if (season === 'leaf-fall') return fromHsl(lerpHue(h, 24 + variant * 3.5, 0.95), clamp01(s * 1.1 + 0.04), clamp01(l * 1.04));
     return fromHsl(lerpHue(h, 95, 0.3), s * 0.32, clamp01(l * 0.85 + 0.1)); // leaf-bare: dull and frosty
   }
   if (water && season === 'leaf-bare') return fromHsl(h, s * 0.55, clamp01(l + 0.12));
@@ -59,7 +59,7 @@ export function seasonal(c: HTMLCanvasElement, season: Season) {
     if (season === 'leaf-bare' && changed) {
       const p = i / 4, x = p % c.width, y = (p / c.width) | 0;
       const n = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453;
-      if (n - Math.floor(n) < 0.07) { d[i] = 240; d[i + 1] = 244; d[i + 2] = 250; }
+      if (n - Math.floor(n) < 0.035) { d[i] = 240; d[i + 1] = 244; d[i + 2] = 250; }
     }
   }
   g.putImageData(img, 0, 0);

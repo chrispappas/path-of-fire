@@ -7,6 +7,27 @@ type Cols = [string, string, string, string];
 
 /** Ground under bushes, rocks and trees: forest grass, or moor grass on the moor. */
 let moorGround = false;
+/** The season being drawn (set while a map canvas is built). */
+let drawSeason: Season = 'greenleaf';
+/** Has this tree dropped its leaves? All of them in leaf-bare, about a third in leaf-fall. Pines never do. */
+const isBare = (tx: number, ty: number) => drawSeason === 'leaf-bare' || (drawSeason === 'leaf-fall' && hash(tx, ty, 5) < 0.35);
+
+/** Bare branches: a trunk that forks into thinner and thinner twigs. P draws one pixel-art rectangle; seed varies the shape. */
+function branches(P: (x: number, y: number, w: number, h: number, c: string) => void, x: number, y: number, len: number, width: number,
+  depth: number, seed: (i: number) => number, angle = -Math.PI / 2, snow = false) {
+  const dx = Math.cos(angle), dy = Math.sin(angle);
+  for (let k = 0; k < len; k++) {
+    const px = Math.round(x + dx * k), py = Math.round(y + dy * k);
+    P(px, py, Math.max(1, Math.round(width)), 1, width > 1.5 ? '#4a2e18' : '#2a180c');
+    if (snow && k % 3 === 1 && Math.abs(dx) > 0.35) P(px, py - 1, 1, 1, '#eef2f8');
+  }
+  if (depth <= 0) return;
+  const ex = x + dx * len, ey = y + dy * len;
+  const spread = 0.45 + seed(depth) * 0.35;
+  branches(P, ex, ey, len * 0.68, width * 0.6, depth - 1, (i) => seed(i + 7), angle - spread, snow);
+  branches(P, ex, ey, len * 0.68, width * 0.6, depth - 1, (i) => seed(i + 13), angle + spread, snow);
+  if (seed(depth + 3) < 0.5) branches(P, ex, ey, len * 0.5, width * 0.5, depth - 1, (i) => seed(i + 19), angle + (seed(depth + 5) - 0.5) * 0.4, snow);
+}
 
 export function drawTile(g: CanvasRenderingContext2D, c: string, tx: number, ty: number) {
   const X = tx * T, Y = ty * T, h = (i: number) => hash(tx, ty, i);
@@ -61,7 +82,11 @@ export function drawTile(g: CanvasRenderingContext2D, c: string, tx: number, ty:
         for (let k = 0; k < 6; k++) { P(x + (k >> 1), 12 - k * 2, 1, 2, col); P(x + (k >> 1) + 1, 12 - k * 2, 1, 1, '#8ccc58'); }
       }
       break;
-    case 'T': grass(); P(7, 12, 3, 4, '#4a2e18'); blob(8, 7, 7.6, ['#163a1c', '#24512a', '#2f6a33', '#4b8f40']); break;
+    case 'T':
+      grass();
+      if (isBare(tx, ty)) { branches(P, 7, 15, 7, 3.5, 3, h, -Math.PI / 2 + (h(8) - 0.5) * 0.3, drawSeason === 'leaf-bare'); break; }
+      P(7, 12, 3, 4, '#4a2e18'); blob(8, 7, 7.6, ['#163a1c', '#24512a', '#2f6a33', '#4b8f40']);
+      break;
     case 'O': grass(); P(5, 10, 6, 6, '#3e2614'); blob(8, 6.5, 8.3, ['#123018', '#1f4a24', '#2c6230', '#4a8a3c']); break;
     case 'P': // tall pine: needle-strewn ground and trunk here; the foliage is drawn overhead (see tallPine)
       base('#3e5a36', ['#4c683e', '#6a5a3a', '#7a5a34']);
@@ -114,13 +139,17 @@ function tallPine(g: CanvasRenderingContext2D, tx: number, ty: number) {
 }
 
 /** A great oak (Fourtrees): a wide olive canopy with acorns, over a thick, rooted trunk. */
-function greatOak(g: CanvasRenderingContext2D, tx: number, ty: number, part: 'trunk' | 'canopy') {
+function greatOak(g: CanvasRenderingContext2D, tx: number, ty: number, part: 'trunk' | 'canopy' | 'bare') {
   const X = tx * T, Y = ty * T, h = (i: number) => hash(tx, ty, i);
   const P = (x: number, y: number, w: number, hh: number, col: string) => { g.fillStyle = col; g.fillRect(X + x, Y + y, w, hh); };
   // Trunk and roots
   if (part === 'trunk') {
   P(4, 2, 8, 14, '#2a180c'); P(5, 2, 6, 14, '#5a3a1e'); P(6, 3, 2, 12, '#74502a');
   P(1, 13, 4, 3, '#2a180c'); P(2, 14, 3, 2, '#5a3a1e'); P(11, 13, 4, 3, '#2a180c'); P(11, 14, 3, 2, '#5a3a1e');
+    return;
+  }
+  if (part === 'bare') { // leaf-bare: a great spread of bare, snow-dusted limbs
+    for (const a of [-2.25, -1.57, -0.9]) branches(P, 7, 4, 12, 4, 3, (i) => h(i + Math.round(a * 10)), a, true);
     return;
   }
   // Canopy: three overlapping lobes, so it reads as a broad oak rather than a round forest tree.
@@ -149,13 +178,17 @@ export function overheadCanvas(id: MapId, season: Season = 'greenleaf'): HTMLCan
     const m = MAPS[id];
     let c: HTMLCanvasElement | null = null;
     // Row by row, so nearer (lower) trees overlap the ones behind them.
-    for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) {
-      const t = m.get(x, y);
-      if (t !== 'O' && t !== 'P') continue;
-      if (!c) { c = document.createElement('canvas'); c.width = m.w * T; c.height = m.h * T; }
-      if (t === 'O') greatOak(c.getContext('2d')!, x, y, 'canopy'); else tallPine(c.getContext('2d')!, x, y);
-    }
+    const each = (tile: string, f: (g: CanvasRenderingContext2D, x: number, y: number) => void) => {
+      for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) {
+        if (m.get(x, y) !== tile) continue;
+        if (!c) { c = document.createElement('canvas'); c.width = m.w * T; c.height = m.h * T; }
+        f(c.getContext('2d')!, x, y);
+      }
+    };
+    // Oaks first, recoloured for the season (bare in leaf-bare); then pines, which stay green all year.
+    each('O', (g, x, y) => greatOak(g, x, y, season === 'leaf-bare' ? 'bare' : 'canopy'));
     if (c) seasonal(c, season);
+    each('P', tallPine);
     overhead.set(key, c);
   }
   return overhead.get(key)!;
@@ -170,9 +203,9 @@ export function mapCanvas(id: MapId, season: Season = 'greenleaf'): HTMLCanvasEl
     c = document.createElement('canvas');
     c.width = m.w * T; c.height = m.h * T;
     const g = c.getContext('2d')!;
-    moorGround = id === 'moor';
+    moorGround = id === 'moor'; drawSeason = season;
     for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) drawTile(g, m.get(x, y), x, y);
-    moorGround = false;
+    moorGround = false; drawSeason = 'greenleaf';
     for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) if (m.get(x, y) === 'O') greatOak(g, x, y, 'trunk');
     seasonal(c, season);
     rendered.set(key, c);
