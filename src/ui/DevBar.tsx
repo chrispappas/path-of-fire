@@ -1,16 +1,19 @@
 // Dev-only toolbar (npm run dev): step back and forth through the story, or jump a chapter at a time.
 import { eng, fadeTo } from '../game/engine';
 import { goal, setStep } from '../game/progress';
+import { chapterOf, stepIds } from '../game/story/steps';
 import { S, save } from '../game/state';
 import type { MapId } from '../game/maps';
 import { tp } from '../game/util';
 import { store, useStore } from './store';
 
 /** Every story step, in order (see CLAUDE.md). */
-const STEPS = [0, 1, 2, 10, 11, 12, 20, 21, 30, 31, 32, 40, 41, 42, 50, 60, 70, 80, 100, 101, 102, 103, 110];
+const STEPS = stepIds();
 /** Where to put the player after a jump, if the goal doesn't say. */
 const SPAWN: Record<MapId, [number, number]> = { garden: [4, 7], forest: [32, 25], camp: [15, 18] };
-const chapterOf = (s: number) => (s < 10 ? 1 : s < 20 ? 2 : s < 30 ? 3 : s < 40 ? 4 : s < 50 ? 5 : s < 70 ? 6 : s < 100 ? 7 : s < 110 ? 8 : 9);
+/** Chapter number across all books (1, 2, …), from the step tables. */
+const CHAPTERS = [...new Set(STEPS.map((s) => chapterOf(s)))];
+const chapterNo = (s: number) => CHAPTERS.indexOf(chapterOf(s)) + 1;
 
 async function jump(to: number) {
   if (eng.busy || store.dialog || store.battle || store.hunt) return;
@@ -29,8 +32,8 @@ export function DevBar() {
   useStore();
   if (store.screen !== 'play') return null;
   const i = Math.max(0, STEPS.findIndex((s) => s >= S.step));
-  const ch = chapterOf(S.step);
-  const firstOf = (c: number) => STEPS.find((s) => chapterOf(s) === c);
+  const ch = chapterNo(S.step);
+  const firstOf = (c: number) => STEPS.find((s) => chapterNo(s) === c);
   const off = eng.busy || !!store.dialog || !!store.battle || !!store.hunt;
   return (
     <div class="devbar" title="Dev only: jump through the story">
@@ -38,7 +41,7 @@ export function DevBar() {
       <button disabled={off || i <= 0} onClick={() => jump(STEPS[i - 1]!)}>◀</button>
       <span>step {S.step} · ch {ch}</span>
       <button disabled={off || i >= STEPS.length - 1} onClick={() => jump(STEPS[i + 1]!)}>▶</button>
-      <button disabled={off || ch >= 9} onClick={() => jump(firstOf(ch + 1)!)}>⏭</button>
+      <button disabled={off || ch >= CHAPTERS.length} onClick={() => jump(firstOf(ch + 1)!)}>⏭</button>
     </div>
   );
 }

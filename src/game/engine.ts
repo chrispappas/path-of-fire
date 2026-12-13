@@ -6,6 +6,7 @@ import { flash, goalHere, knows, learnLore, say } from './progress';
 import { catSpr, type Pose } from './sprites';
 import { S, reset, save, type GameState } from './state';
 import { onEnter, onMarker, stalk } from './story/scenes';
+import { here } from './story/steps';
 import { talk } from './story/talk';
 import { mapCanvas, overheadCanvas } from './tiles';
 import { T, VH, VW, clamp, tp, wait } from './util';
@@ -86,13 +87,13 @@ async function checkTriggers() {
   const go = (map: MapId, x: number, y: number, then?: () => Promise<void>) =>
     script(async () => { await fadeTo(map, ...tp(x, y)); await then?.(); });
   if (S.map === 'garden' && tx >= 33) {
-    if (S.step < 20) { S.x -= 10; eng.route = []; flash('Not yet. Something waits in these woods first.'); return; }
+    const no = here().stay?.garden; if (no) { S.x -= 10; eng.route = []; flash(no); return; }
     return go('forest', 1.6, 20);
   }
   if (S.map === 'forest' && tx <= 0) return go('garden', 32, 11);
   if (S.map === 'forest' && tx >= 31 && tx <= 33 && ty >= 18 && ty <= 20) return go('camp', 15, 18, onEnter);
   if (S.map === 'camp' && ty >= 20) {
-    if (S.step >= 10 && S.step <= 12) { S.y -= 10; eng.route = []; flash('You should stay in camp for now.'); return; }
+    const no = here().stay?.camp; if (no) { S.y -= 10; eng.route = []; flash(no); return; }
     return go('forest', 32, 25);
   }
   const mk = MARKERS[S.map].find((m) => Math.hypot(m.x * T + 8 - S.x, m.y * T + 8 - S.y) < m.r * T);
@@ -183,14 +184,7 @@ function paw(cx: CanvasRenderingContext2D, x: number, y: number) {
   }));
 }
 /** Cats that walk behind you at some story steps: [cat id, how far back in the trail]. */
-function followers(): [string, number][] {
-  if (S.map === 'camp' && S.step === 70 && !S.flags.vigil) return [['graypaw', 16]]; // back from the raid together
-  if (S.step === 101 || S.step === 102) return [['cinderpaw', 16]]; // training your apprentice
-  if (S.map !== 'forest') return [];
-  if (S.step === 41) return [['ravenpaw', 14], ['graypaw', 28]];
-  if (S.step === 50 && !S.flags.gpBeside) return [['graypaw', 16]];
-  return [];
-}
+const followers = (): [string, number][] => here().followers?.(S.map) ?? [];
 
 export function render(cx: CanvasRenderingContext2D, now: number) {
   const { camX, camY } = eng;
@@ -250,20 +244,19 @@ export function render(cx: CanvasRenderingContext2D, now: number) {
     cx.strokeStyle = `rgba(255,230,150,${1 - k})`;
     cx.beginPath(); cx.arc(fx.x - camX, fx.y - camY, 3 + k * 8, 0, 7); cx.stroke();
   }
-  // Night falls for Ravenpaw's escape and the raid.
-  // Night falls when you set out with Ravenpaw (41) and lasts through finding Spottedleaf, Yellowfang and the raid.
-  if (S.step >= 41 && S.step < 70) { cx.fillStyle = 'rgba(10,20,60,.35)'; cx.fillRect(0, 0, VW, VH); }
-  else if (S.flags.vigil && S.step >= 70) { cx.fillStyle = 'rgba(8,14,48,.5)'; cx.fillRect(0, 0, VW, VH); } // the vigil: deep night
+  // Night, if the step calls for it.
+  const nt = here().night, dark = typeof nt === 'function' ? nt() : nt ?? 0;
+  if (dark > 0) { cx.fillStyle = `rgba(10,18,56,${dark})`; cx.fillRect(0, 0, VW, VH); }
 }
 
 /** Begin play from a fresh or loaded save. */
 export function startGame(st: GameState) {
   reset(st);
-  if (S.step === 60) { S.step = 50; S.map = 'forest'; [S.x, S.y] = tp(20, 40); } // raid restarts from the border
+  here().resume?.();
   if (S.step >= 80) S.flags.graystripe = 1;
   eng.busy = false; eng.route = []; eng.trail = []; world.prey = [];
   syncPrey(); cam(true);
   store.set({ screen: 'play' });
-  if (S.step === 10 || S.step === 42) { S.map = 'camp'; void script(onEnter); }
+  if (here().enter?.[S.map]) void script(onEnter); // a scene that was interrupted by closing the game
   if (S.step === 0) flash('Tap Smudge to talk');
 }

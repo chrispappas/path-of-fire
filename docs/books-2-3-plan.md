@@ -22,6 +22,9 @@ Starts from the book 1 end screen ("Begin Book 2"). Sandpaw and Dustpaw are warr
 - [ ] **Ch 4 · Mothermouth / Highstones (250–).** Cave map. Bluestar shares tongues with StarClan.
 - [ ] **Ch 5 · Tigerclaw's attack (260–280).** Tigerclaw and rogues attack Bluestar in her den; you stop him; he is exiled. Fireheart becomes deputy. Book end screen.
 
+## How to add a chapter
+New file `src/game/story/bookN/chM.ts` exporting a step table (see `steps.ts` for every field), added to `books()` in `steps.ts`. Keep the chapter's scenes in that file.
+
 ## New pieces needed (as they come up)
 - Maps: moor, river, Thunderpath tunnel, Highstones cave. `MapId`, `LINKS` in `progress.ts`, spawns in tests and `DevBar`.
 - Cats/palettes: Cinderpaw, Brackenpaw (done); Tallstar, Onewhisker, Mudclaw, Silverstream, Crookedstar, Darkstripe, Mistyfoot, Stonefur…

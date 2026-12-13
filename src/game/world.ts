@@ -2,6 +2,7 @@
 import { MAPS, type MapId } from './maps';
 import { S } from './state';
 import { T, tp } from './util';
+import { here } from './story/steps';
 
 export interface Marker { id: string; name: string; x: number; y: number; r: number }
 export const MARKERS: Record<MapId, Marker[]> = {
@@ -26,23 +27,10 @@ export const DENS: Den[] = [
   { n: 'Fresh-kill pile', x: 12, y: 12, d: 'Prey caught for the Clan. Elders and queens eat first.', lore: 'freshkill' },
 ];
 
-interface NpcDef { id: string; map: MapId; p: [number, number] | (() => [number, number]); when: () => boolean }
+export interface NpcDef { id: string; map: MapId; p: [number, number] | (() => [number, number]); when: () => boolean }
 const s = () => S.step;
 export const NPCS: NpcDef[] = [
   // Tallpines (step 31): Yellowfang is there before you arrive; the patrol appears partway through the scene.
-  { id: 'yellowfang', map: 'forest', p: [12, 35], when: () => s() === 31 },
-  { id: 'bluestar', map: 'forest', p: [15, 33], when: () => s() === 31 && !!S.flags.ypatrol },
-  { id: 'tigerclaw', map: 'forest', p: [14, 34], when: () => s() === 31 && !!S.flags.ypatrol },
-  { id: 'whitestorm', map: 'forest', p: [17, 34], when: () => s() === 31 && !!S.flags.ypatrol },
-  // ShadowClan border (step 50): Yellowfang waits in the marsh grass; Bluestar's patrol comes down from the upper right and stands behind you.
-  { id: 'yellowfang', map: 'forest', p: [19, 43], when: () => s() === 50 },
-  // Graypaw follows you here (engine followers); once the scene starts he stands at your side (scenes.ts puts him there).
-  { id: 'graypaw', map: 'forest', p: [20, 42], when: () => s() === 50 && !!S.flags.gpBeside },
-  { id: 'bluestar', map: 'forest', p: [21, 39], when: () => s() === 50 && !!S.flags.bpatrol },
-  { id: 'tigerclaw', map: 'forest', p: [23, 38], when: () => s() === 50 && !!S.flags.bpatrol },
-  { id: 'lionheart', map: 'forest', p: [20, 38], when: () => s() === 50 && !!S.flags.bpatrol },
-  { id: 'whitestorm', map: 'forest', p: [23, 39], when: () => s() === 50 && !!S.flags.bpatrol },
-  { id: 'longtail', map: 'forest', p: [24, 39], when: () => s() === 50 && !!S.flags.bpatrol },
   { id: 'smudge', map: 'garden', p: [10, 16], when: () => s() < 10 },
   { id: 'graypaw', map: 'garden', p: [25, 10], when: () => !!S.flags.gpMet && s() < 10 },
   { id: 'bluestar', map: 'garden', p: [27, 12], when: () => !!S.flags.bsMet && s() < 10 },
@@ -63,11 +51,9 @@ export const NPCS: NpcDef[] = [
   { id: 'sandpaw', map: 'camp', p: [16, 15], when: () => true },
   { id: 'dustpaw', map: 'camp', p: [18, 17], when: () => true },
   { id: 'frostfur', map: 'camp', p: [20, 17], when: () => true },
-  // Book 2: the new apprentices. Cinderpaw follows you (engine followers) while you train her.
-  { id: 'cinderpaw', map: 'camp', p: [11, 17], when: () => s() >= 100 && s() !== 101 && s() !== 102 },
+  // Book 2: the new apprentices.
+  { id: 'cinderpaw', map: 'camp', p: [11, 17], when: () => s() >= 100 },
   { id: 'brackenpaw', map: 'camp', p: [12, 18], when: () => s() >= 100 },
-  { id: 'lionheart', map: 'forest', p: [29, 33], when: () => s() === 20 },
-  { id: 'graypaw', map: 'forest', p: [31, 33], when: () => s() === 20 },
 ];
 export interface Npc { id: string; x: number; y: number; walking?: boolean; left?: boolean; ghost?: boolean; pose?: 'stand' | 'stretch' | 'arch' | RestPose }
 type RestPose = 'stand' | 'sit' | 'loaf' | 'side';
@@ -84,14 +70,25 @@ export const camFocus = { at: null as { x: number; y: number } | null };
 export const scripted = new Map<string, { x: number; y: number; walking: boolean; left: boolean; pose?: Npc['pose']; ghost?: boolean }>();
 /** Where a cat stands on a map right now (the entry whose `when` holds), in pixels. */
 export function npcHome(id: string, map: MapId = S.map): [number, number] | null {
-  const n = NPCS.find((c) => c.id === id && c.map === map && c.when());
+  const n = present(map).find((c) => c.id === id);
   return n ? tp(...(typeof n.p === 'function' ? n.p() : n.p)) : null;
 }
 
+/** Every cat that may stand on a map now: its usual spots, plus the current step's scene cats, minus cats walking behind you. */
+function present(map: MapId): NpcDef[] {
+  const st = here(), trailing = new Set((st.followers?.(map) ?? []).map(([id]) => id));
+  const extra = (st.cats ?? []).filter((c) => c.map === map && (c.when?.() ?? true)).map((c) => ({ ...c, when: () => true }));
+  // A scene cat replaces that cat's usual spot on the same map.
+  const base = NPCS.filter((n) => n.map === map && n.when() && !extra.some((e) => e.id === n.id));
+  return [...base, ...extra].filter((n) => !trailing.has(n.id));
+}
+
 export function npcList(map: MapId = S.map): Npc[] {
-  return NPCS.filter((n) => n.map === map && n.when()).map((n) => {
+  return present(map).map((n) => {
     const o = scripted.get(n.id);
     if (o) return { id: n.id, x: o.x, y: o.y, walking: o.walking, left: o.left, pose: o.pose ?? 'stand', ghost: o.ghost };
+    const seat = here().sit?.[n.id];
+    if (seat) { const [x, y] = tp(seat[0], seat[1]); return { id: n.id, x, y, pose: 'sit' as const }; }
     const [x, y] = tp(...(typeof n.p === 'function' ? n.p() : n.p));
     const t = map === 'camp' && tenseNow() ? tense.get(n.id) : undefined;
     if (t) { const [x, y] = tp(...(typeof n.p === 'function' ? n.p() : n.p)); return { id: n.id, x, y, pose: t.pose }; }
@@ -101,7 +98,7 @@ export function npcList(map: MapId = S.map): Npc[] {
 }
 
 /** The night Spottedleaf is found (step 42): the Clan stands on edge, bristling now and then, sitting only briefly. */
-const tenseNow = () => S.step === 42 && S.map === 'camp';
+const tenseNow = () => !!here().tense && S.map === 'camp';
 const tense = new Map<string, { pose: 'stand' | 'arch' | 'sit'; left: number }>();
 export function tenseTick(dt: number) {
   if (!tenseNow()) return;
@@ -178,12 +175,7 @@ export interface Prey { map: MapId; kind: PreyKind; x: number; y: number; t: num
 export const world = { prey: [] as Prey[] };
 
 function wantPrey(): number {
-  if (S.map === 'garden' && S.step === 2) return 1;
-  if (S.map !== 'forest') return 0;
-  if (S.step === 30 && S.caught < 3) return 3 - S.caught;
-  if (S.step === 32 && !S.flags.ygPrey) return 1;
-  if (S.step === 102) return 1;
-  return 0;
+  return here().prey?.(S.map) ?? 0;
 }
 /** Keep the right amount of prey on the current map for the current step. */
 export function syncPrey() {

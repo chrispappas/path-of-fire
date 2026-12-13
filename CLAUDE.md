@@ -14,10 +14,12 @@ npm run deploy     # build + wrangler deploy
 ## Layout
 - **`src/game/`: the game itself, with no Preact.** Rendering touches the DOM only through canvases passed in.
   - `data/`: the cats (`cats.ts`), their colors (`palettes.ts`), lore entries (`lore.ts`), and moves and enemies (`combat.ts`). Content edits usually only touch these files.
-  - `story/talk.ts`: `TALK[catId](step, flags)`, what each cat says at each step.
-  - `story/scenes.ts`: cutscenes: catching prey (`stalk`), entering camp (`onEnter`), reaching a place (`onMarker`), the raid and the ending.
-  - `progress.ts`: `say`/`narr`/`choose`, learn/XP, `setStep`, `objective()` (the HUD goal text), `goal()` (where the guide arrow points) and `catName`.
-  - `world.ts`: named places (markers), camp dens, `NPCS` (where each cat stands and when it's visible) and prey.
+  - **`story/steps.ts`: the story as data.** One `Step` entry per step number says everything special about it: chapter title, HUD goal, guide target, prey, followers, night, `stay` (maps you can't leave), scene-only `cats`, `sit` seats, step-only `talk` lines, `places` (markers reached), `enter` (map arrived on), `caught` (prey) and `resume` (loading a save). Engine, world and UI code call `here()` instead of testing step numbers. Don't add `if (S.step === …)` elsewhere; add a field to the step.
+  - `story/book1.ts`, `story/book2/ch1.ts`, …: the step tables, one file per book or chapter, listed in `books()` in `steps.ts`. Chapter-only scenes live in the chapter file.
+  - `story/talk.ts`: `talk(id)` and each cat's usual lines (`TALK`), which may vary by story era (e.g. after the ceremony).
+  - `story/scenes.ts`: book 1 cutscenes and shared stage helpers (`pose`, `walkIn`), plus the `stalk`/`onEnter`/`onMarker` entry points.
+  - `progress.ts`: `say`/`narr`/`choose`, learn/XP, `setStep`, `objective()`/`goal()` (read from the step table) and `catName`.
+  - `world.ts`: named places (markers), camp dens, `NPCS` (each cat's usual spots and when it lives there) and prey.
   - `maps.ts` (layouts as tile-letter grids), `tiles.ts` (pixel art), `sprites.ts` (cat sprite).
   - `engine.ts`: movement, camera, map changes, triggers, drawing the world, `startGame`.
   - `movement.ts`: collision, BFS pathfinding, interactables.
@@ -29,11 +31,9 @@ npm run deploy     # build + wrangler deploy
 ## Story steps (`S.step`)
 0–2 is the garden (chapter 1). 10–12 is joining the camp. 20–21 is the territory tour. 30–32 is the elders and Yellowfang. 40–42 is Ravenpaw's escape. 50 is tracking Yellowfang, 60 is the raid, 70 is the ceremony and 80 is the end.
 
-To add a step:
-1. Add its text to `objective()` and its target to `goal()` in `progress.ts`.
-2. Add cat lines in `talk.ts`, and events in `scenes.ts`.
-3. If cats move, update `NPCS` in `world.ts`.
-4. Extend the test.
+Book 2 runs from 100 (plan and progress: `docs/books-2-3-plan.md`).
+
+To add a step or chapter: add entries to the chapter's step table (a new chapter gets its own file, added to `books()`), give cats who live somewhere new a spot in `NPCS`, and extend `tests/story.test.ts`. The dev toolbar picks new steps up automatically.
 
 ## Rules
 - Write all dialogue originally. Don't quote the books.

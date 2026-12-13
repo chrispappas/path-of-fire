@@ -4,7 +4,7 @@ import { CATS } from '../game/data/cats';
 import { MOVES } from '../game/data/combat';
 import { LORE } from '../game/data/lore';
 import { catName } from '../game/progress';
-import { book2 } from '../game/story/scenes';
+import { book2 } from '../game/story/book2/ch1';
 import { catSpr } from '../game/sprites';
 import { S, wipe } from '../game/state';
 import { settings, type StickSide } from './settings';

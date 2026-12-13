@@ -6,13 +6,14 @@ import { blocked } from '../movement';
 import { PLACES, choose, gainXP, learn, learnLore, learnMove, narr, say, setStep } from '../progress';
 import { S, save } from '../state';
 import { VW, tp, wait } from '../util';
-import { DENS, PREY, npcHome, npcList, scripted, syncPrey, world, type Prey } from '../world';
+import { here } from './steps';
+import { DENS, PREY, npcHome, npcList, scripted, world, type Prey } from '../world';
 import { store } from '../../ui/store';
 
 /* ---------- hunting ---------- */
 export async function stalk(p: Prey) {
   const name = PREY[p.kind].n;
-  if (!(await hunt(p.kind, S.step === 2))) {
+  if (!(await hunt(p.kind, !!here().tutorialHunt))) {
     await narr(`The ${name} bolts into the undergrowth! You’ll have to find it again.`);
     p.x += (Math.random() - 0.5) * 60; p.y += (Math.random() - 0.5) * 40;
     if (blocked(p.x, p.y)) { p.x = S.x + 20; p.y = S.y; }
@@ -20,17 +21,8 @@ export async function stalk(p: Prey) {
   }
   world.prey.splice(world.prey.indexOf(p), 1);
   await gainXP(5);
-  if (S.step === 2) return ch1Catch();
-  if (S.step === 30) {
-    S.caught++; learnLore('freshkill');
-    await narr(`You catch the ${name} and bury it to collect later. (${S.caught}/3)`);
-    if (S.caught >= 3) await narr('That’s enough for the elders. Carry it back to camp.');
-    syncPrey(); store.emit();
-    return;
-  }
-  if (S.step === 102) return cinderCatch(name);
-  if (S.step === 32) { S.flags.ygPrey = 1; return narr(`A plump ${name}. Yellowfang will grumble, but she’ll eat it.`); }
-  return narr(`You caught a ${name}!`);
+  const caught = here().caught;
+  return caught ? caught(name) : narr(`You caught a ${name}!`);
 }
 
 export async function spar() {
@@ -45,7 +37,7 @@ export async function chores() {
 }
 
 /* ---------- chapter 1 ---------- */
-async function ch1Catch() {
+export async function ch1Catch() {
   await say('me', 'I caught it! My very first catch. It tastes like... the forest.');
   S.flags.gpMet = 1;
   pose('graypaw', 'arch');
@@ -79,50 +71,56 @@ async function ch1Catch() {
   await say('graypaw', 'This is going to be great! Wait till you see the camp!');
   S.step = 10;
   await fadeTo('camp', ...tp(15, 14));
-  await onEnter();
+  await joinClan();
 }
 
 /* ---------- entering camp ---------- */
+/** Arriving on a map: whatever the current step does there. */
 export async function onEnter() {
-  if (S.map !== 'camp') return;
-  if (S.step === 10) {
-    await narr('The ThunderClan camp lies in a rocky hollow, hidden behind a wall of bracken and bramble. Cats are everywhere: dozing in the sun, sharing tongues, carrying prey to a pile in the clearing.');
-    await say('bluestar', 'Let all cats old enough to catch their own prey gather beneath the Highrock for a Clan meeting!');
-    await narr('Eyes turn toward you. Some are curious. Some are cold.');
-    await say('bluestar', 'I have brought a newcomer. This young cat wishes to train as a ThunderClan apprentice.');
-    pose('longtail', 'arch');
-    await say('longtail', 'A kittypet? Look at his collar! He stinks of Twolegs. ThunderClan doesn’t need soft-bellied house cats.');
-    const c = await choose(['I’m not soft. Want to find out?', 'Say nothing and look away.']);
-    if (c === 0) await say('longtail', 'Brave words, kittypet!');
-    else await narr('You try to ignore him, but Longtail leaps from the crowd, claws gleaming!');
-    const r = await battle('longtail', { intro: 'Longtail lunges! The whole Clan is watching.' });
-    pose('longtail', null);
-    await narr('In the scuffle, Longtail’s claws hook your collar. With a snap it tears free and drops into the dust.');
-    await say('longtail', r === 'win' ? '...Lucky blow. Don’t think this changes anything.' : 'See? Soft as a mouse’s belly.');
-    await say('bluestar', 'Enough. Look, the newcomer has lost his Twoleg collar. Let StarClan see that he has left his old life behind him.');
-    learnLore('starclan');
-    await say('bluestar', 'From this moment, this apprentice will be known as Firepaw, for his pelt shines like fire in the sun.');
-    S.name = 'Firepaw';
-    await narr('The Clan murmurs your new name. Graypaw yowls it loudest of all: “Firepaw! Firepaw!”');
-    await say('bluestar', 'I will mentor Firepaw myself.');
-    await narr('A ripple of surprise runs through the Clan. The leader has not taken an apprentice in many moons.');
-    await say('bluestar', 'You fought with heart, Firepaw. Next time, puff up your fur and hiss first. An enemy who hesitates is half beaten.');
-    await learnMove('hiss');
-    await narr('Explore the camp and meet your new Clanmates. Tap a cat to talk, or tap a den to look at it.');
-    setStep(11);
-  } else if (S.step === 42) {
-    await narr('As you push through the gorse tunnel, the camp is silent. Too silent. Cats huddle in the clearing with their fur on end.');
-    await say('whitestorm', 'Firepaw. It’s Spottedleaf. She’s dead. Killed in her own den.');
-    await narr('From the nursery comes a terrible wail. Frostfur’s kits are gone. Stolen.');
-    learn('frostfur');
-    await say('tigerclaw', 'And the prisoner has vanished! The ShadowClan cat did this. I said we should have killed her when we had the chance!');
-    const c = await choose(['Yellowfang wouldn’t do this. I know her.', 'I... don’t know what to believe.']);
-    if (c === 0) { S.trust++; await say('tigerclaw', 'You know her? A kittypet’s soft heart, fooled by a rogue.'); }
-    await say('bluestar', 'Firepaw, you know Yellowfang better than any of us. Find her. Graypaw, go with him. If she is guilty, bring her back to face the Clan.');
-    await narr('Before you leave, you crouch beside Spottedleaf. She still smells of herbs and sunshine. Whoever did this will answer for it.');
-    await narr('Yellowfang’s scent leads out of camp, toward the ShadowClan border in the south-west.');
-    setStep(50);
-  }
+  await here().enter?.[S.map]?.();
+}
+
+/** Chapter 2: the Clan meeting where you get your apprentice name. */
+export async function joinClan() {
+  await narr('The ThunderClan camp lies in a rocky hollow, hidden behind a wall of bracken and bramble. Cats are everywhere: dozing in the sun, sharing tongues, carrying prey to a pile in the clearing.');
+  await say('bluestar', 'Let all cats old enough to catch their own prey gather beneath the Highrock for a Clan meeting!');
+  await narr('Eyes turn toward you. Some are curious. Some are cold.');
+  await say('bluestar', 'I have brought a newcomer. This young cat wishes to train as a ThunderClan apprentice.');
+  pose('longtail', 'arch');
+  await say('longtail', 'A kittypet? Look at his collar! He stinks of Twolegs. ThunderClan doesn’t need soft-bellied house cats.');
+  const c = await choose(['I’m not soft. Want to find out?', 'Say nothing and look away.']);
+  if (c === 0) await say('longtail', 'Brave words, kittypet!');
+  else await narr('You try to ignore him, but Longtail leaps from the crowd, claws gleaming!');
+  const r = await battle('longtail', { intro: 'Longtail lunges! The whole Clan is watching.' });
+  pose('longtail', null);
+  await narr('In the scuffle, Longtail’s claws hook your collar. With a snap it tears free and drops into the dust.');
+  await say('longtail', r === 'win' ? '...Lucky blow. Don’t think this changes anything.' : 'See? Soft as a mouse’s belly.');
+  await say('bluestar', 'Enough. Look, the newcomer has lost his Twoleg collar. Let StarClan see that he has left his old life behind him.');
+  learnLore('starclan');
+  await say('bluestar', 'From this moment, this apprentice will be known as Firepaw, for his pelt shines like fire in the sun.');
+  S.name = 'Firepaw';
+  await narr('The Clan murmurs your new name. Graypaw yowls it loudest of all: “Firepaw! Firepaw!”');
+  await say('bluestar', 'I will mentor Firepaw myself.');
+  await narr('A ripple of surprise runs through the Clan. The leader has not taken an apprentice in many moons.');
+  await say('bluestar', 'You fought with heart, Firepaw. Next time, puff up your fur and hiss first. An enemy who hesitates is half beaten.');
+  await learnMove('hiss');
+  await narr('Explore the camp and meet your new Clanmates. Tap a cat to talk, or tap a den to look at it.');
+  setStep(11);
+}
+
+/** Back from Fourtrees (step 42): Spottedleaf is dead and the kits are gone. */
+export async function campInMourning() {
+  await narr('As you push through the gorse tunnel, the camp is silent. Too silent. Cats huddle in the clearing with their fur on end.');
+  await say('whitestorm', 'Firepaw. It’s Spottedleaf. She’s dead. Killed in her own den.');
+  await narr('From the nursery comes a terrible wail. Frostfur’s kits are gone. Stolen.');
+  learn('frostfur');
+  await say('tigerclaw', 'And the prisoner has vanished! The ShadowClan cat did this. I said we should have killed her when we had the chance!');
+  const c = await choose(['Yellowfang wouldn’t do this. I know her.', 'I... don’t know what to believe.']);
+  if (c === 0) { S.trust++; await say('tigerclaw', 'You know her? A kittypet’s soft heart, fooled by a rogue.'); }
+  await say('bluestar', 'Firepaw, you know Yellowfang better than any of us. Find her. Graypaw, go with him. If she is guilty, bring her back to face the Clan.');
+  await narr('Before you leave, you crouch beside Spottedleaf. She still smells of herbs and sunshine. Whoever did this will answer for it.');
+  await narr('Yellowfang’s scent leads out of camp, toward the ShadowClan border in the south-west.');
+  setStep(50);
 }
 
 /* ---------- arriving at places ---------- */
@@ -148,33 +146,33 @@ const TOUR: Record<string, () => Promise<unknown>> = {
   },
 };
 
+/** Chapter 1: the first scent of the forest. */
+export async function enterWoods() {
+  await narr('The scent of the forest washes over you: leaf-mould, damp earth... and something small and warm. Mouse.');
+  await narr('Tip: tap the mouse, or walk up to it and press Space, to start stalking.');
+  setStep(2);
+}
+
+/** Chapter 3: Lionheart's tour, one stop at a time. */
+export async function tourStop(id: string) {
+  if (S.visited[id]) return;
+  S.visited[id] = 1; learnLore(id);
+  await TOUR[id]!();
+  if (PLACES.every((p) => S.visited[p])) {
+    await narr('You’ve seen the whole territory. Your paws ache, but your heart is full. Head back to camp.');
+    await narr('Ravenpaw looked like he wanted to tell you something. Find him in camp.');
+    setStep(21);
+  }
+  store.emit();
+}
+
+/** Reaching a named place: whatever the current step does there. */
 export async function onMarker(id: string) {
-  const s = S.step;
-  if (id === 'woods' && s === 1) {
-    await narr('The scent of the forest washes over you: leaf-mould, damp earth... and something small and warm. Mouse.');
-    await narr('Tip: tap the mouse, or walk up to it and press Space, to start stalking.');
-    return setStep(2);
-  }
-  if (s === 20 && PLACES.includes(id) && !S.visited[id]) {
-    S.visited[id] = 1; learnLore(id);
-    await TOUR[id]!();
-    if (PLACES.every((p) => S.visited[p])) {
-      await narr('You’ve seen the whole territory. Your paws ache, but your heart is full. Head back to camp.');
-      await narr('Ravenpaw looked like he wanted to tell you something. Find him in camp.');
-      setStep(21);
-    }
-    store.emit();
-    return;
-  }
-  if (id === 'tallpines' && s === 31) return yellowfangFound();
-  if (id === 'fourtrees' && s === 41) return ravenpawEscapes();
-  if (id === 'shadowborder' && s === 50) return borderMeeting();
-  if (id === 'sandy' && s === 101) return cinderTraining();
-  if (id === 'campgate' && s === 41) return narr('Fourtrees is north of here. Ravenpaw and Graypaw are following you.');
+  await here().places?.[id]?.();
 }
 
 /** Hold a cat in a pose where it stands right now (null lets it go back to normal). */
-function pose(id: string, p: 'arch' | 'side' | 'sit' | null) {
+export function pose(id: string, p: 'arch' | 'side' | 'sit' | null) {
   if (!p) { scripted.delete(id); store.emit(); return; }
   const n = npcList().find((c) => c.id === id);
   if (!n) return;
@@ -183,7 +181,7 @@ function pose(id: string, p: 'arch' | 'side' | 'sit' | null) {
 }
 
 /** Cats walk in together from just past one edge (or the top-right corner) of the screen to their spots. */
-async function walkIn(ids: string[], from: 'left' | 'right' | 'upright' = 'right', ms = 1800) {
+export async function walkIn(ids: string[], from: 'left' | 'right' | 'upright' = 'right', ms = 1800) {
   const leftward = from !== 'left';
   const legs = ids.flatMap((id, i) => {
     const home = npcHome(id);
@@ -233,7 +231,7 @@ export async function yellowfangFound() {
   setStep(32);
 }
 
-async function ravenpawEscapes() {
+export async function ravenpawEscapes() {
   await narr('You reach the great oaks of Fourtrees. Ravenpaw’s eyes are wide in the moonlight.');
   await narr('You run on through the night, across the empty moor where WindClan once lived. Your paws are sore, and the stars wheel overhead. At last Highstones looms against the sky.');
   learn('barley');
@@ -349,72 +347,4 @@ export async function ending() {
   await narr('When you turn, there is only starlight. Across the clearing, Tigerclaw is watching you, his amber eyes unreadable.');
   setStep(80);
   store.set({ menu: 'end' });
-}
-
-/* ---------- book 2, chapter 1: new apprentices ---------- */
-/** From the book 1 end screen: dawn after the vigil. */
-export async function book2() {
-  store.set({ fading: true });
-  await wait(480);
-  delete S.flags.vigil; delete S.flags.ghost; scripted.clear(); eng.playerPose = 'stand';
-  S.map = 'camp'; S.x = 15 * 16 + 8; S.y = 9 * 16 + 8;
-  setStep(100);
-  cam(true);
-  store.set({ fading: false, menu: null });
-  await wait(400);
-  await narr('Book 2: Fire and Ice. Moons pass. Leaf-fall turns the forest gold, and Sandpaw and Dustpaw earn their warrior names: Sandstorm and Dustpelt.');
-  await narr('Then one cold morning, Bluestar calls the Clan together. Two of Frostfur’s kits are old enough to begin their training.');
-}
-
-export async function apprenticeCeremony() {
-  for (const n of npcList()) pose(n.id, 'sit');
-  await say('bluestar', 'Cinderkit, Brackenkit, step forward. From this day until you earn your warrior names, you will be Cinderpaw and Brackenpaw.');
-  await say('bluestar', 'Fireheart, you are ready for your first apprentice. You will mentor Cinderpaw. Teach her your courage and your quick wits.');
-  learn('cinderpaw');
-  await narr('A small dark gray she-cat bounds over and touches her nose to yours, her blue eyes blazing with excitement.');
-  await say('bluestar', 'Graystripe, you will mentor Brackenpaw.');
-  learn('brackenpaw');
-  pose('tigerclaw', 'arch');
-  await narr('Tigerclaw’s tail lashes. He had wanted Brackenpaw for himself. He says nothing, but his amber eyes follow you.');
-  pose('tigerclaw', null);
-  for (const n of npcList()) pose(n.id, null);
-  await say('cinderpaw', 'Fireheart! Can we go out right now? Can I see the whole territory? Can I fight a fox?');
-  const c = await choose(['Slow down! We’ll start at Sandy Hollow.', 'A fox? Let’s start with a mouse.']);
-  await say('cinderpaw', c === 0 ? 'Sandy Hollow! That’s where the apprentices train, right? Race you!' : 'A mouse is a start. A big mouse, though.');
-  setStep(101);
-}
-
-async function cinderTraining() {
-  await narr('The sandy hollow is soft and warm underpaw. Cinderpaw skids to a stop beside you, already crouching.');
-  await say('cinderpaw', 'Show me a battle move! The best one!');
-  const c = await choose(['First, the hunter’s crouch. Keep your tail still.', 'Let’s spar. Claws sheathed.']);
-  if (c === 0) {
-    await narr('You show her how to crouch low, weight on the haunches, tail tucked. She wobbles, then gets it.');
-    await say('cinderpaw', 'My tail keeps twitching on its own! ...There. Like a stone. Am I a stone?');
-  } else {
-    await narr('She launches herself at you with a squeak and bowls into your legs. You roll, and she lands on your chest, triumphant.');
-    await say('cinderpaw', 'I won! ...Did you let me win? You let me win.');
-    S.friend++;
-  }
-  await say('me', 'Good. Now let’s see you hunt. Find a scent and follow it.');
-  setStep(102);
-}
-
-async function cinderCatch(name: string) {
-  await narr(`You crouch and creep, and Cinderpaw copies every paw-step. With one pounce, the ${name} is yours.`);
-  await say('cinderpaw', 'You hardly made a sound! Next time I’ll catch one. Maybe two. Maybe a whole squirrel!');
-  await narr('You let her carry the fresh-kill home. She holds her head high the whole way.');
-  setStep(103);
-}
-
-export async function windclanMission() {
-  await say('bluestar', 'Fireheart. Cinderpaw tells me you’ve taught her well already. Good. I have a harder task for you.');
-  await say('bluestar', 'Since Brokenstar drove WindClan from the moor, the forest has been out of balance. Without them, the prey runs wild and the other Clans grow bold.');
-  learnLore('windclan');
-  await say('bluestar', 'You and Graystripe will find WindClan and bring them home.');
-  const c = await choose(['We’ll find them. Where do we start?', 'Why us?']);
-  await say('bluestar', c === 0 ? 'Past the moor, toward Highstones. Follow your nose.' : 'Because you both have travelled further than any warrior here. And because I trust you.');
-  if (c === 1) S.trust++;
-  await narr('Chapter 1 complete! Chapter 2, Bringing WindClan home, is on its way.');
-  setStep(110);
 }

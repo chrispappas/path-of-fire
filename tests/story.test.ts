@@ -3,10 +3,12 @@ import { beforeEach, describe, expect, test } from 'vitest';
 import { findPath } from '../src/game/movement';
 import { MAPS, type MapId } from '../src/game/maps';
 import { S, fresh, reset } from '../src/game/state';
-import { book2, onEnter, onMarker, stalk } from '../src/game/story/scenes';
+import { book2 } from '../src/game/story/book2/ch1';
+import { onEnter, onMarker, stalk } from '../src/game/story/scenes';
 import { talk } from '../src/game/story/talk';
 import { setSpeed, tp } from '../src/game/util';
 import { MARKERS, NPCS, world } from '../src/game/world';
+import { here, stepIds } from '../src/game/story/steps';
 import { store } from '../src/ui/store';
 
 beforeEach(() => {
@@ -73,7 +75,9 @@ describe('maps', () => {
   test('every place and every cat can be walked to', () => {
     for (const map of Object.keys(MAPS) as MapId[]) {
       const [sx, sy] = spawn[map];
-      const targets = [...MARKERS[map].map((m) => [m.x, m.y]), ...NPCS.filter((n) => n.map === map && typeof n.p !== 'function').map((n) => n.p as [number, number])];
+      const cats = [...NPCS, ...stepIds().flatMap((s) => here(s).cats ?? [])];
+      const seats = stepIds().flatMap((s) => (map === 'camp' ? Object.values(here(s).sit ?? {}) : []));
+      const targets = [...MARKERS[map].map((m) => [m.x, m.y]), ...seats, ...cats.filter((n) => n.map === map && typeof n.p !== 'function').map((n) => n.p as [number, number])];
       for (const [x, y] of targets) expect(findPath(map, sx, sy, Math.floor(x!), Math.floor(y!)), `${map} ${x},${y}`).not.toBeNull();
     }
     expect(tp(0, 0)).toEqual([8, 8]);
