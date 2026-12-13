@@ -1,7 +1,7 @@
 // The overworld: movement, camera, map changes, place triggers, and drawing the world.
 import { CATS } from './data/cats';
 import { MAPS, type MapId } from './maps';
-import { blocked, findPath, interactables, type Interactable } from './movement';
+import { blocked, findPathPx, interactables, type Interactable } from './movement';
 import { flash, goalHere, knows, learnLore, say } from './progress';
 import { catSpr, type Pose } from './sprites';
 import { S, reset, save, type GameState } from './state';
@@ -134,7 +134,7 @@ export function tapAt(wx: number, wy: number) {
   let hit: Interactable | null = null, bd = 14;
   for (const o of interactables()) { const d = Math.hypot(o.x - wx, o.y - 6 - wy); if (d < bd) { bd = d; hit = o; } }
   eng.goalEnt = hit;
-  const p = findPath(S.map, Math.floor(S.x / T), Math.floor(S.y / T), Math.floor((hit?.x ?? wx) / T), Math.floor((hit?.y ?? wy) / T));
+  const p = findPathPx(S.map, S.x, S.y, hit?.x ?? wx, hit?.y ?? wy);
   eng.route = p ?? [];
   if (!p && !hit) flash('Can’t get there');
   eng.tapFx = { x: wx, y: wy, t: performance.now() };

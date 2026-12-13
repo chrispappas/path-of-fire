@@ -5,31 +5,36 @@ import { T, tp } from './util';
 import { DENS, PREY, npcList, world, type Den, type Prey } from './world';
 import { catName, knows } from './progress';
 
-const solidAt = (px: number, py: number) => {
-  const c = MAPS[S.map].get(Math.floor(px / T), Math.floor(py / T));
+const solidOn = (map: MapId, px: number, py: number) => {
+  const tx = Math.floor(px / T), ty = Math.floor(py / T), c = MAPS[map].get(tx, ty);
   // A pine blocks only at its trunk; cats can brush past the needles on either side.
-  if (c === 'P') { const lx = px - Math.floor(px / T) * T, ly = py - Math.floor(py / T) * T; return lx >= 5 && lx < 11 && ly >= 6; }
+  if (c === 'P') { const lx = px - tx * T, ly = py - ty * T; return lx >= 5 && lx < 11 && ly >= 6; }
   return SOLID.has(c);
 };
-/** Would the player's feet (a 10×5 box) overlap a solid tile at (x, y)? */
-export const blocked = (x: number, y: number) =>
-  solidAt(x - 5, y - 3) || solidAt(x + 5, y - 3) || solidAt(x - 5, y + 2) || solidAt(x + 5, y + 2);
+/** Would a cat's feet (a 10×5 box) at (x, y) on this map overlap something solid? */
+const blockedOn = (map: MapId, x: number, y: number) =>
+  solidOn(map, x - 5, y - 3) || solidOn(map, x + 5, y - 3) || solidOn(map, x - 5, y + 2) || solidOn(map, x + 5, y + 2);
+/** Would the player's feet overlap something solid at (x, y)? */
+export const blocked = (x: number, y: number) => blockedOn(S.map, x, y);
 
-/** Breadth-first path between tiles, as pixel waypoints. A solid goal walks to its nearest open neighbour. */
-export function findPath(map: MapId, sx: number, sy: number, gx: number, gy: number): [number, number][] | null {
-  const m = MAPS[map], W = m.w;
-  if (SOLID.has(m.get(gx, gy))) {
-    let best: [number, number] | null = null, bd = 1e9;
-    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
-      const x = gx + dx, y = gy + dy;
-      if (SOLID.has(m.get(x, y))) continue;
-      const d = Math.abs(x - sx) + Math.abs(y - sy);
-      if (d < bd) { bd = d; best = [x, y]; }
-    }
-    return best && findPath(map, sx, sy, best[0], best[1]);
+/** Pathfinding works on a 4px grid, so routes can squeeze past pine trunks the way the joystick can. */
+const G = 4;
+
+/** Path between pixel positions, as waypoints. If the goal is inside something solid, walks to the nearest open spot. */
+export function findPathPx(map: MapId, sx: number, sy: number, gx: number, gy: number): [number, number][] | null {
+  const m = MAPS[map], W = (m.w * T) / G, H = (m.h * T) / G;
+  const free = (i: number, j: number) => i >= 0 && j >= 0 && i < W && j < H && !blockedOn(map, i * G, j * G);
+  const si = Math.round(sx / G), sj = Math.round(sy / G);
+  // The goal: the open node nearest the target, within about a tile and a half.
+  let gi = -1, gj = -1, bd = 1e9;
+  const ti = Math.round(gx / G), tj = Math.round(gy / G);
+  for (let dj = -6; dj <= 6; dj++) for (let di = -6; di <= 6; di++) {
+    const d = di * di + dj * dj;
+    if (d < bd && free(ti + di, tj + dj)) { bd = d; gi = ti + di; gj = tj + dj; }
   }
-  const start = sy * W + sx, goal = gy * W + gx;
-  const prev = new Int32Array(W * m.h).fill(-1);
+  if (gi < 0) return null;
+  const start = sj * W + si, goal = gj * W + gi;
+  const prev = new Int32Array(W * H).fill(-1);
   prev[start] = start;
   const q = [start];
   for (let i = 0; i < q.length; i++) {
@@ -37,17 +42,25 @@ export function findPath(map: MapId, sx: number, sy: number, gx: number, gy: num
     if (c === goal) break;
     const x = c % W, y = (c / W) | 0;
     for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
-      const nx = x + dx, ny = y + dy;
-      if (nx < 0 || ny < 0 || nx >= W || ny >= m.h) continue;
-      const n = ny * W + nx;
-      if (prev[n] !== -1 || SOLID.has(m.get(nx, ny))) continue;
+      const nx = x + dx, ny = y + dy, n = ny * W + nx;
+      if (!free(nx, ny) || prev[n] !== -1) continue;
       prev[n] = c; q.push(n);
     }
   }
   if (prev[goal] === -1) return null;
-  const out: [number, number][] = [];
-  for (let c = goal; c !== start; c = prev[c]!) out.push([(c % W) * T + 8, ((c / W) | 0) * T + 9]);
-  return out.reverse();
+  const pts: [number, number][] = [];
+  for (let c = goal; c !== start; c = prev[c]!) pts.push([(c % W) * G, ((c / W) | 0) * G]);
+  pts.reverse();
+  // Keep only the corners.
+  return pts.filter((p, i) => {
+    const a = pts[i - 1], b = pts[i + 1];
+    return !a || !b || (b[0] - p[0]) * (p[1] - a[1]) !== (b[1] - p[1]) * (p[0] - a[0]);
+  });
+}
+
+/** Path between tiles (used by the tests): tile centres in, pixel waypoints out. */
+export function findPath(map: MapId, sx: number, sy: number, gx: number, gy: number): [number, number][] | null {
+  return findPathPx(map, sx * T + 8, sy * T + 9, gx * T + 8, gy * T + 9);
 }
 
 export type Interactable =
