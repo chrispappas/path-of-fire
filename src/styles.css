@@ -1,3 +1,5 @@
+/* VT323 (SIL Open Font License), with its ff/fi ligatures stripped out: some browsers ignore the CSS switch. */
+@font-face{font-family:"VT323";src:url("./fonts/vt323.woff2") format("woff2");font-display:swap}
 :root{color-scheme:dark;--bg:#10160f;--panel:#1d2a1a;--edge:#e9d9a6;--ink:#f6eed4;--dim:#b9b08e;--fire:#ff8a2a;--leaf:#79c04a}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:23px/1.25 "VT323",ui-monospace,monospace;font-synthesis:none;font-variant-ligatures:none;font-feature-settings:"liga" 0,"clig" 0;overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none}

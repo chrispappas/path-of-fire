@@ -12,7 +12,6 @@
     "deploy": "npm run build && wrangler deploy"
   },
   "dependencies": {
-    "@fontsource/vt323": "^5.3.1",
     "preact": "^11.3.0"
   },
   "devDependencies": {
