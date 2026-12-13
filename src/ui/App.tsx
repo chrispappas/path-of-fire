@@ -1,5 +1,5 @@
 // Page layout: top bar, the game stage, dialogue, and full-screen overlays.
-import { useEffect } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { eng, interact } from '../game/engine';
 import { nearest } from '../game/movement';
 import { chapter, objective } from '../game/progress';
@@ -10,6 +10,25 @@ import { Menu } from './Menu';
 import { Stage } from './Stage';
 import { Title } from './Title';
 import { store, useStore } from './store';
+
+/** The goal line. When it's wider than the bar, it slides back and forth to show all of it. */
+function Goal({ text }: { text: string }) {
+  const box = useRef<HTMLDivElement>(null), inner = useRef<HTMLSpanElement>(null);
+  const [over, setOver] = useState(0);
+  useLayoutEffect(() => {
+    const measure = () => setOver(Math.max(0, inner.current!.scrollWidth - box.current!.clientWidth));
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(box.current!);
+    return () => ro.disconnect();
+  }, [text]);
+  const style = { '--d': `${-over}px`, '--t': `${2 + over / 25}s` } as Record<string, string>;
+  return (
+    <div id="obj" ref={box}>
+      <span ref={inner} key={text} class={over ? 'marq' : ''} style={style}>{text && <><b>Goal:</b> {text}</>}</span>
+    </div>
+  );
+}
 
 const MOVE_KEYS = ['arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'w', 'a', 's', 'd'];
 
@@ -37,7 +56,7 @@ export function App() {
     <div class="root">
       <header id="hud">
         <div id="chap">{playing ? 'Chapter ' + chapter() : 'Path of Fire'}</div>
-        <div id="obj">{obj && <><b>Goal:</b> {obj}</>}</div>
+        <Goal text={obj} />
         <button id="menuBtn" class="btn" onClick={() => { if (playing && !eng.busy) store.set({ menu: 'cats' }); }}>Menu</button>
       </header>
       <Stage><Dialogue /></Stage>

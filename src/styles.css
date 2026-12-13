@@ -6,9 +6,14 @@ button{font:inherit;color:inherit;cursor:pointer}
 .root{position:relative;display:flex;flex-direction:column;height:100%;height:100dvh;width:100%;margin:0 auto;overflow:hidden;background:var(--bg)}
 /* Desktop: a portrait, tablet-sized frame in the middle of the window. */
 @media (min-width:900px) and (pointer:fine){body{background:#070a06}.root{width:min(100vw,calc(100dvh * 0.75),820px);border-inline:3px solid #2c3b26;box-shadow:0 0 60px #000}}
-#hud{width:100%;display:flex;gap:10px;align-items:center;padding:6px 10px;background:#0b100a;border-bottom:2px solid #2c3b26}
-#chap{color:var(--fire);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto}
-#obj{flex:1;color:var(--dim);font-size:21px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hud{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;row-gap:2px;align-items:center;padding:6px 10px;background:#0b100a;border-bottom:2px solid #2c3b26}
+#chap{color:var(--fire);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#obj{grid-column:1/-1;grid-row:2;color:var(--dim);font-size:21px;white-space:nowrap;overflow:hidden;min-height:1.25em}
+#obj span{display:inline-block}
+/* Goal too long for the bar: slide to its end and back, pausing at each end. */
+#obj .marq{animation:marq var(--t) ease-in-out infinite alternate}
+@keyframes marq{0%,15%{transform:none}85%,100%{transform:translateX(var(--d))}}
+@media(prefers-reduced-motion:reduce){#obj{white-space:normal}#obj .marq{animation:none}}
 #obj b{color:var(--ink);font-weight:600}
 .btn{background:#2f4128;border:2px solid var(--edge);border-radius:6px;padding:8px 14px;min-height:44px;box-shadow:0 3px 0 #0006}
 .btn:hover{background:#3d5434}.btn:focus-visible{outline:3px solid var(--fire);outline-offset:2px}
