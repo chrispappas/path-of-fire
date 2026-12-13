@@ -181,15 +181,14 @@ function paw(cx: CanvasRenderingContext2D, x: number, y: number) {
     if (ch !== '.') { cx.fillStyle = PAW_C[ch]; cx.fillRect(x + c, y + r, 1, 1); }
   }));
 }
-/** A hole broken in river ice: a pale ice sheet with cracks running out from dark open water. */
+/** A hole broken in river ice, exactly one tile: the shore-ice colours, cracks running out from dark open water. */
 function iceHole(cx: CanvasRenderingContext2D, x: number, y: number) {
   x = Math.round(x); y = Math.round(y);
   const P = (a: number, b: number, w: number, h: number, c: string) => { cx.fillStyle = c; cx.fillRect(x + a, y + b, w, h); };
-  P(-3, -2, 22, 20, '#cfe0ea'); P(-2, -3, 20, 22, '#cfe0ea'); P(-1, -1, 18, 18, '#e4eef4');
-  // cracks
-  for (const [a, b] of [[0, 1], [1, 2], [2, 3], [15, 0], [14, 1], [13, 3], [16, 15], [15, 14], [13, 13], [-1, 13], [0, 12], [2, 12], [8, -2], [8, -1], [9, 1]] as const) P(a, b, 1, 1, '#7a98ae');
-  // open water
-  P(3, 4, 10, 8, '#0e2a52'); P(4, 3, 8, 10, '#0e2a52'); P(5, 5, 6, 6, '#08193a'); P(4, 4, 2, 1, '#3a6a9a'); P(10, 10, 2, 1, '#3a6a9a');
+  P(0, 0, 16, 16, '#c4d8e2');
+  for (const [a, b] of [[1, 1], [2, 2], [13, 1], [12, 2], [14, 13], [13, 12], [1, 14], [2, 13], [7, 0], [8, 1]] as const) P(a, b, 1, 1, '#7a9cb2');
+  P(4, 3, 8, 10, '#0e2a52'); P(3, 4, 10, 8, '#0e2a52'); P(5, 5, 6, 6, '#08193a'); P(5, 4, 2, 1, '#3a6a9a'); P(9, 10, 2, 1, '#3a6a9a');
+  P(15, 0, 1, 16, '#7a9cb2'); // the edge where the shore ice meets open water
 }
 
 /** Cats that walk behind you at some story steps: [cat id, how far back in the trail]. */
