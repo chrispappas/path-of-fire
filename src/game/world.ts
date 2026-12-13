@@ -8,7 +8,7 @@ export interface Marker { id: string; name: string; x: number; y: number; r: num
 export const MARKERS: Record<MapId, Marker[]> = {
   forest: [
     { id: 'sandy', name: 'Sandy Hollow', x: 30, y: 34, r: 3 }, { id: 'snake', name: 'Snakerocks', x: 14, y: 9, r: 4 },
-    { id: 'sunning', name: 'Sunningrocks', x: 53, y: 22, r: 4 }, { id: 'tallpines', name: 'Tallpines', x: 13, y: 37, r: 3 },
+    { id: 'sunning', name: 'Sunningrocks', x: 53, y: 22, r: 4 }, { id: 'gorge', name: 'The gorge', x: 55, y: 6, r: 2.5 }, { id: 'tallpines', name: 'Tallpines', x: 13, y: 37, r: 3 },
     { id: 'fourtrees', name: 'Fourtrees', x: 36, y: 7, r: 3 }, { id: 'shadowborder', name: 'ShadowClan border', x: 20, y: 42, r: 3 },
     { id: 'campgate', name: 'ThunderClan camp', x: 32, y: 24, r: 1.5 },
   ],
@@ -206,7 +206,9 @@ export const PREY = {
 } as const;
 export type PreyKind = keyof typeof PREY;
 export interface Prey { map: MapId; kind: PreyKind; x: number; y: number; t: number }
-export const world = { prey: [] as Prey[] };
+/** Dogs on screen in a scene (not saved). The first one with `lead` is the pack leader. */
+export interface Dog { x: number; y: number; left: boolean; running: boolean; lead?: boolean }
+export const world = { prey: [] as Prey[], dogs: [] as Dog[] };
 
 function wantPrey(): number {
   return here().prey?.(S.map) ?? 0;

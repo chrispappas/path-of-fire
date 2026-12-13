@@ -3,7 +3,7 @@ import { CATS } from './data/cats';
 import { MAPS, type MapId } from './maps';
 import { blocked, findPathPx, interactables, type Interactable } from './movement';
 import { flash, goalHere, knows, learnLore, say } from './progress';
-import { catSpr, type Pose } from './sprites';
+import { catSpr, type Pose, dogSpr } from './sprites';
 import { S, reset, save, type GameState } from './state';
 import { onEnter, onMarker, stalk } from './story/scenes';
 import { here, seasonOf } from './story/steps';
@@ -202,6 +202,10 @@ export function render(cx: CanvasRenderingContext2D, now: number) {
   const ents: { y: number; f: () => void }[] = [];
   const step = ((now / 180) | 0) % 2;
   for (const n of npcList()) ents.push({ y: n.y, f: () => drawCat(cx, CATS[n.id]!.pal, n.x, n.y, n.walking ? !!n.left : S.x < n.x, n.walking ? step : 0, n.pose, n.ghost) });
+  for (const d of world.dogs) ents.push({ y: d.y, f: () => {
+    cx.fillStyle = '#0005'; cx.fillRect(Math.round(d.x) - 9 - camX, Math.round(d.y) - 1 - camY, 18, 3);
+    cx.drawImage(dogSpr(d.running ? step : 0, d.left, d.lead), Math.round(d.x) - 11 - camX, Math.round(d.y) - 13 - camY);
+  } });
   for (const mk of here().marks ?? []) if (mk.map === S.map && (mk.when?.() ?? true)) iceHole(cx, mk.x * T - camX, mk.y * T - camY);
   for (const p of world.prey) {
     p.t += 0.02;

@@ -15,7 +15,7 @@ export class Grid {
   get(x: number, y: number): string { return x < 0 || y < 0 || x >= this.w || y >= this.h ? '#' : this.g[y]![x]!; }
 }
 
-export const SOLID = new Set(['T', 'P', 'B', 'R', 'W', 'F', 'H', 'K', 'h', 'N', 'O', 'Q', 'Z', 'J', 'A', 'c', '*', 'g', '#']); // Z: RiverClan can cross; you can't
+export const SOLID = new Set(['T', 'P', 'B', 'R', 'W', 'F', 'H', 'K', 'h', 'N', 'O', 'Q', 'Z', 'J', 'A', 'c', '*', 'g', 'q', 'w', '#']); // Z: RiverClan can cross; you can't
 const OBSTACLE = 'TPBR';
 
 function disc(m: Grid, cx: number, cy: number, r: number, c: string, ry = r) {
@@ -78,6 +78,9 @@ function buildForest() {
   rect(m, 58, 0, 60, 45, 'W');
   rect(m, 58, 25, 60, 25, 'Z'); // stepping stones across the river below Sunningrocks
   for (let y = 0; y < 46; y++) for (let x = 61; x < 64; x++) m.set(x, y, r() < 0.4 ? 'T' : 'G');
+  // The gorge, upstream: the river squeezed into white water between sheer rock walls (q), with a rocky lip (X) to stand on.
+  rect(m, 58, 1, 60, 11, 'w'); rect(m, 56, 1, 57, 11, 'q'); rect(m, 61, 1, 62, 11, 'q');
+  rect(m, 53, 2, 55, 10, 'X'); path(m, [[54, 22], [53, 16], [54, 10]], 'D');
   rect(m, 29, 17, 35, 23, 'R'); rect(m, 31, 18, 33, 23, 'D'); m.set(32, 24, 'D');
   for (const [x, y] of [[33, 3], [39, 3], [33, 9], [39, 9]] as const) m.set(x, y, 'O');
   for (let x = 0; x < 64; x++) m.set(x, 0, 'T');

@@ -5,9 +5,9 @@ import { cam, eng } from '../engine';
 import { choose, gainXP, learn, narr, say, setStep } from '../progress';
 import { S } from '../state';
 import { wait } from '../util';
-import { scripted } from '../world';
+import { scripted, world, type Dog } from '../world';
 import { store } from '../../ui/store';
-import { pose, runTo } from './scenes';
+import { pose } from './scenes';
 import { at, type StepTable } from './steps';
 
 export async function book5() {
@@ -98,16 +98,17 @@ export const BOOK5 = (): StepTable => ({
   },
   432: {
     goal: 'Run! Lead the dogs to the gorge!',
-    target: () => at('forest', 56, 4),
+    target: () => at('forest', 55, 6),
     tense: true,
+    cats: [{ id: 'bluestar', map: 'forest', p: [52, 3], when: () => !!S.flags.bsLeap }], // only once she leaps out
   },
   433: {
     goal: 'Go to Bluestar',
-    target: () => at('forest', 56, 6),
+    target: () => at('forest', 54, 8),
     cats: [
-      { id: 'bluestar', map: 'forest', p: [56, 6] },
-      { id: 'mistyfoot', map: 'forest', p: [57, 5], far: true },
-      { id: 'stonefur', map: 'forest', p: [57, 7], far: true },
+      { id: 'bluestar', map: 'forest', p: [54, 8] },
+      { id: 'mistyfoot', map: 'forest', p: [53, 7] },
+      { id: 'stonefur', map: 'forest', p: [53, 9] },
     ],
     talk: { bluestar: farewell, mistyfoot: farewell, stonefur: farewell },
   },
@@ -196,18 +197,76 @@ async function plan() {
   setStep(431);
 }
 
+/** Sprint along these tiles at a steady speed, with the pack following your exact path a few steps behind. */
+async function sprint(pts: [number, number][], speed = 150) {
+  const hist: [number, number][] = [];
+  const LAG = [22, 36, 48];
+  eng.scriptWalk = true;
+  for (const [tx, ty] of pts) {
+    const [x1, y1] = tp(tx, ty), x0 = S.x, y0 = S.y, ms = (Math.hypot(x1 - x0, y1 - y0) / speed) * 1000;
+    if (x1 !== x0) S.dir = x1 > x0 ? 1 : -1;
+    for (let t = 0; t <= ms; t += 16) {
+      const k = ms ? Math.min(1, t / ms) : 1;
+      S.x = x0 + (x1 - x0) * k; S.y = y0 + (y1 - y0) * k; eng.anim += 0.016;
+      hist.push([S.x, S.y]);
+      world.dogs.forEach((d, i) => {
+        const at = hist[Math.max(0, hist.length - LAG[i]!)]!;
+        d.left = at[0] < d.x; d.x = at[0]; d.y = at[1]; d.running = true;
+      });
+      store.emit();
+      await wait(16);
+    }
+  }
+  eng.scriptWalk = false;
+  for (const d of world.dogs) d.running = false;
+}
+
+/** Slide a dog to a point (pixels). */
+async function dogTo(d: Dog, x: number, y: number, ms: number) {
+  const x0 = d.x, y0 = d.y;
+  d.left = x < x0; d.running = true;
+  for (let t = 0; t <= ms; t += 16) { const k = Math.min(1, t / ms); d.x = x0 + (x - x0) * k; d.y = y0 + (y - y0) * k; store.emit(); await wait(16); }
+  d.running = false;
+}
+
 async function theChase() {
   if (S.step !== 431) return;
-  await narr('You creep out among the rocks. The stench is everywhere. Then a huge shape rises out of the shadows, teeth bared. The pack leader.');
+  // The pack, lurking among the rocks.
+  const [sx, sy] = [S.x, S.y];
+  world.dogs.splice(0, world.dogs.length,
+    { x: sx - 34, y: sy + 30, left: false, running: false, lead: true }, { x: sx + 4, y: sy + 46, left: true, running: false }, { x: sx - 58, y: sy + 12, left: false, running: false });
+  store.emit();
+  await narr('You creep out among the rocks. The stench is everywhere. Then huge shapes rise out of the shadows, teeth bared. The pack, and its leader at the front.');
   await narr('You turn and RUN.');
   setStep(432);
-  // A long sprint across the territory: past the camp, along the path, toward the gorge.
-  await runTo(...tp(18, 11), 700); await runTo(...tp(27, 16), 800); await runTo(...tp(40, 18), 900);
-  await narr('Howling behind you, close, closer. At every bend a Clanmate takes up the chase and you get one breath. Then you run again.');
-  await runTo(...tp(50, 12), 900); await runTo(...tp(56, 6), 800);
-  await narr('The gorge. The dog is right behind you, and you are at the edge, with nowhere left to run.');
-  await narr('Then a blue-gray shape bursts from the bracken and slams into the dog. Bluestar! The dog topples over the edge, and Bluestar, locked to it, goes over too.');
-  await narr('Two RiverClan cats leap into the white water from the far bank: Mistyfoot and Stonefur. Together they drag Bluestar out onto the rocks.');
+  await sprint([[15, 8], [18, 11], [24, 16], [27, 24], [32, 25]]);
+  await narr('Howling behind you, close, closer. Past the camp, along the path: at every bend a Clanmate leaps out and takes the chase for a few heartbeats while you catch your breath.');
+  await sprint([[40, 24], [48, 22], [54, 22], [53, 16], [54, 10], [55, 6]]);
+  await narr('The gorge. White water roars far below. The pack leader is right behind you, and you are at the edge, with nowhere left to run.');
+  // Bluestar bursts out of the bracken and hurls herself at the dog; both go over the edge.
+  const lead = world.dogs[0]!;
+  S.flags.bsLeap = 1;
+  const [bx, by] = tp(52, 3);
+  for (let t = 0; t <= 500; t += 16) {
+    const k = t / 500;
+    scripted.set('bluestar', { x: bx + (lead.x - 6 - bx) * k, y: by + (lead.y - by) * k, walking: true, left: false });
+    store.emit(); await wait(16);
+  }
+  await narr('A blue-gray shape bursts from the bracken and slams into the dog. Bluestar!');
+  const [gx, gy] = tp(59, lead.y / 16 - 0.5);
+  const fall = dogTo(lead, gx, gy, 700);
+  for (let t = 0; t <= 700; t += 16) {
+    const k = t / 700;
+    scripted.set('bluestar', { x: lead.x - 8, y: lead.y + 2, walking: false, left: false, pose: 'arch' });
+    store.emit(); await wait(16); if (k >= 1) break;
+  }
+  await fall;
+  world.dogs.splice(0, 1); scripted.delete('bluestar'); delete S.flags.bsLeap; store.emit();
+  await narr('The dog topples over the edge, and Bluestar, locked to it, goes over too, down into the white water.');
+  // The rest of the pack, leaderless, turns tail.
+  await Promise.all(world.dogs.map((d, i) => dogTo(d, d.x - 220, d.y + 40 * (i ? 1 : -1), 900)));
+  world.dogs.splice(0, world.dogs.length); store.emit();
+  await narr('Without their leader, the rest of the pack flees. Downstream, two RiverClan cats leap into the river: Mistyfoot and Stonefur. Together they drag Bluestar out onto the rocks.');
   learn('mistyfoot'); learn('stonefur');
   setStep(433);
 }

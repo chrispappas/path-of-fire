@@ -143,6 +143,20 @@ export function drawTile(g: CanvasRenderingContext2D, c: string, tx: number, ty:
     case 'R': grass(); blob(8, 9, 6.6, ['#3e3c38', '#66635c', '#8d8a80', '#b4b0a4']); break;
     case 'h': base('#cdb27a', ['#b59a62']); bigRock(P, tx, ty); break; // the Highrock
     case 'g': grass(); bigRock(P, tx, ty); break; // the Great Rock at Fourtrees
+    case 'q': { // gorge wall: a sheer rock face in ledges, darkest toward the water
+      const toWater = drawMap && 'wW'.includes(MAPS[drawMap].get(tx + 1, ty)) ? 1 : drawMap && 'wW'.includes(MAPS[drawMap].get(tx - 1, ty)) ? -1 : 0;
+      P(0, 0, 16, 16, '#7a766c');
+      for (let y = 2; y < 16; y += 5) P(0, y + ((h(y) * 2) | 0), 16, 1, '#5a564e');
+      P((h(1) * 12) | 0, (h(2) * 12) | 0, 1, 3, '#5a564e'); P((h(3) * 12) | 0, (h(4) * 12) | 0, 3, 1, '#9a968a');
+      if (toWater === 1) { P(10, 0, 6, 16, '#4a463e'); P(14, 0, 2, 16, '#2e2a24'); }
+      if (toWater === -1) { P(0, 0, 6, 16, '#4a463e'); P(0, 0, 2, 16, '#2e2a24'); }
+      break;
+    }
+    case 'w': // white water racing through the gorge
+      P(0, 0, 16, 16, '#2e6494');
+      for (let i = 0; i < 5; i++) { const x = (h(i) * 12) | 0, y = (h(i + 5) * 15) | 0; P(x, y, 4, 1, '#e8f2f8'); P(x + 1, y + 1, 3, 1, '#9cc4e0'); }
+      P((h(11) * 13) | 0, (h(12) * 13) | 0, 2, 2, '#f4f8fa');
+      break;
     case 'c': // cave rock wall: dark, with faint ledges
       P(0, 0, 16, 16, '#2a2630'); P((h(1) * 10) | 0, (h(2) * 14) | 0, 6, 1, '#3a3642'); P((h(3) * 10) | 0, (h(4) * 14) | 0, 4, 1, '#1a1720');
       break;

@@ -125,3 +125,31 @@ export function catSpr(pal: string, frame = 0, flip = false, pose: Pose = 'stand
   cache.set(k, c);
   return c;
 }
+
+/** A big dog from the pack, 22×14, facing right (or left when flipped); frame 0/1 are its run cycle. Drawn with rectangles:
+ *  outline first (the silhouette nudged one pixel each way), then the colours on top. */
+const dogCache = new Map<string, HTMLCanvasElement>();
+export function dogSpr(frame = 0, flip = false, lead = false): HTMLCanvasElement {
+  const k = `${frame}${flip}${lead}`;
+  const hit = dogCache.get(k);
+  if (hit) return hit;
+  const c = document.createElement('canvas');
+  c.width = 22; c.height = 14;
+  const g = c.getContext('2d')!;
+  const [b, d, l] = lead ? ['#4a3a2c', '#241a12', '#7a6450'] : ['#7a5a36', '#4a3420', '#a88a60'];
+  const legs = frame ? [[5, 10, 1, 3], [8, 11, 1, 2], [13, 10, 1, 3], [16, 11, 1, 2]] : [[6, 11, 1, 2], [7, 10, 1, 3], [14, 11, 1, 2], [15, 10, 1, 3]];
+  const shape: [number, number, number, number, string][] = [
+    [1, 3, 1, 2, b], [2, 4, 2, 2, b], // tail, up and wagging-stiff
+    [4, 5, 13, 5, b], [5, 5, 10, 2, d], // body with a dark saddle
+    [15, 2, 4, 5, b], [16, 0, 2, 3, d], // head, ear
+    [19, 4, 2, 3, l], [20, 4, 1, 1, '#120c08'], // muzzle, nose
+    [17, 3, 1, 1, '#f0c020'], // eye
+    [19, 7, 2, 1, '#f4f0e8'], // bared teeth
+    ...legs.map(([x, y, w, h]) => [x!, y!, w!, h!, d] as [number, number, number, number, string]),
+  ];
+  const put = (x: number, y: number, w: number, h: number, col: string) => { g.fillStyle = col; g.fillRect(flip ? 22 - x - w : x, y, w, h); };
+  for (const [x, y, w, h] of shape) for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) put(x + dx!, y + dy!, w, h, '#120c08');
+  for (const [x, y, w, h, col] of shape) put(x, y, w, h, col);
+  dogCache.set(k, c);
+  return c;
+}
