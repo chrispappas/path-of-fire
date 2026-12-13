@@ -69,11 +69,11 @@ export const NPCS: NpcDef[] = [
   // Step 70: Bluestar stands on the lower ledge of the Highrock for the ceremony.
   { id: 'bluestar', map: 'camp', p: () => (s() === 70 ? [15, 4] : s() === 10 || s() > 70 ? [15, 5] : [17, 7]), when: () => true },
   { id: 'lionheart', map: 'camp', p: [11, 8], when: () => s() !== 20 },
-  { id: 'tigerclaw', map: 'camp', p: [19, 9], when: () => true },
+  { id: 'tigerclaw', map: 'camp', p: [19, 9], when: () => s() < 243 }, // exiled at 243
   { id: 'graypaw', map: 'camp', p: [10, 13], when: () => s() < 213 && ((s() !== 41 && s() !== 20 && s() < 50) || s() > 70 || !!S.flags.vigil) }, // from 213 he lives in RiverClan
   { id: 'ravenpaw', map: 'camp', p: [12, 15], when: () => s() < 41 },
   { id: 'spottedleaf', map: 'camp', p: [24, 11], when: () => s() < 42 || !!S.flags.ghost },
-  { id: 'yellowfang', map: 'camp', p: () => (s() >= 70 ? [24, 11] : [25, 13]), when: () => (s() >= 32 && s() < 42) || s() >= 70 },
+  { id: 'yellowfang', map: 'camp', p: () => (s() >= 70 ? [24, 11] : [25, 13]), when: () => (s() >= 32 && s() < 42) || (s() >= 70 && s() < 333) }, // lost in the fire at 333
   { id: 'elders', map: 'camp', p: [6, 9], when: () => true },
   { id: 'halftail', map: 'camp', p: [4, 10], when: () => true },
   { id: 'oneeye', map: 'camp', p: [7, 10], when: () => true },
@@ -82,9 +82,9 @@ export const NPCS: NpcDef[] = [
   { id: 'sandpaw', map: 'camp', p: [16, 15], when: () => true },
   { id: 'dustpaw', map: 'camp', p: [18, 17], when: () => true },
   { id: 'frostfur', map: 'camp', p: [20, 17], when: () => true },
-  { id: 'cloudkit', map: 'camp', p: [21, 18], when: () => s() >= 303 },
+  { id: 'cloudkit', map: 'camp', p: [21, 18], when: () => s() >= 303 && s() < 312 }, // carried off by Twolegs at 312
   // Book 2: the new apprentices.
-  { id: 'cinderpaw', map: 'camp', p: [11, 17], when: () => s() >= 100 },
+  { id: 'cinderpaw', map: 'camp', p: () => (s() >= 152 ? [24, 11] : [11, 17]), when: () => s() >= 100 }, // in the medicine den once she trains there
   { id: 'brackenpaw', map: 'camp', p: [12, 18], when: () => s() >= 100 },
 ];
 export interface Npc { id: string; x: number; y: number; walking?: boolean; left?: boolean; ghost?: boolean; pose?: 'stand' | 'stretch' | 'arch' | RestPose }

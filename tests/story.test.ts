@@ -167,6 +167,26 @@ describe('book 2', () => {
     S.map = 'camp'; await onEnter(); expect(S.step).toBe(303);
     await talk('bluestar'); expect(S.step).toBe(310);
   });
+  test('book 4 chapters 2-5', async () => {
+    store.autoChoice = () => 0;
+    S.step = 310; S.name = 'Fireheart'; S.map = 'camp';
+    await talk('bluestar'); expect(S.step).toBe(311);
+    S.map = 'forest'; syncPrey(); await stalk(world.prey[0]!); expect(S.step).toBe(312);
+    expect(npcList('camp').some((n) => n.id === 'cloudkit')).toBe(false);
+    S.map = 'garden'; await onMarker('fence'); expect(S.step).toBe(313);
+    S.map = 'camp'; await talk('bluestar'); expect(S.step).toBe(320);
+    await talk('bluestar'); expect(S.step).toBe(321);
+    S.map = 'forest'; await onMarker('snake'); expect(S.step).toBe(322);
+    S.map = 'camp'; await talk('bluestar'); expect(S.step).toBe(330);
+    S.map = 'forest'; await onMarker('sunning'); expect(S.step).toBe(331);
+    S.map = 'camp'; await onEnter(); expect(S.step).toBe(332);
+    S.map = 'forest'; await onMarker('sunning'); expect(S.step).toBe(333);
+    S.map = 'camp'; await onEnter(); expect(S.step).toBe(334);
+    expect(npcList('camp').some((n) => n.id === 'yellowfang')).toBe(false);
+    S.map = 'forest'; await onMarker('sunning'); expect(S.step).toBe(340);
+    await onMarker('fourtrees'); expect(S.step).toBe(341);
+    S.map = 'camp'; await onEnter(); expect(S.step).toBe(342);
+  });
 });
 
 describe('maps', () => {

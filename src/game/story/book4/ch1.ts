@@ -67,10 +67,6 @@ export const B4CH1 = (): StepTable => ({
     target: () => at('camp', 15, 6),
     talk: { bluestar: accepted },
   },
-  310: {
-    chapter: 'B4 · 2 · Cloudpaw',
-    goal: 'To be continued: chapter 2 is on its way',
-  },
 });
 
 async function princess() {

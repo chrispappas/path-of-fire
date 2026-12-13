@@ -33,8 +33,10 @@ function Portrait({ pal, on }: { pal: string; on: boolean }) {
 function End() {
   const st = S.trust + S.friend;
   return <div>
-    <h1>{S.step >= 244 ? 'Forest of Secrets' : S.step >= 154 ? 'Fire and Ice' : 'Fireheart'}</h1>
-    <p>{S.step >= 244
+    <h1>{S.step >= 342 ? 'Rising Storm' : S.step >= 244 ? 'Forest of Secrets' : S.step >= 154 ? 'Fire and Ice' : 'Fireheart'}</h1>
+    <p>{S.step >= 342
+      ? 'You have finished Book 4. The forest burned and grew back, Yellowfang walks with StarClan, and ShadowClan has a new leader with amber eyes. Tigerstar is coming.'
+      : S.step >= 244
       ? 'You have finished Book 3. Tigerclaw’s secret is out and he is gone from ThunderClan, and you, once a kittypet called Rusty, are now Clan deputy. But the forest has not seen the last of him.'
       : S.step >= 154
       ? 'You have finished Book 2. WindClan is home, Cinderpaw has found her path, and you have seen the darkness in Tigerclaw’s heart.'

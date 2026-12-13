@@ -16,6 +16,8 @@ export function catName(id: string): string {
   if (S.step >= 100 && id === 'sandpaw') return 'Sandstorm';
   if (S.step >= 100 && id === 'dustpaw') return 'Dustpelt';
   if (S.step >= 310 && id === 'cloudkit') return 'Cloudpaw';
+  if (S.step >= 330 && id === 'cinderpaw') return 'Cinderpelt';
+  if (S.step >= 340 && id === 'tigerclaw') return 'Tigerstar';
   return CATS[id]?.n ?? id;
 }
 
