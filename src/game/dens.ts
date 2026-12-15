@@ -100,9 +100,27 @@ export function drawFeature(kind: string, P: Paint, h: (i: number) => number, se
       for (let i = 0; i < 18; i++) P(-4 + ((h(i + 800) * (w + 8)) | 0), -8 + ((h(i + 810) * 13) | 0), 1, 1, heather ? (i % 2 ? '#9a5aa8' : '#c890d0') : i % 3 ? '#f0d030' : '#f8e870');
       return 40;
     }
-    case 'tallrock': { // WindClan's Tallrock: a tall dark granite boulder in the middle of the hollow
-      lumps(P, [[8, 2, 7, 14], [5, 10, 6, 7], [11, 12, 6, 5]], ['#141418', '#303036', '#4a4a52', '#6a6a74'], h, 0.1);
-      for (let i = 0; i < 14; i++) P(3 + ((h(i + 900) * 10) | 0), -10 + ((h(i + 910) * 24) | 0), 1, 1, i % 2 ? '#8a8a92' : '#1e1e22'); // granite speckle
+    case 'tallrock': { // WindClan's Tallrock: a broad, craggy granite outcrop with a sloping flat top, wider than it is tall
+      const poly: [number, number][] = [[-7, 15], [-6, 4], [-3, -3], [5, -7], [14, -5], [20, 0], [23, 9], [22, 15]];
+      const inside = (x: number, y: number) => {
+        let c = false;
+        for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+          const [xi, yi] = poly[i]!, [xj, yj] = poly[j]!;
+          if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c;
+        }
+        return c;
+      };
+      for (let y = -8; y < 16; y++) for (let x = -8; x < 24; x++) {
+        const px = x + 0.5, py = y + 0.5;
+        if (!inside(px, py)) continue;
+        const edge = !inside(px - 1, py) || !inside(px + 1, py) || !inside(px, py - 1) || !inside(px, py + 1);
+        const top = py < -3 + (px - 5) * 0.15 + 4; // the sloping top face catches the light
+        const face = px < 6 + (py + 7) * 0.3 ? 2 : 1; // two facets down the front
+        P(x, y, 1, 1, edge ? '#141418' : top ? '#74747c' : face === 2 ? '#55555c' : '#3a3a40');
+      }
+      for (const [x, y, w] of [[0, 6, 5], [10, 3, 6], [14, 9, 4]] as const) P(x, y, w, 1, '#26262c'); // cracks and ledges
+      for (let i = 0; i < 16; i++) P(-4 + ((h(i + 900) * 24) | 0), -3 + ((h(i + 910) * 17) | 0), 1, 1, i % 2 ? '#8a8a92' : '#26262c'); // granite speckle
+      lumps(P, [[-8, 13, 4, 2.5]], ['#141418', '#303036', '#4a4a52', '#6a6a74'], h, 0.1); // a loose stone at its foot
       return 14;
     }
     case 'leaderDen': gorseDen(P, h, lumps, ox, oy, 1.15); return 14;

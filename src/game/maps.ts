@@ -169,7 +169,7 @@ function buildMoor() {
   rect(m, 11, 13, 12, 15, 'K'); rect(m, 11, 14, 12, 14, 'e');
   const F = FEATURES.moor;
   F.push({ kind: 'heatherArch', x: 11, y: 14 }); // one arch over both tunnel tiles
-  m.set(16, 13, 'N'); F.push({ kind: 'tallrock', x: 16, y: 13 });
+  rect(m, 15, 13, 17, 13, 'N'); F.push({ kind: 'tallrock', x: 16, y: 13 }); // broad: it covers three tiles
   // Each den on the gorse ring, in the direction (degrees, 0 = east, the far end) it lies from the middle.
   for (const [kind, deg] of [['leaderDen', 0], ['eldersDen', 40], ['apprenticesDen', 140], ['nurseryDen', 220], ['medicineDen', 300]] as const) {
     let best: [number, number] = [0, 0], bd = 9;
