@@ -30,6 +30,8 @@ export const EXITS: Exit[] = [
   { from: 'forest', to: 'camp', x0: 31, y0: 18, x1: 33, y1: 20, at: [15, 18], mark: [32, 20], back: [0, 10] },
   { from: 'forest', to: 'moor', x0: 34, y0: -9, x1: 38, y1: 0, at: [1.6, 17], mark: [36, 0], back: [0, 10] },
   { from: 'camp', to: 'forest', x0: 0, y0: 20, x1: 99, y1: 99, at: [32, 25], mark: [15, 21], back: [0, -10] },
+  // The back way out, through the ferns behind the nursery and past the dirtplace; it comes out above the ravine, east of the camp.
+  { from: 'camp', to: 'forest', x0: 29, y0: 5, x1: 99, y1: 8, at: [38, 19], mark: [29, 6], back: [-10, 0] },
   { from: 'moor', to: 'highstones', x0: 27, y0: -9, x1: 31, y1: 0, at: [12, 27.4], mark: [29, 0], back: [0, 10] },
   { from: 'highstones', to: 'moor', x0: 0, y0: 29, x1: 99, y1: 99, at: [29, 1.6], mark: [12, 29], back: [0, -10] },
   { from: 'moor', to: 'forest', x0: -9, y0: 0, x1: 0, y1: 99, at: [36, 1.6], mark: [0, 17], back: [10, 0] },
@@ -57,6 +59,7 @@ export const DENS: Den[] = [
   { n: 'Medicine den', x: 26, y: 11, d: 'Through a tunnel of ferns, a quiet grassy clearing with a little pool, and a big rock split down the middle where the herbs are kept. It smells of marigold and mint.' },
   { n: 'Highrock', x: 15, y: 3.5, d: 'The great rock from which the leader speaks to the Clan.', lore: 'highrock' },
   { n: 'Leader’s den', x: 16, y: 4.6, d: 'Bluestar’s den: a hollow in a crack at the foot of the Highrock, its entrance curtained with trailing lichen.' },
+  { n: 'Dirtplace', x: 27.5, y: 6.5, d: 'A sandy patch behind the nursery, fenced in by nettles. Beyond it, a wall of ferns: the easiest way to slip out of camp unseen.' },
   { n: 'Fresh-kill pile', x: 12, y: 12, d: 'Prey caught for the Clan. Elders and queens eat first.', lore: 'freshkill' },
 ];
 

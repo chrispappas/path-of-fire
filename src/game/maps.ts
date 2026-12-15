@@ -156,6 +156,21 @@ function buildCamp() {
   }
   for (const [x, y] of ring) m.set(x, y, 'K');
   for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) if (m.get(x, y) === 'T') { const v = r(); if (v < 0.3) m.set(x, y, 'B'); else if (v < 0.36) m.set(x, y, 'G'); }
+  // Behind the nursery: a wall of ferns you can push through (k), the dirtplace (a sandy patch bound by nettles), and the
+  // easiest way to sneak out of camp, through more ferns off the east edge.
+  const back: [number, number][] = [[26, 6], [26, 7], [27, 6], [28, 6], [27, 7], [28, 7], [29, 6], [29, 7]]; // two tiles tall, so a cat never snags on the edges
+  for (const [x, y] of back) m.set(x, y, x === 26 || x === 29 ? 'k' : 'S');
+  for (const [x, y] of [[27, 5], [28, 5], [27, 8], [28, 8]] as const) m.set(x, y, 'n');
+  F.push({ kind: 'dirtplace', x: 27, y: 6 });
+  // Keep the rest of the outside out of reach: anything open next to the new way becomes bracken wall.
+  const way = new Set([...back, [27, 5], [28, 5], [27, 8], [28, 8]].map(([x, y]) => `${x},${y}`));
+  for (const k of way) {
+    const [x, y] = k.split(',').map(Number) as [number, number];
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+      const t = m.get(x + dx, y + dy);
+      if (!way.has(`${x + dx},${y + dy}`) && !'TKNRh#'.includes(t) && x + dx > 25) m.set(x + dx, y + dy, 'K');
+    }
+  }
   return m;
 }
 

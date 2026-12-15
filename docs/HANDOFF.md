@@ -41,6 +41,7 @@ Books 1–6 are complete and playable to each book's end screen. Step ranges:
 - **Camp dens** (`dens.ts`, `FEATURES` in `maps.ts`): laid out after the Warriors wiki's Camp page (warriors.fandom.com/wiki/Camp; it refuses plain fetches, so read it in the browser).
   - ThunderClan: warriors' thornbush by the Highrock with a nettle patch, bramble nursery beside it, fern-walled medicine clearing with a pool and split rock, apprentices' fern clump with a mossy stump, and the elders' fallen tree. The prisoner's nest is at its root end. The entrance is a one-cat gorse tunnel.
   - WindClan's hollow on the moor: heather tunnel, Tallrock, gorse dens round the edge, warriors' nests in the open.
+  - Behind the nursery: a fern gap to the dirtplace (sand fenced by nettles) and a back exit off the east edge into the forest above the ravine (second camp→forest entry in `EXITS`).
   - Each feature is one sprite on its anchor tile; the tiles it covers are 'N' (solid).
 - **Dogs** (`world.dogs`, `dogSpr`): the pack chase uses `sprint()` and `dogTo()` in `book5.ts`.
 - **Maps:**

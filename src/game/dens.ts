@@ -138,6 +138,9 @@ export function drawFeature(kind: string, P: Paint, h: (i: number) => number, se
       lumps(P, [[0, 8, 5, 7]], GORSE, h, 0.3);
       return 14;
     }
+    case 'dirtplace': // scuffed, scraped sand behind the nursery
+      for (let i = 0; i < 9; i++) { const x = ((h(i + 990) * 28) | 0), y = ((h(i + 995) * 28) | 0); P(x, y, 4, 2, '#a88a58'); P(x + 1, y + 2, 2, 1, '#8a6e44'); }
+      return -20;
     case 'nest': // a warrior's nest out in the open: a ring of heather and moss
       lumps(P, [[8, 10, 6, 3]], ['#3a3020', '#5a5a32', '#6e7038', '#8a8a48'], h, 0.3);
       lumps(P, [[8, 10, 3.5, 1.6]], ['#4a3e28', '#6a7a3a', '#7a8a44', '#8a9a4e'], h, 0.2);
