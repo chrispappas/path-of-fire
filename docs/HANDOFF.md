@@ -1,0 +1,57 @@
+# Handoff: where Path of Fire stands
+
+Read `CLAUDE.md` first for the layout and rules. This file covers what's done, what's open, and how the work has been done.
+
+## Working agreements
+- Push straight to `main`. Cloudflare Workers auto-deploys it.
+- **Never commit `wrangler.jsonc`.** It holds a local, uncommitted edit by the owner. Stage with `git add src tests docs`, never `git add -A`.
+- Commit messages end with a `Co-Authored-By: Claude …` line.
+- Before committing, run `npm run typecheck` and `npm test` (17 tests: book 1 twice, every chapter, and map reachability).
+- Check visual changes in the browser at phone size (`resize_window` mobile), then reset the viewport to desktop.
+- A dev server is usually already running on http://localhost:5175. Vite refuses to start a second one.
+- Dev tools: the DevBar under the game jumps between steps. Turn it on in production with Menu → Settings → dev tools. In dev, `window.PF` exposes the state and story functions.
+
+## Story status
+Books 1–5 are complete and playable to each book's end screen. Step ranges:
+
+| Book | Steps | Files |
+|---|---|---|
+| 1 Into the Wild | 0–80 | `story/book1.ts`, `story/scenes.ts` |
+| 2 Fire and Ice | 100–154 | `story/book2/ch1.ts`–`ch6.ts` |
+| 3 Forest of Secrets | 200–244 | `story/book3/ch1.ts`–`ch5.ts` |
+| 4 Rising Storm | 300–342 | `story/book4/ch1.ts`, `story/book4/rest.ts` |
+| 5 A Dangerous Path | 400–435 | `story/book5.ts` |
+
+- `docs/books-2-3-plan.md` records the actual step numbers for books 2–5.
+- To add a book:
+  1. Add it to `books()` in `steps.ts`.
+  2. Write a `bookN()` start function, modelled on `book5()`.
+  3. Add a "Begin Book N" button and an end-screen title/text to `src/ui/Menu.tsx`.
+  4. Give cats who move their spots in `NPCS` (`world.ts`).
+  5. Add a test to `tests/story.test.ts`.
+- Name changes over time: `catName` in `progress.ts`. Sprite size over time: `catSize`. The big cats are listed in `BIG`.
+- Step field `away: [...]` hides cats from their usual `NPCS` spots during a scene.
+
+## Recently added systems
+- **Cat sizes** (`sprites.ts` `CUT`/`shrink`, `drawCat` in `engine.ts`): kit, apprentice, adult and big. Big cats draw 1.25× larger. Portraits and battle sprites still use adult size.
+- **Dogs** (`world.dogs`, `dogSpr`): the pack chase uses `sprint()` and `dogTo()` in `book5.ts`.
+- **Maps:**
+  - The gorge, the stepping stones and the Great Rock are in the forest.
+  - The barn is on the wider moor.
+  - Highstones is a cave map.
+  - Highrock and Bluestar's lichen-crack den are in camp.
+  - Rocks are drawn as ellipse unions (`BIG_ROCKS`, `bigRock()` in `tiles.ts`).
+- **Controller support** (`src/ui/gamepad.ts`): the pad sends the same key presses the keyboard does.
+  - Left stick → `eng.stick` (analog walking).
+  - On button-only overlays (`.ov`), the D-pad moves focus and A clicks the focused button.
+  - B/Start → Escape (menus) or `m` (overworld).
+  - Tested with a simulated pad only. Battles and hunting were never tried with a pad, and no real Xbox controller has been tried.
+
+## Open ideas (offered, not yet asked for)
+- Book 6 (*The Darkest Hour*), steps from 500.
+- Ease the Tigerclaw fight (book 3, ch5; 80 HP).
+- Fire visuals for the book 4 fire scenes.
+- Move Bluestar's usual camp spot to her den; widen the den crack.
+- Slow down Bluestar's leap at the gorge.
+- Kit/apprentice sizes for portraits and battle sprites; a properly drawn big sprite instead of 1.25× scaling.
+- Test the controller on real hardware, including battles and hunting.
