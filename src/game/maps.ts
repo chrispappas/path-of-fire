@@ -1,7 +1,7 @@
 // Map layouts as tile-letter grids, generated from seeded random so they never change.
 // G grass, L lawn, f flowers, D dirt path, S sand, p fresh-kill pile, X flat rock, M marsh,
 // Y fern, k bracken (slow), T tree, O great oak, P pine, B bush, R rock, h highrock, W water, F fence,
-// H house, K bracken wall, N den, V moor grass, E heather, Q Thunderpath, U tunnel mouth, Z stepping stones.
+// H house, K bracken/gorse wall, N den (drawn by a feature), n nettles (slow), e entrance tunnel, V moor grass, E heather, Q Thunderpath, U tunnel mouth, Z stepping stones.
 import { rng } from './util';
 
 export type MapId = 'garden' | 'forest' | 'camp' | 'moor' | 'highstones';
@@ -16,9 +16,14 @@ export class Grid {
 }
 
 /** Bushes and bracken: you can push through them, slowly. */
-export const SLOW = new Set(['B', 'k']);
+export const SLOW = new Set(['B', 'k', 'n']);
 export const SOLID = new Set(['T', 'P', 'R', 'W', 'F', 'H', 'K', 'h', 'N', 'O', 'Q', 'Z', 'J', 'A', 'c', '*', 'g', 'q', 'w', '#']); // Z: RiverClan can cross; you can't
 const OBSTACLE = 'TPBR';
+
+/** Things drawn as one sprite over several tiles (dens, the fallen tree, the Tallrock...): kind and anchor tile.
+ *  The tiles they cover are set solid ('N') by the map builder; props.ts draws them. */
+export interface Feature { x: number; y: number; kind: string }
+export const FEATURES: Record<MapId, Feature[]> = { garden: [], forest: [], camp: [], moor: [], highstones: [] };
 
 function disc(m: Grid, cx: number, cy: number, r: number, c: string, ry = r) {
   for (let y = Math.floor(cy - ry); y <= cy + ry; y++)
@@ -115,14 +120,32 @@ function undergrowth(m: Grid, r: () => number, keep: [number, number, number][])
   }
 }
 
+/** ThunderClan's camp: a sandy ravine clearing under the Highrock, ringed by a single wall of thick bracken (gorse by
+ *  the entrance), with forest beyond. Laid out after the Warriors wiki's description of the forest camp. */
 function buildCamp() {
-  // The clearing, ringed by a single wall of thick bracken (K), with forest beyond.
-  const m = new Grid(30, 22, 'T'), r = rng(5);
+  const m = new Grid(30, 22, 'T'), r = rng(5), F = FEATURES.camp;
+  const den = (kind: string, ax: number, ay: number, tiles: [number, number][]) => { for (const [x, y] of tiles) m.set(x, y, 'N'); F.push({ kind, x: ax, y: ay }); };
   disc(m, 15, 11, 12, 'S', 8);
-  rect(m, 14, 19, 16, 21, 'D');
+  rect(m, 15, 19, 15, 21, 'e'); F.push({ kind: 'gorseArch', x: 15, y: 20 }); // the entrance: a gorse tunnel, one cat wide
   for (const [x, y] of [[14, 4], [15, 4], [16, 4], [15, 3], [14, 3], [16, 3]] as const) m.set(x, y, 'h');
-  for (const [x, y] of [[20, 6], [21, 6], [5, 7], [6, 7], [21, 16], [22, 16], [8, 16], [9, 16], [26, 10]] as const) m.set(x, y, 'N');
-  m.set(24, 10, 'Y'); m.set(25, 10, 'Y'); m.set(12, 12, 'p');
+  rect(m, 14, 5, 16, 5, 'D'); // scuffed earth at the foot of the Highrock
+  for (const [x, y] of [[17, 4], [18, 4], [17, 5]] as const) m.set(x, y, 'n'); // the nettle patch by the Highrock
+  // Warriors' den: a thornbush with low-hanging branches, a few paces from the Highrock, looking across to the entrance.
+  den('thornbush', 20, 6, [[19, 5], [20, 5], [21, 5], [19, 6], [20, 6], [21, 6]]);
+  // Nursery: a bramble bush so thick it looks impenetrable, beside the warriors' den.
+  den('bramble', 24, 8, [[23, 7], [24, 7], [23, 8], [24, 8]]);
+  // Medicine den, in a shadowy corner: a fern tunnel into a small grassy clearing with a pool and a rock split by a crack.
+  for (const [x, y] of [[24, 10], [25, 10], [24, 13], [25, 13], [23, 13], [23, 10]] as const) m.set(x, y, 'k'); // the fern walls
+  rect(m, 24, 11, 25, 12, 'G');
+  den('splitrock', 26, 10, [[26, 10], [26, 11]]);
+  den('pool', 26, 12, [[26, 12]]);
+  // Apprentices' den: a clump of ferns in a corner, with a mossy stump in front where they share prey.
+  den('ferns', 8, 16, [[8, 16], [9, 16]]);
+  den('stump', 10, 15, [[10, 15]]);
+  // Elders' den: under the tangled branches of a fallen tree. The prisoner's nest is at the tree's other, root end.
+  den('log', 6, 7, [[5, 7], [6, 7], [7, 7], [8, 7]]);
+  den('stump', 6, 13, [[6, 13]]); den('stump', 22, 14, [[22, 14]]);
+  m.set(12, 12, 'p'); // the fresh-kill pile
   const open = (x: number, y: number) => !'TK#'.includes(m.get(x, y));
   const ring: [number, number][] = [];
   for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) {
@@ -140,8 +163,25 @@ function buildCamp() {
 function buildMoor() {
   const W = 58, m = new Grid(W, 34, 'V'), r = rng(23);
   for (let y = 0; y < 34; y++) for (let x = 0; x < 48; x++) { const v = r(); m.set(x, y, v < 0.3 ? 'E' : v < 0.35 ? 'B' : v < 0.38 ? 'R' : 'V'); }
-  // The old WindClan camp: a sandy hollow ringed with gorse, open on the west.
-  disc(m, 16, 14, 5, 'B', 4.5); disc(m, 16, 14, 4, 'S', 3.5); rect(m, 11, 13, 12, 15, 'S');
+  // WindClan's camp: a sandy hollow ringed with gorse (K), entered from the west through a heather tunnel. The Tallrock
+  // stands in the middle; the dens are gorse bushes round the edge; warriors sleep out under the sky.
+  disc(m, 16, 14, 5, 'K', 4.5); disc(m, 16, 14, 4, 'S', 3.5);
+  rect(m, 11, 13, 12, 15, 'K'); rect(m, 11, 14, 12, 14, 'e');
+  const F = FEATURES.moor;
+  F.push({ kind: 'heatherArch', x: 11, y: 14 }); // one arch over both tunnel tiles
+  m.set(16, 13, 'N'); F.push({ kind: 'tallrock', x: 16, y: 13 });
+  // Each den on the gorse ring, in the direction (degrees, 0 = east, the far end) it lies from the middle.
+  for (const [kind, deg] of [['leaderDen', 0], ['eldersDen', 40], ['apprenticesDen', 140], ['nurseryDen', 220], ['medicineDen', 300]] as const) {
+    let best: [number, number] = [0, 0], bd = 9;
+    for (let y = 8; y <= 20; y++) for (let x = 10; x <= 22; x++) {
+      if (m.get(x, y) !== 'K') continue;
+      const a = Math.atan2(y - 14, x - 16), d = Math.abs(Math.atan2(Math.sin(a - (deg * Math.PI) / 180), Math.cos(a - (deg * Math.PI) / 180)));
+      if (d < bd) { bd = d; best = [x, y]; }
+    }
+    m.set(best[0], best[1], 'N'); F.push({ kind, x: best[0], y: best[1] });
+  }
+  F.push({ kind: 'nest', x: 14, y: 16 }, { kind: 'nest', x: 18, y: 16 }, { kind: 'nest', x: 15, y: 11 }); // warriors' nests in the open
+  F.push({ kind: 'huntingStones', x: 18, y: 15 }, { kind: 'grindingStone', x: 18, y: 12 });
   // The Thunderpath, with a tunnel underneath where the road crosses a ditch.
   rect(m, 43, 0, 44, 33, 'Q'); m.set(43, 24, 'U'); m.set(44, 24, 'U');
   for (let y = 0; y < 34; y++) for (let x = 45; x < W; x++) m.set(x, y, r() < 0.3 ? 'E' : 'V');
@@ -150,7 +190,7 @@ function buildMoor() {
   rect(m, 48, 12, 54, 13, 'A'); rect(m, 48, 14, 54, 17, 'J'); m.set(51, 17, 'I');
   for (const [x, y] of [[47, 11], [55, 11], [46, 27], [56, 27]] as const) m.set(x, y, 'B');
   rect(m, 45, 18, 46, 25, 'D'); // through the tunnel, the track up to the farm
-  path(m, [[0, 17], [8, 15], [11, 14]], 'D'); path(m, [[21, 14], [30, 18], [38, 23], [42, 24]], 'D');
+  path(m, [[0, 17], [8, 15], [10, 14]], 'D'); path(m, [[18, 20], [30, 19], [38, 23], [42, 24]], 'D'); // to the camp's heather tunnel; from below the camp to the Thunderpath
   for (let x = 0; x < W; x++) { m.set(x, 0, 'R'); m.set(x, 33, 'R'); }
   path(m, [[29, 8], [29, 1]], 'D'); rect(m, 28, 0, 30, 0, 'D'); // north to Highstones
   for (let y = 0; y < 34; y++) { m.set(0, y, 'R'); m.set(W - 1, y, 'R'); }

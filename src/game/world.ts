@@ -49,11 +49,12 @@ export function exitToward(from: MapId, to: MapId): Exit | null {
 
 export interface Den { n: string; x: number; y: number; d: string; lore?: string }
 export const DENS: Den[] = [
-  { n: 'Warriors’ den', x: 20.5, y: 6, d: 'The senior warriors sleep here, under a low-spreading bush near the Highrock.' },
-  { n: 'Elders’ den', x: 5.5, y: 7, d: 'A sheltered nook beside a fallen tree. It smells of old fur and good stories.' },
-  { n: 'Nursery', x: 21.5, y: 16, d: 'A thick bramble den, the safest spot in camp, where queens raise their kits.' },
-  { n: 'Apprentices’ den', x: 8.5, y: 16, d: 'Your new home. Mossy, crowded, and full of snoring.' },
-  { n: 'Medicine den', x: 26, y: 10, d: 'Down a fern tunnel, a rock cleft full of drying herbs. It smells of marigold and mint.' },
+  { n: 'Warriors’ den', x: 20, y: 6.4, d: 'A thornbush with branches that sweep the ground, a few paces from the Highrock. The senior warriors sleep in the warm middle; the youngest get the drafty edge.' },
+  { n: 'Elders’ den', x: 5, y: 7.4, d: 'Lush grass under the tangled branches of a fallen tree, reached through a maze of twigs. It smells of old fur and good stories.' },
+  { n: 'Prisoner’s nest', x: 8.5, y: 7.4, d: 'At the root end of the fallen tree, far from the elders’ ears but in plain sight of the warriors’ den.' },
+  { n: 'Nursery', x: 23.5, y: 8, d: 'A bramble bush so thick it looks like nothing could get in. One small gap leads inside, where the queens raise their kits.' },
+  { n: 'Apprentices’ den', x: 8.5, y: 16, d: 'A clump of ferns in the corner, with a mossy stump out front where apprentices share their prey. Crowded, and full of snoring.' },
+  { n: 'Medicine den', x: 26, y: 11, d: 'Through a tunnel of ferns, a quiet grassy clearing with a little pool, and a big rock split down the middle where the herbs are kept. It smells of marigold and mint.' },
   { n: 'Highrock', x: 15, y: 3.5, d: 'The great rock from which the leader speaks to the Clan.', lore: 'highrock' },
   { n: 'Leader’s den', x: 16, y: 4.6, d: 'Bluestar’s den: a hollow in a crack at the foot of the Highrock, its entrance curtained with trailing lichen.' },
   { n: 'Fresh-kill pile', x: 12, y: 12, d: 'Prey caught for the Clan. Elders and queens eat first.', lore: 'freshkill' },
@@ -76,17 +77,17 @@ export const NPCS: NpcDef[] = [
   { id: 'graypaw', map: 'camp', p: [10, 13], when: () => s() < 213 && ((s() !== 41 && s() !== 20 && s() < 50) || s() > 70 || !!S.flags.vigil) }, // from 213 he lives in RiverClan
   { id: 'ravenpaw', map: 'camp', p: [12, 15], when: () => s() < 41 },
   { id: 'spottedleaf', map: 'camp', p: [24, 11], when: () => s() < 42 || !!S.flags.ghost },
-  { id: 'yellowfang', map: 'camp', p: () => (s() >= 70 ? [24, 11] : [25, 13]), when: () => (s() >= 32 && s() < 42) || (s() >= 70 && s() < 333) }, // lost in the fire at 333
+  { id: 'yellowfang', map: 'camp', p: () => (s() >= 70 ? [24, 11] : [9, 8]), when: () => (s() >= 32 && s() < 42) || (s() >= 70 && s() < 333) }, // a prisoner by the fallen tree at first; lost in the fire at 333
   { id: 'elders', map: 'camp', p: [6, 9], when: () => true },
   { id: 'halftail', map: 'camp', p: [4, 10], when: () => true },
   { id: 'oneeye', map: 'camp', p: [7, 10], when: () => true },
   { id: 'longtail', map: 'camp', p: [19, 14], when: () => true },
-  { id: 'whitestorm', map: 'camp', p: [22, 8], when: () => true },
+  { id: 'whitestorm', map: 'camp', p: [21, 8], when: () => true },
   { id: 'sandpaw', map: 'camp', p: [16, 15], when: () => true },
   { id: 'dustpaw', map: 'camp', p: [18, 17], when: () => true },
   { id: 'frostfur', map: 'camp', p: [20, 17], when: () => true },
-  { id: 'cloudkit', map: 'camp', p: () => (s() >= 402 ? [9, 17] : [21, 18]), when: () => (s() >= 303 && s() < 312) || s() >= 402 }, // carried off by Twolegs at 312, home at 402
-  { id: 'brindleface', map: 'camp', p: [22, 18], when: () => s() >= 303 && s() < 410 },
+  { id: 'cloudkit', map: 'camp', p: () => (s() >= 402 ? [9, 17] : [22, 10]), when: () => (s() >= 303 && s() < 312) || s() >= 402 }, // carried off by Twolegs at 312, home at 402
+  { id: 'brindleface', map: 'camp', p: [22, 9], when: () => s() >= 303 && s() < 410 },
   // Book 2: the new apprentices.
   { id: 'cinderpaw', map: 'camp', p: () => (s() >= 152 ? [24, 11] : [11, 17]), when: () => s() >= 100 }, // in the medicine den once she trains there
   { id: 'brackenpaw', map: 'camp', p: [12, 18], when: () => s() >= 100 },

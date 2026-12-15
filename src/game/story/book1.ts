@@ -204,7 +204,7 @@ export const BOOK1 = (): StepTable => ({
       const f = S.flags;
       return ['Care for Yellowfang:', f.ygHerbs ? '' : 'herbs from Spottedleaf', f.ygPrey ? '' : 'catch her some prey', f.ygHerbs && f.ygPrey ? 'talk to her' : ''].filter(Boolean).join(' ');
     },
-    target: () => (!S.flags.ygHerbs ? at('camp', 24, 11) : !S.flags.ygPrey ? huntTarget(30, 30)() : at('camp', 25, 13)),
+    target: () => (!S.flags.ygHerbs ? at('camp', 24, 11) : !S.flags.ygPrey ? huntTarget(30, 30)() : at('camp', 9, 8)),
     prey: (m) => (m === 'forest' && !S.flags.ygPrey ? 1 : 0),
     caught: async (name) => { S.flags.ygPrey = 1; await narr(`A plump ${name}. Yellowfang will grumble, but she’ll eat it.`); },
     talk: {

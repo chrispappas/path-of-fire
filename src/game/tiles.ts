@@ -3,7 +3,6 @@ import { MAPS, type MapId } from './maps';
 import { type Season, seasonal } from './seasons';
 import { T, hash } from './util';
 
-type Cols = [string, string, string, string];
 
 /** Ground under bushes, rocks and trees: forest grass, or moor grass on the moor. */
 let moorGround = false;
@@ -59,6 +58,7 @@ function groundUnder(tx: number, ty: number): string {
   for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const t = m.get(tx + dx!, ty + dy!); if ('XSDVEM'.includes(t)) n.set(t, (n.get(t) ?? 0) + 1); }
   let best = 'G', bn = 1;
   for (const [t, k] of n) if (k > bn) { best = t; bn = k; }
+  if (best === 'G' && drawMap === 'camp' && ![[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => m.get(tx + dx!, ty + dy!) === 'G')) return 'S'; // in camp, sand unless next to grass
   return best === 'G' && drawMap === 'moor' ? 'V' : best;
 }
 
@@ -86,19 +86,18 @@ export function drawTile(g: CanvasRenderingContext2D, c: string, tx: number, ty:
     P(0, 0, 16, 16, col);
     for (let i = 0; i < n; i++) P((h(i) * 15) | 0, (h(i + 20) * 15) | 0, 1, 1 + ((h(i + 40) * 2) | 0), sp[i % sp.length]!);
   };
-  /** Shaded round blob (tree canopy, bush, rock): cols = outline, dark, mid, light. */
-  const blob = (cx0: number, cy0: number, r: number, cols: Cols) => {
-    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
-      const dx = x + 0.5 - cx0, dy = y + 0.5 - cy0, d = Math.hypot(dx, dy);
-      if (d >= r) continue;
-      let k = d > r - 1.2 ? 0 : dx + dy < -r * 0.45 ? 3 : dx + dy < r * 0.35 ? 2 : 1;
-      if (k > 1 && h(x * 16 + y + 99) < 0.15) k--;
-      P(x, y, 1, 1, cols[k]!);
-    }
-  };
   const grass = () => (moorGround ? base('#8a9a52', ['#9aaa5e', '#7a8a46']) : base('#4d8436', ['#5f9a40', '#3e6e2c', '#6b7a34']));
   switch (c) {
-    case 'G': grass(); if (h(7) < 0.25) { P(4, 9, 1, 2, '#7ab84e'); P(5, 8, 1, 3, '#7ab84e'); P(6, 9, 1, 2, '#7ab84e'); } break;
+    case 'G':
+      grass(); if (h(7) < 0.25) { P(4, 9, 1, 2, '#7ab84e'); P(5, 8, 1, 3, '#7ab84e'); P(6, 9, 1, 2, '#7ab84e'); }
+      if (drawMap === 'camp') for (const [dx, dy] of [[0, -1], [0, 1], [-1, 0], [1, 0]] as const) { // a ragged edge where grass meets the sandy clearing
+        if (!'Sp'.includes(MAPS.camp.get(tx + dx, ty + dy))) continue;
+        for (let i = 0; i < 16; i++) {
+          const d = 1 + ((h(i + 70 + dx * 3 + dy * 5) * 4) | 0);
+          if (dx) P(dx < 0 ? 0 : 16 - d, i, d, 1, '#cdb27a'); else P(i, dy < 0 ? 0 : 16 - d, 1, d, '#cdb27a');
+        }
+      }
+      break;
     case 'V': base('#8a9a52', ['#9aaa5e', '#7a8a46', '#a89a5a']); break;
     case 'E': { // heather: low tufts with purple flower-tops on moor grass
       base('#8a9a52', ['#9aaa5e', '#7a8a46']);
@@ -119,7 +118,20 @@ export function drawTile(g: CanvasRenderingContext2D, c: string, tx: number, ty:
       });
       break;
     case 'D': base('#8b6b42', ['#9c7a4c', '#765a36', '#a8885a']); break;
-    case 'S': base('#cdb27a', ['#dcc490', '#b59a62']); break;
+    case 'S':
+      base('#cdb27a', ['#dcc490', '#b59a62']);
+      if (drawMap === 'camp') { // thick grass where the clearing meets the bracken wall
+        const m = MAPS.camp;
+        for (const [dx, dy] of [[0, -1], [0, 1], [-1, 0], [1, 0]] as const) {
+          if (m.get(tx + dx, ty + dy) !== 'K') continue;
+          for (let i = 0; i < 7; i++) {
+            const a = h(i + 30) * 16, b = h(i + 40) * 5;
+            const x = dx ? (dx < 0 ? b : 15 - b) : a, y = dy ? (dy < 0 ? b : 15 - b) : a;
+            P(x | 0, (y | 0) - 1, 1, 3, i % 2 ? '#5a8a34' : '#6e9a3e'); P((x | 0) + 1, y | 0, 1, 2, '#4a7a2c');
+          }
+        }
+      }
+      break;
     case 'p': base('#cdb27a', ['#dcc490']); P(4, 8, 8, 4, '#7a5a3a'); P(5, 6, 3, 3, '#9a7a5a'); P(9, 7, 3, 2, '#6a4a2a'); break;
     case 'X':
       P(0, 0, 16, 16, '#a39d8c'); P(0, 15, 16, 1, '#8a8576'); P((h(1) * 10) | 0, (h(2) * 12) | 0, 5, 1, '#8a8576');
@@ -137,10 +149,10 @@ export function drawTile(g: CanvasRenderingContext2D, c: string, tx: number, ty:
         for (let k = 0; k < 6; k++) { P(x + (k >> 1), 12 - k * 2, 1, 2, col); P(x + (k >> 1) + 1, 12 - k * 2, 1, 1, '#8ccc58'); }
       }
       break;
-    case 'T': case 'B': case 'R': case 'k': { // props (props.ts) stand on this: the ground around them, and a shadow
+    case 'T': case 'B': case 'R': case 'k': case 'n': { // props (props.ts) stand on this: the ground around them, and a shadow
       const under = groundUnder(tx, ty);
       if (under === 'G') grass(); else drawTile(g, under, tx, ty);
-      const w = c === 'T' ? 6 : c === 'k' ? 0 : 5;
+      const w = c === 'T' ? 6 : c === 'k' || c === 'n' ? 0 : 5;
       if (w) { g.fillStyle = '#00000038'; for (let y = 12; y < 16; y++) { const k = Math.sqrt(1 - ((y - 13.5) / 2.5) ** 2); g.fillRect(X + Math.round(8 - w * k), Y + y, Math.round(2 * w * k), 1); } }
       break;
     }
@@ -235,7 +247,8 @@ export function drawTile(g: CanvasRenderingContext2D, c: string, tx: number, ty:
       }
       break;
     case 'K': P(0, 0, 16, 16, '#28401c'); P((h(11) * 14) | 0, (h(12) * 14) | 0, 2, 2, '#1a3814'); break; // under the bracken wall (props.ts)
-    case 'N': base('#cdb27a', ['#b59a62']); blob(8, 9, 7.8, ['#1e3c16', '#2e5a22', '#40782c', '#5a9a3c']); P(5, 9, 6, 6, '#140e08'); P(5, 9, 6, 1, '#2e5a22'); break;
+    case 'N': { const u = groundUnder(tx, ty); if (u === 'G') grass(); else drawTile(g, u, tx, ty); break; } // a den or other feature (props.ts) stands here
+    case 'e': if (drawMap === 'moor') drawTile(g, 'S', tx, ty); else drawTile(g, 'D', tx, ty); break; // entrance tunnel floor; the arch is in props.ts
     default: P(0, 0, 16, 16, '#000');
   }
 }

@@ -8,12 +8,13 @@
 //  k  bracken (slows you down): a patch of arching fronds
 //  K  bracken wall (solid): the thick single ring of bracken around the ThunderClan camp
 //  R  rocks: lumpy boulders, flat slabs, angular standing stones and little clusters
-import { MAPS, type MapId } from './maps';
+import { FEATURES, MAPS, type Feature, type MapId } from './maps';
+import { drawFeature } from './dens';
 import { type Season, seasonal } from './seasons';
 import { branches } from './tiles';
 import { hash } from './util';
 
-export const PROPS = new Set(['T', 'B', 'R', 'K', 'k']);
+export const PROPS = new Set(['T', 'B', 'R', 'K', 'k', 'n']);
 export interface Sprite { c: HTMLCanvasElement; ox: number; oy: number; base: number }
 
 type Paint = (x: number, y: number, w: number, h: number, c: string) => void;
@@ -163,6 +164,9 @@ function rock(P: Paint, h: (i: number) => number) {
   }
 }
 
+/** From a tile toward the middle of its camp (for which way a den's mouth faces). */
+const centre = (map: MapId, tx: number, ty: number): [number, number] => (map === 'moor' ? [16 - tx, 14 - ty] : [15 - tx, 11 - ty]);
+
 /** Burn a sprite: every colour goes to a dark, ashy brown-black. */
 function char(c: HTMLCanvasElement) {
   const g = c.getContext('2d')!, img = g.getImageData(0, 0, c.width, c.height), d = img.data;
@@ -174,21 +178,42 @@ function char(c: HTMLCanvasElement) {
   g.putImageData(img, 0, 0);
 }
 
+/** Nettles: upright stems with jagged, drooping leaf pairs. */
+function nettles(P: Paint, h: (i: number) => number) {
+  for (let i = 0; i < 6; i++) {
+    const x = 2 + ((h(i + 10) * 12) | 0), len = 7 + ((h(i + 20) * 6) | 0);
+    P(x, 15 - len, 1, len, '#2a4a1a');
+    for (let k = 2; k < len; k += 3) { const y = 15 - k; P(x - 2, y, 2, 1, '#3a6a24'); P(x - 3, y + 1, 1, 1, '#2e5a1e'); P(x + 1, y, 2, 1, '#4a7a2c'); P(x + 3, y + 1, 1, 1, '#2e5a1e'); }
+    P(x - 1, 15 - len, 3, 1, '#4a7a2c');
+  }
+}
+
+const featureAt = new Map<string, Feature>();
+for (const [map, fs] of Object.entries(FEATURES)) for (const f of fs) featureAt.set(`${map}:${f.x},${f.y}`, f);
+
 const cache = new Map<string, Sprite>();
 /** The sprite for the prop on this tile in a season, or null if the tile has none. `charred`: after the fire. */
 export function propSprite(map: MapId, tx: number, ty: number, season: Season, charred = false): Sprite | null {
-  const t = MAPS[map].get(tx, ty);
-  if (!PROPS.has(t)) return null;
+  const t = MAPS[map].get(tx, ty), feat = featureAt.get(`${map}:${tx},${ty}`);
+  if (!feat && !PROPS.has(t)) return null;
   const key = `${map}:${season}:${tx},${ty}${charred ? ':c' : ''}`;
   let sp = cache.get(key);
   if (sp) return sp;
-  const OX = 16, OY = 32, c = document.createElement('canvas');
-  c.width = 48; c.height = 50;
+  const big = !!feat, OX = big ? 48 : 16, OY = big ? 48 : 32, c = document.createElement('canvas');
+  c.width = big ? 128 : 48; c.height = big ? 96 : 50;
   const g = c.getContext('2d')!;
   const P: Paint = (x, y, w, hh, col) => { g.fillStyle = col; g.fillRect(OX + Math.round(x), OY + Math.round(y), w, hh); };
   const h = (i: number) => hash(tx, ty, i);
   let base = 13;
-  if (t === 'T') { tree(P, h, season, treeKind(tx, ty)); base = 14; }
+  // Gorse rather than bracken: the WindClan camp's wall, and either side of ThunderClan's entrance tunnel.
+  const gorse = t === 'K' && (map === 'moor' || (map === 'camp' && Math.abs(tx - 15) <= 2 && ty >= 18));
+  if (feat) {
+    const d = Math.hypot(...centre(map, tx, ty));
+    base = drawFeature(feat.kind, P, h, season, lumps, fronds, d ? [centre(map, tx, ty)[0] / d, centre(map, tx, ty)[1] / d] : [0, 1]);
+  }
+  else if (gorse) { lumps(P, [[8, 6, 9, 8], [3, 11, 6, 5], [13, 11, 6, 5]], ['#1e2e14', '#34482a', '#46602e', '#5e7a3a'], h, 0.3); for (let i = 0; i < 10; i++) P(((h(i + 50) * 16) | 0), -1 + ((h(i + 60) * 14) | 0), 1, 1, i % 3 ? '#f0d030' : '#f8e870'); base = 15; }
+  else if (t === 'n') { nettles(P, h); base = 14; }
+  else if (t === 'T') { tree(P, h, season, treeKind(tx, ty)); base = 14; }
   else if (t === 'B') bush(P, h, map === 'moor');
   else if (t === 'k') { lumps(P, [[8, 13, 7, 3]], ['#1a3412', '#24461a', '#2e5a1e', '#3a6c24'], h, 0.2); fronds(P, h, 7 + ((h(1) * 3) | 0), 13); base = 14; }
   else if (t === 'K') { P(0, 6, 16, 10, '#1e3c14'); fronds(P, h, 9, 18); fronds(P, (i) => h(i + 100), 6, 12); base = 15; }

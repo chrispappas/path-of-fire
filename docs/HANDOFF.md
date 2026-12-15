@@ -38,6 +38,10 @@ Books 1–6 are complete and playable to each book's end screen. Step ranges:
 - **Props** (`props.ts`): trees (T: round, maple, elm, larch, varied sizes), bushes (B), bracken (k) and the camp's bracken wall (K), and rocks (R: boulder, slab, standing stone, cluster). Each is a per-tile sprite, depth-sorted with the cats in `render()`. The ground layer only paints what's under them. Bushes and bracken are passable at half speed (`SLOW` in `maps.ts`, `paceAt`). `undergrowth()` scatters bracken and rocks over the forest from its own seed.
 - **Fire** (`fire.ts`): a step's `fire: { map: 'smoke' | 'blaze' | 'ashes' }` draws haze, smoke, embers, flames on the trees west of the river, or the burnt aftermath (props charred). Used in book 4 ch4.
 - **Bluestar's den**: her usual camp spot is inside the widened crack under the Highrock.
+- **Camp dens** (`dens.ts`, `FEATURES` in `maps.ts`): laid out after the Warriors wiki's Camp page (warriors.fandom.com/wiki/Camp; it refuses plain fetches, so read it in the browser).
+  - ThunderClan: warriors' thornbush by the Highrock with a nettle patch, bramble nursery beside it, fern-walled medicine clearing with a pool and split rock, apprentices' fern clump with a mossy stump, and the elders' fallen tree. The prisoner's nest is at its root end. The entrance is a one-cat gorse tunnel.
+  - WindClan's hollow on the moor: heather tunnel, Tallrock, gorse dens round the edge, warriors' nests in the open.
+  - Each feature is one sprite on its anchor tile; the tiles it covers are 'N' (solid).
 - **Dogs** (`world.dogs`, `dogSpr`): the pack chase uses `sprint()` and `dogTo()` in `book5.ts`.
 - **Maps:**
   - The gorge, the stepping stones and the Great Rock are in the forest.
