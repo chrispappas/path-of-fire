@@ -1,8 +1,8 @@
 // The dialogue box: types out each line, shows the speaker's portrait, and offers choices.
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { CATS } from '../game/data/cats';
-import { catName } from '../game/progress';
-import { catSpr } from '../game/sprites';
+import { catName, catSize } from '../game/progress';
+import { catSpr, drawSpr } from '../game/sprites';
 import { S } from '../game/state';
 import { npcList } from '../game/world';
 import { store } from './store';
@@ -36,8 +36,9 @@ export function Dialogue() {
       const n = who === 'me' ? null : npcList().find((c) => c.id === who);
       const pose = n?.pose ?? 'stand';
       const flip = who === 'me' ? S.dir < 0 : n ? (n.walking ? !!n.left : S.x < n.x) : true;
-      g.clearRect(0, 0, 16, 12);
-      g.drawImage(catSpr(who === 'me' ? 'rusty' : CATS[who]?.pal ?? 'shadow', 0, flip, pose === 'stretch' ? 'stand' : pose), 0, 0);
+      // Drawn at its real size (kits small, big warriors large) with its feet on the bottom of the frame.
+      g.clearRect(0, 0, 24, 18);
+      drawSpr(g, catSpr(who === 'me' ? 'rusty' : CATS[who]?.pal ?? 'shadow', 0, flip, pose === 'stretch' ? 'stand' : pose, catSize(who)), 12, 18);
     }
     if (d.choices) { setSel(0); setTimeout(() => btns.current[0]?.focus(), 30); }
   }, [d]);
@@ -68,7 +69,7 @@ export function Dialogue() {
   if (!d) return null;
   return (
     <div id="dlg" onClick={() => dialogCtl.advance()}>
-      <canvas id="por" ref={por} width={16} height={12} class={d.who ? '' : 'none'} />
+      <canvas id="por" ref={por} width={24} height={18} class={d.who ? '' : 'none'} />
       <div class="dbody">
         <div id="dname">{d.who ? catName(d.who) : ''}</div>
         <div id="dtext">{text.slice(0, shown)}{done && !d.choices && <span id="more">▼</span>}</div>

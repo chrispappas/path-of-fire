@@ -1,14 +1,16 @@
 // The overworld: movement, camera, map changes, place triggers, and drawing the world.
 import { CATS } from './data/cats';
 import { MAPS, type MapId } from './maps';
-import { blocked, findPathPx, interactables, type Interactable } from './movement';
+import { blocked, paceAt, findPathPx, interactables, type Interactable } from './movement';
 import { flash, goalHere, knows, learnLore, say, catSize } from './progress';
-import { catSpr, type Pose, type Size, dogSpr } from './sprites';
+import { catSpr, drawSpr, type Pose, type Size, dogSpr } from './sprites';
 import { S, reset, save, type GameState } from './state';
 import { onEnter, onMarker, stalk } from './story/scenes';
 import { here, seasonOf } from './story/steps';
 import { talk } from './story/talk';
 import { mapCanvas, overheadCanvas } from './tiles';
+import { propSprite } from './props';
+import { drawFire } from './fire';
 import { T, VH, VW, clamp, tp, wait } from './util';
 import { EXITS, MARKERS, PREY, camFocus, npcList, syncPrey, tenseTick, wanderTick, world, type Marker } from './world';
 import { store } from '../ui/store';
@@ -122,7 +124,7 @@ export function update(dt: number) {
   }
   eng.moving = !!(dx || dy);
   if (eng.moving) {
-    const l = Math.hypot(dx, dy), sp = SPEED * pace * dt, nx = S.x + (dx / l) * sp, ny = S.y + (dy / l) * sp;
+    const l = Math.hypot(dx, dy), sp = SPEED * pace * paceAt(S.x, S.y) * dt, nx = S.x + (dx / l) * sp, ny = S.y + (dy / l) * sp;
     if (!blocked(nx, S.y)) S.x = nx;
     if (!blocked(S.x, ny)) S.y = ny;
     if (dx) S.dir = dx > 0 ? 1 : -1;
@@ -150,15 +152,14 @@ function drawCat(cx: CanvasRenderingContext2D, pal: string, x: number, y: number
   if (ghost) {
     // A StarClan spirit: pale, see-through, drifting slightly, no shadow.
     cx.globalAlpha = 0.55;
-    cx.drawImage(catSpr(pal + ':ghost', frame, flip, pose, size), Math.round(x) - 8 - eng.camX, Math.round(y - 11 + Math.sin(performance.now() / 500) * 1.5) - eng.camY);
+    drawSpr(cx, catSpr(pal + ':ghost', frame, flip, pose, size), Math.round(x) - eng.camX, Math.round(y + 1 + Math.sin(performance.now() / 500) * 1.5) - eng.camY);
     cx.globalAlpha = 1;
     return;
   }
-  const k = size === 'big' ? 1.25 : 1, sw = size === 'kit' ? 8 : size === 'app' ? 10 : Math.round(12 * k);
+  const sw = size === 'kit' ? 8 : size === 'app' ? 10 : size === 'big' ? 15 : 12;
   cx.fillStyle = '#0005';
   cx.fillRect(Math.round(x) - sw / 2 - eng.camX, Math.round(y) - 1 - eng.camY, sw, 3);
-  // Big cats: the same sprite scaled up (nearest-neighbour), anchored at the feet.
-  cx.drawImage(catSpr(pal, frame, flip, pose, size), Math.round(x - 8 * k) - eng.camX, Math.round(y - 11 * k) - eng.camY, Math.round(16 * k), Math.round(12 * k));
+  drawSpr(cx, catSpr(pal, frame, flip, pose, size), Math.round(x) - eng.camX, Math.round(y) + 1 - eng.camY);
 }
 /** The golden guide paw: four round toe beans over a rounded pad. o = outline, y = gold, h = highlight. */
 const PAW = [
@@ -203,6 +204,14 @@ export function render(cx: CanvasRenderingContext2D, now: number) {
   cx.drawImage(mapCanvas(S.map, seasonOf()), -Math.round(camX), -Math.round(camY));
   const ents: { y: number; f: () => void }[] = [];
   const step = ((now / 180) | 0) % 2;
+  // Trees, bushes, bracken and rocks, sorted with the cats so they can pass behind them. Tiles below the view count
+  // too, since a tall tree reaches up into it.
+  const season = seasonOf(), charred = here().fire?.[S.map] === 'ashes';
+  for (let ty = Math.floor(camY / T) - 1; ty <= Math.floor((camY + VH) / T) + 3; ty++)
+    for (let tx = Math.floor(camX / T) - 2; tx <= Math.floor((camX + VW) / T) + 2; tx++) {
+      const sp = propSprite(S.map, tx, ty, season, charred);
+      if (sp) ents.push({ y: ty * T + sp.base, f: () => cx.drawImage(sp.c, Math.round(tx * T - sp.ox - camX), Math.round(ty * T - sp.oy - camY)) });
+    }
   for (const n of npcList()) ents.push({ y: n.y, f: () => drawCat(cx, CATS[n.id]!.pal, n.x, n.y, n.walking ? !!n.left : S.x < n.x, n.walking ? step : 0, n.pose, n.ghost, catSize(n.id)) });
   for (const d of world.dogs) ents.push({ y: d.y, f: () => {
     cx.fillStyle = '#0005'; cx.fillRect(Math.round(d.x) - 9 - camX, Math.round(d.y) - 1 - camY, 18, 3);
@@ -230,6 +239,8 @@ export function render(cx: CanvasRenderingContext2D, now: number) {
   // Guide: a bobbing paw over the goal, or an arrow at the screen edge pointing to it.
   const over = overheadCanvas(S.map, seasonOf());
   if (over) cx.drawImage(over, -Math.round(camX), -Math.round(camY));
+  const fire = here().fire?.[S.map];
+  if (fire) drawFire(cx, fire, S.map, camX, camY, now);
   const g = eng.busy ? null : goalHere();
   if (g) {
     // If the goal is a cat padding about, follow the cat.

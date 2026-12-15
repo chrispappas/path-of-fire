@@ -1,6 +1,6 @@
 // Map layouts as tile-letter grids, generated from seeded random so they never change.
 // G grass, L lawn, f flowers, D dirt path, S sand, p fresh-kill pile, X flat rock, M marsh,
-// Y fern, T tree, O great oak, P pine, B bush, R rock, h highrock, W water, F fence,
+// Y fern, k bracken (slow), T tree, O great oak, P pine, B bush, R rock, h highrock, W water, F fence,
 // H house, K bracken wall, N den, V moor grass, E heather, Q Thunderpath, U tunnel mouth, Z stepping stones.
 import { rng } from './util';
 
@@ -15,7 +15,9 @@ export class Grid {
   get(x: number, y: number): string { return x < 0 || y < 0 || x >= this.w || y >= this.h ? '#' : this.g[y]![x]!; }
 }
 
-export const SOLID = new Set(['T', 'P', 'B', 'R', 'W', 'F', 'H', 'K', 'h', 'N', 'O', 'Q', 'Z', 'J', 'A', 'c', '*', 'g', 'q', 'w', '#']); // Z: RiverClan can cross; you can't
+/** Bushes and bracken: you can push through them, slowly. */
+export const SLOW = new Set(['B', 'k']);
+export const SOLID = new Set(['T', 'P', 'R', 'W', 'F', 'H', 'K', 'h', 'N', 'O', 'Q', 'Z', 'J', 'A', 'c', '*', 'g', 'q', 'w', '#']); // Z: RiverClan can cross; you can't
 const OBSTACLE = 'TPBR';
 
 function disc(m: Grid, cx: number, cy: number, r: number, c: string, ry = r) {
@@ -90,16 +92,47 @@ function buildForest() {
   // North from Fourtrees, up onto the moor: the path splits around the Great Rock and joins again beyond it.
   path(m, [[36, 8], [34, 7], [34, 4], [36, 2], [36, 0]]); path(m, [[36, 8], [38, 7], [38, 4], [36, 2]]);
   rect(m, 35, 4, 37, 6, 'g'); // the Great Rock, where the leaders stand at Gatherings
+  undergrowth(m, rng(97), [[36, 6, 7], [30, 34, 5], [13, 37, 4], [20, 42, 4], [14, 8, 7], [53, 22, 6], [32, 24, 4], [54, 6, 5]]);
   return m;
 }
 
+/** Scatter patches of bracken and the odd rock over open grass, away from paths and the places in `keep` ([x, y, radius]).
+ *  Uses its own random stream, so the rest of the map stays exactly as it was. */
+function undergrowth(m: Grid, r: () => number, keep: [number, number, number][]) {
+  const clear = (x: number, y: number, d: number) => {
+    if (keep.some(([kx, ky, kr]) => Math.hypot(x - kx, y - ky) < kr)) return false;
+    for (let dy = -d; dy <= d; dy++) for (let dx = -d; dx <= d; dx++) if ('DSXgFWZ'.includes(m.get(x + dx, y + dy))) return false;
+    return true;
+  };
+  for (let i = 0; i < 46; i++) {
+    const cx = 2 + r() * (m.w - 4), cy = 2 + r() * (m.h - 4), rx = 1 + r() * 1.8, ry = 0.8 + r() * 1.2;
+    for (let y = Math.floor(cy - ry); y <= cy + ry; y++) for (let x = Math.floor(cx - rx); x <= cx + rx; x++)
+      if (((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1 && 'GY'.includes(m.get(x, y)) && clear(x, y, 1)) m.set(x, y, 'k');
+  }
+  for (let i = 0; i < 70; i++) {
+    const x = 1 + Math.floor(r() * (m.w - 2)), y = 1 + Math.floor(r() * (m.h - 2));
+    if (m.get(x, y) === 'G' && clear(x, y, 2)) m.set(x, y, 'R');
+  }
+}
+
 function buildCamp() {
-  const m = new Grid(30, 22, 'K');
+  // The clearing, ringed by a single wall of thick bracken (K), with forest beyond.
+  const m = new Grid(30, 22, 'T'), r = rng(5);
   disc(m, 15, 11, 12, 'S', 8);
   rect(m, 14, 19, 16, 21, 'D');
   for (const [x, y] of [[14, 4], [15, 4], [16, 4], [15, 3], [14, 3], [16, 3]] as const) m.set(x, y, 'h');
   for (const [x, y] of [[20, 6], [21, 6], [5, 7], [6, 7], [21, 16], [22, 16], [8, 16], [9, 16], [26, 10]] as const) m.set(x, y, 'N');
   m.set(24, 10, 'Y'); m.set(25, 10, 'Y'); m.set(12, 12, 'p');
+  const open = (x: number, y: number) => !'TK#'.includes(m.get(x, y));
+  const ring: [number, number][] = [];
+  for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) {
+    if (m.get(x, y) !== 'T') continue;
+    let edge = false;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (open(x + dx, y + dy)) edge = true;
+    if (edge) ring.push([x, y]);
+  }
+  for (const [x, y] of ring) m.set(x, y, 'K');
+  for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) if (m.get(x, y) === 'T') { const v = r(); if (v < 0.3) m.set(x, y, 'B'); else if (v < 0.36) m.set(x, y, 'G'); }
   return m;
 }
 

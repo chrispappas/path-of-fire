@@ -111,6 +111,15 @@ function shrink(grid: string[], [rows, cols]: [number[], number[]]): string[] {
   const pad = '.'.repeat(cols.length);
   return [...rows.map(() => '.'.repeat(16)), ...kept.map((r) => pad + r)];
 }
+/** Rows and columns doubled in each pose's grid to draw a big warrior: a deeper, longer body and thicker legs, on a
+ *  head the same size, so he reads as heavier rather than just zoomed in. The sprite is bigger than 16×12. */
+const GROW: Record<string, [number[], number[]]> = {
+  stand: [[7, 8], [7, 8, 9]], sit: [[7, 9], [5, 6]], loaf: [[8, 9], [4, 5, 6]], stretch: [[], [5, 6, 7]], side: [[], [3, 4, 5, 6]], arch: [[8, 9], [3, 6]],
+};
+function grow(grid: string[], [rows, cols]: [number[], number[]]): string[] {
+  const widen = (r: string) => [...r].flatMap((ch, x) => (cols.includes(x) ? [ch, ch] : [ch])).join('');
+  return grid.flatMap((r, y) => (rows.includes(y) ? [widen(r), widen(r)] : [widen(r)]));
+}
 const cache = new Map<string, HTMLCanvasElement>();
 /** Mix a #rrggbb colour halfway toward a pale blue-white. */
 const pale = (hex: string) => '#' + [1, 3, 5].map((i, k) => Math.round((parseInt(hex.slice(i, i + 2), 16) + [220, 235, 255][k]!) / 2).toString(16).padStart(2, '0')).join('');
@@ -124,19 +133,23 @@ export function catSpr(pal: string, frame = 0, flip = false, pose: Pose = 'stand
   const ghost = pal.endsWith(':ghost'), base = ghost ? pal.slice(0, -6) : pal;
   const p0 = PAL[base] ?? PAL.rusty!;
   const p = ghost ? Object.fromEntries(Object.entries(p0).map(([k, v]) => [k, pale(v as string)])) as unknown as typeof p0 : p0;
-  const c = document.createElement('canvas');
-  c.width = 16; c.height = 12;
-  const g = c.getContext('2d')!;
   const col: Record<string, string> = { o: p.o, b: p.b, d: p.d, l: p.l, e: p.e, n: ghost ? pale('#d77a8a') : '#d77a8a' };
   const full = POSES[pose] ?? BODY.concat(LEGS[frame]!), [hx, hy0] = HEAD[pose] ?? [0, 0];
   const cut = size === 'kit' || size === 'app' ? CUT[size][POSES[pose] ? pose : 'stand'] : undefined;
-  const grid = cut ? shrink(full, cut) : full, hy = hy0 + (cut ? cut[0].filter((r) => r > 2 + hy0).length : 0);
+  const big = size === 'big' ? GROW[POSES[pose] ? pose : 'stand']! : undefined;
+  const grid = cut ? shrink(full, cut) : big ? grow(full, big) : full;
+  const hy = hy0 + (cut ? cut[0].filter((r) => r > 2 + hy0).length : big ? big[0].filter((r) => r < 2 + hy0).length : 0);
+  const hxs = big ? big[1].filter((x) => x < 12 + hx).length : 0; // head marks shift right by the widened columns before them
+  const W = grid[0]!.length, H = grid.length;
+  const c = document.createElement('canvas');
+  c.width = W; c.height = H;
+  const g = c.getContext('2d')!;
   grid.forEach((r, y) => [...r].forEach((ch, x) => {
     const v = col[ch];
-    if (v) { g.fillStyle = v; g.fillRect(flip ? 15 - x : x, y, 1, 1); }
+    if (v) { g.fillStyle = v; g.fillRect(flip ? W - 1 - x : x, y, 1, 1); }
   }));
-  if (base === 'clawface' || base === 'tigerclaw') { g.fillStyle = '#d8a0a0'; g.fillRect(flip ? 3 - hx : 12 + hx, 2 + hy, 1, 2); }
-  if (base === 'oneeye') { g.fillStyle = p.o; g.fillRect(flip ? 4 - hx : 11 + hx, 3 + hy, 1, 1); }
+  if (base === 'clawface' || base === 'tigerclaw') { g.fillStyle = '#d8a0a0'; g.fillRect(flip ? W - 13 - hx - hxs : 12 + hx + hxs, 2 + hy, 1, 2); }
+  if (base === 'oneeye') { g.fillStyle = p.o; g.fillRect(flip ? W - 12 - hx - hxs : 11 + hx + hxs, 3 + hy, 1, 1); }
   cache.set(k, c);
   return c;
 }
@@ -170,4 +183,9 @@ export function dogSpr(frame = 0, flip = false, lead = false): HTMLCanvasElement
   for (const [x, y, w, h, col] of shape) put(x, y, w, h, col);
   dogCache.set(k, c);
   return c;
+}
+
+/** Draw a cat sprite of any size with its feet at (x, bottom), centred, `scale` pixels per sprite pixel. */
+export function drawSpr(g: CanvasRenderingContext2D, c: HTMLCanvasElement, x: number, bottom: number, scale = 1) {
+  g.drawImage(c, Math.round(x - (c.width * scale) / 2), Math.round(bottom - c.height * scale), c.width * scale, c.height * scale);
 }

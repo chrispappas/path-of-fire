@@ -36,26 +36,34 @@ function bigRock(P: Paint, tx: number, ty: number) {
   if (drawMap === 'camp') leaderDen(P, tx, ty);
 }
 
-/** Bluestar's den: a tall crack between the Highrock's two lower lobes, widening toward the ground, with lichen hanging over it. */
+/** Bluestar's den: a wide crack, big enough for her to sit in, between the Highrock's two lower lobes, widening toward the ground, with lichen hanging over it. */
 function leaderDen(P: Paint, tx: number, ty: number) {
-  const top = 4.12, bot = 4.8, cx = 15.96;
+  const top = 3.92, bot = 4.8, cx = 15.96;
   for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
     const gx = tx + (x + 0.5) / 16, gy = ty + (y + 0.5) / 16;
     if (gy < top || gy > bot) continue;
     const t = (gy - top) / (bot - top); // 0 at the tip of the crack, 1 at the ground
     const row = Math.round(gy * 16), mid = cx + (row % 3 === 0 ? 0.03 : row % 3 === 1 ? -0.02 : 0); // a slight zigzag
-    const half = 0.025 + t * 0.17, d = Math.abs(gx - mid);
+    const half = 0.06 + Math.sqrt(t) * 0.38, d = Math.abs(gx - mid);
     if (d > half + 1 / 16) continue;
     if (d > half) { P(x, y, 1, 1, '#3e3a34'); continue; } // dark lip of the crack
     const col = Math.round(gx * 16), len = top + 0.18 + ((col * 37) % 5) / 16; // lichen strands of uneven length
     P(x, y, 1, 1, col % 2 === 0 && gy < len && t > 0.15 ? (col % 4 === 0 ? '#a8b484' : '#86946a') : '#18140f');
   }
 }
-/** Has this tree dropped its leaves? All of them in leaf-bare, about a third in leaf-fall. Pines never do. */
-const isBare = (tx: number, ty: number) => drawSeason === 'leaf-bare' || (drawSeason === 'leaf-fall' && hash(tx, ty, 5) < 0.35);
+/** The ground a prop stands on: what most of its neighbours are, if they're open ground (so a boulder on Sunningrocks
+ *  sits on rock and gorse on the moor sits on moor grass); otherwise grass. */
+function groundUnder(tx: number, ty: number): string {
+  if (!drawMap) return 'G';
+  const m = MAPS[drawMap], n = new Map<string, number>();
+  for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const t = m.get(tx + dx!, ty + dy!); if ('XSDVEM'.includes(t)) n.set(t, (n.get(t) ?? 0) + 1); }
+  let best = 'G', bn = 1;
+  for (const [t, k] of n) if (k > bn) { best = t; bn = k; }
+  return best === 'G' && drawMap === 'moor' ? 'V' : best;
+}
 
 /** Bare branches: a trunk that forks into thinner and thinner twigs. P draws one pixel-art rectangle; seed varies the shape. */
-function branches(P: (x: number, y: number, w: number, h: number, c: string) => void, x: number, y: number, len: number, width: number,
+export function branches(P: (x: number, y: number, w: number, h: number, c: string) => void, x: number, y: number, len: number, width: number,
   depth: number, seed: (i: number) => number, angle = -Math.PI / 2, snow = false) {
   const dx = Math.cos(angle), dy = Math.sin(angle);
   for (let k = 0; k < len; k++) {
@@ -129,18 +137,18 @@ export function drawTile(g: CanvasRenderingContext2D, c: string, tx: number, ty:
         for (let k = 0; k < 6; k++) { P(x + (k >> 1), 12 - k * 2, 1, 2, col); P(x + (k >> 1) + 1, 12 - k * 2, 1, 1, '#8ccc58'); }
       }
       break;
-    case 'T':
-      grass();
-      if (isBare(tx, ty)) { branches(P, 7, 15, 7, 3.5, 3, h, -Math.PI / 2 + (h(8) - 0.5) * 0.3, drawSeason === 'leaf-bare'); break; }
-      P(7, 12, 3, 4, '#4a2e18'); blob(8, 7, 7.6, ['#163a1c', '#24512a', '#2f6a33', '#4b8f40']);
+    case 'T': case 'B': case 'R': case 'k': { // props (props.ts) stand on this: the ground around them, and a shadow
+      const under = groundUnder(tx, ty);
+      if (under === 'G') grass(); else drawTile(g, under, tx, ty);
+      const w = c === 'T' ? 6 : c === 'k' ? 0 : 5;
+      if (w) { g.fillStyle = '#00000038'; for (let y = 12; y < 16; y++) { const k = Math.sqrt(1 - ((y - 13.5) / 2.5) ** 2); g.fillRect(X + Math.round(8 - w * k), Y + y, Math.round(2 * w * k), 1); } }
       break;
+    }
     case 'O': grass(); break; // great oak: trunk drawn over the ground (greatOak 'trunk'), canopy or bare limbs overhead
     case 'P': // tall pine: needle-strewn ground and trunk here; the foliage is drawn overhead (see tallPine)
       base('#3e5a36', ['#4c683e', '#6a5a3a', '#7a5a34']);
       P(5, 13, 6, 2, '#2a3a24'); P(6, 2, 4, 13, '#2a180c'); P(7, 2, 2, 13, '#6a4426'); P(7, 4, 1, 9, '#8a5c34'); P(5, 14, 1, 2, '#2a180c'); P(10, 14, 1, 2, '#2a180c');
       break;
-    case 'B': grass(); blob(8, 9.5, 6, ['#1e4620', '#2f6a2e', '#3f7d36', '#5a9a48']); if (h(5) < 0.4) { P(5, 8, 1, 1, '#d8305a'); P(10, 11, 1, 1, '#d8305a'); } break;
-    case 'R': grass(); blob(8, 9, 6.6, ['#3e3c38', '#66635c', '#8d8a80', '#b4b0a4']); break;
     case 'h': base('#cdb27a', ['#b59a62']); bigRock(P, tx, ty); break; // the Highrock
     case 'g': grass(); bigRock(P, tx, ty); break; // the Great Rock at Fourtrees
     case 'q': { // gorge wall: a sheer rock face in ledges, darkest toward the water
@@ -226,10 +234,7 @@ export function drawTile(g: CanvasRenderingContext2D, c: string, tx: number, ty:
         if (tx === 3 && ty === 4) { P(4, 2, 8, 14, '#6a3e1e'); P(10, 9, 1, 1, '#e0c040'); }
       }
       break;
-    case 'K':
-      P(0, 0, 16, 16, '#28501f');
-      for (let i = 0; i < 5; i++) { const x = (h(i) * 13) | 0, y = (h(i + 9) * 10) | 0; P(x, y, 1, 6, '#4c8a30'); P(x + 1, y + 1, 2, 1, '#6aa83e'); P(x - 1, y + 3, 2, 1, '#6aa83e'); }
-      P((h(11) * 14) | 0, (h(12) * 14) | 0, 2, 2, '#1a3814'); break;
+    case 'K': P(0, 0, 16, 16, '#28401c'); P((h(11) * 14) | 0, (h(12) * 14) | 0, 2, 2, '#1a3814'); break; // under the bracken wall (props.ts)
     case 'N': base('#cdb27a', ['#b59a62']); blob(8, 9, 7.8, ['#1e3c16', '#2e5a22', '#40782c', '#5a9a3c']); P(5, 9, 6, 6, '#140e08'); P(5, 9, 6, 1, '#2e5a22'); break;
     default: P(0, 0, 16, 16, '#000');
   }

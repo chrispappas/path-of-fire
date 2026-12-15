@@ -247,16 +247,19 @@ async function theChase() {
   const lead = world.dogs[0]!;
   S.flags.bsLeap = 1;
   const [bx, by] = tp(52, 3);
-  for (let t = 0; t <= 500; t += 16) {
-    const k = t / 500;
+  // Slowed down, so you can see what happens: she crouches, springs, and hits the dog.
+  scripted.set('bluestar', { x: bx, y: by, walking: false, left: false, pose: 'arch' }); store.emit(); await wait(600);
+  for (let t = 0; t <= 1100; t += 16) {
+    const k = 1 - (1 - t / 1100) ** 2;
     scripted.set('bluestar', { x: bx + (lead.x - 6 - bx) * k, y: by + (lead.y - by) * k, walking: true, left: false });
     store.emit(); await wait(16);
   }
   await narr('A blue-gray shape bursts from the bracken and slams into the dog. Bluestar!');
   const [gx, gy] = tp(59, lead.y / 16 - 0.5);
-  const fall = dogTo(lead, gx, gy, 700);
-  for (let t = 0; t <= 700; t += 16) {
-    const k = t / 700;
+  await wait(400);
+  const fall = dogTo(lead, gx, gy, 1500);
+  for (let t = 0; t <= 1500; t += 16) {
+    const k = t / 1500;
     scripted.set('bluestar', { x: lead.x - 8, y: lead.y + 2, walking: false, left: false, pose: 'arch' });
     store.emit(); await wait(16); if (k >= 1) break;
   }

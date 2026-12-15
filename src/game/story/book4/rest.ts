@@ -130,6 +130,7 @@ export const B4CH4 = (): StepTable => ({
     goal: 'FIRE! Run back to camp!',
     target: () => at('camp', 15, 15),
     tense: true,
+    fire: { forest: 'blaze', camp: 'smoke' },
     enter: { camp: evacuate },
   },
   332: {
@@ -137,12 +138,14 @@ export const B4CH4 = (): StepTable => ({
     target: () => at('forest', 53, 22),
     tense: true,
     followers: (m) => (m === 'camp' || m === 'forest' ? FLEEING : []),
+    fire: { forest: 'blaze', camp: 'blaze' },
     places: { sunning: atTheRiver },
   },
   333: {
     goal: 'Yellowfang is missing! Go back into the camp',
     target: () => at('camp', 24, 11),
     tense: true,
+    fire: { forest: 'blaze', camp: 'ashes' },
     cats: [{ id: 'yellowfang', map: 'camp', p: [24, 11], when: () => !S.flags.yfGone }],
     enter: { camp: yellowfangLast },
     talk: { yellowfang: yellowfangLast },
@@ -150,6 +153,7 @@ export const B4CH4 = (): StepTable => ({
   334: {
     goal: 'Return to the Clan',
     target: () => at('forest', 53, 22),
+    fire: { forest: 'smoke', camp: 'ashes' },
     places: { sunning: afterFire },
   },
 });

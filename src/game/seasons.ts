@@ -47,13 +47,14 @@ function smooth(x: number, y: number) {
 }
 
 /** Recolour a finished map canvas for a season. In leaf-bare, a sprinkle of snow settles on the leafy parts. */
-export function seasonal(c: HTMLCanvasElement, season: Season) {
+/** ox, oy: where the canvas sits on the map, so small sprites drift in colour with the map around them. */
+export function seasonal(c: HTMLCanvasElement, season: Season, ox = 0, oy = 0) {
   if (season === 'greenleaf') return;
   const g = c.getContext('2d')!, img = g.getImageData(0, 0, c.width, c.height), d = img.data;
   const memo = new Map<number, [number, number, number]>();
   for (let i = 0; i < d.length; i += 4) {
     if (!d[i + 3]) continue;
-    const p0 = i / 4, variant = Math.min(7, Math.floor(smooth((p0 % c.width) / 96, p0 / c.width / 96) * 8));
+    const p0 = i / 4, variant = Math.min(7, Math.floor(smooth((ox + (p0 % c.width)) / 96, (oy + p0 / c.width) / 96) * 8));
     const key = (((d[i]! << 16) | (d[i + 1]! << 8) | d[i + 2]!) * 8) + variant;
     let t = memo.get(key);
     if (!t) memo.set(key, (t = tint(d[i]!, d[i + 1]!, d[i + 2]!, season, variant)));
@@ -61,7 +62,7 @@ export function seasonal(c: HTMLCanvasElement, season: Season) {
     const onLand = season === 'leaf-bare' && isLeafy(d[i]!, d[i + 1]!, d[i + 2]!);
     [d[i], d[i + 1], d[i + 2]] = t;
     if (onLand) {
-      const p = i / 4, x = p % c.width, y = (p / c.width) | 0;
+      const p = i / 4, x = ox + (p % c.width), y = oy + ((p / c.width) | 0);
       const n = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453;
       if (n - Math.floor(n) < 0.035) { d[i] = 240; d[i + 1] = 244; d[i + 2] = 250; }
     }

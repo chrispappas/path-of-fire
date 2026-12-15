@@ -68,7 +68,8 @@ export const NPCS: NpcDef[] = [
   { id: 'bluestar', map: 'garden', p: [27, 12], when: () => !!S.flags.bsMet && s() < 10 },
   { id: 'lionheart', map: 'garden', p: [27, 9], when: () => !!S.flags.bsMet && s() < 10 },
   // Step 70: Bluestar stands on the lower ledge of the Highrock for the ceremony.
-  { id: 'bluestar', map: 'camp', p: () => (s() === 70 ? [15, 4] : s() === 10 || s() > 70 ? [15, 5] : [17, 7]), when: () => s() < 433 }, // dies at the gorge at 433
+  // Usually in her den, the crack under the Highrock; on the ledge for the ceremony (70), and out front when you first arrive (10).
+  { id: 'bluestar', map: 'camp', p: () => (s() === 70 ? [15, 4] : s() === 10 ? [15, 5] : [15.45, 4.25]), when: () => s() < 433 }, // dies at the gorge at 433
   { id: 'lionheart', map: 'camp', p: [11, 8], when: () => s() !== 20 },
   { id: 'tigerclaw', map: 'camp', p: [19, 9], when: () => s() < 243 }, // exiled at 243
   { id: 'graypaw', map: 'camp', p: [10, 13], when: () => s() >= 512 }, // home from RiverClan in book 6

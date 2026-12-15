@@ -3,6 +3,7 @@
 // Each book (or chapter) file exports a table; add a new chapter by adding a table to BOOKS below.
 import type { MapId } from '../maps';
 import type { Season } from '../seasons';
+import type { FireLevel } from '../fire';
 import type { NpcDef } from '../world';
 import { S } from '../state';
 import { T } from '../util';
@@ -54,6 +55,8 @@ export interface Step {
   marks?: { map: MapId; x: number; y: number; kind: 'icehole'; when?: () => boolean }[];
   /** Cats that sit still at a given tile at this step, instead of their usual spot. */
   sit?: Record<string, [number, number]>;
+  /** The forest fire on each map at this step (fire.ts). */
+  fire?: Partial<Record<MapId, FireLevel>>;
   /** Camp cats stand on edge (stand/arch/sit only). */
   tense?: boolean;
   /** Maps you can't leave yet, with the message shown. */

@@ -34,7 +34,10 @@ Books 1–6 are complete and playable to each book's end screen. Step ranges:
 - Step field `away: [...]` hides cats from their usual `NPCS` spots during a scene.
 
 ## Recently added systems
-- **Cat sizes** (`sprites.ts` `CUT`/`shrink`, `drawCat` in `engine.ts`): kit, apprentice, adult and big. Big cats draw 1.25× larger. Portraits and battle sprites still use adult size.
+- **Cat sizes** (`sprites.ts` `CUT`/`shrink` and `GROW`/`grow`): kit, apprentice, adult and big. Big cats get their own wider, deeper grid (no scaling). `drawSpr` draws any size feet-down; the map, dialogue portraits and battles all use `catSize`. Lore-book cards stay adult.
+- **Props** (`props.ts`): trees (T: round, maple, elm, larch, varied sizes), bushes (B), bracken (k) and the camp's bracken wall (K), and rocks (R: boulder, slab, standing stone, cluster). Each is a per-tile sprite, depth-sorted with the cats in `render()`. The ground layer only paints what's under them. Bushes and bracken are passable at half speed (`SLOW` in `maps.ts`, `paceAt`). `undergrowth()` scatters bracken and rocks over the forest from its own seed.
+- **Fire** (`fire.ts`): a step's `fire: { map: 'smoke' | 'blaze' | 'ashes' }` draws haze, smoke, embers, flames on the trees west of the river, or the burnt aftermath (props charred). Used in book 4 ch4.
+- **Bluestar's den**: her usual camp spot is inside the widened crack under the Highrock.
 - **Dogs** (`world.dogs`, `dogSpr`): the pack chase uses `sprint()` and `dogTo()` in `book5.ts`.
 - **Maps:**
   - The gorge, the stepping stones and the Great Rock are in the forest.
@@ -48,10 +51,10 @@ Books 1–6 are complete and playable to each book's end screen. Step ranges:
   - B/Start → Escape (menus) or `m` (overworld).
   - Tested with a simulated pad only. Battles and hunting were never tried with a pad, and no real Xbox controller has been tried.
 
+## Decided
+- The game ends at book 6. Later series will be separate projects, once this one is polished.
+- The Tigerclaw fight (book 3, ch5) stays hard on purpose.
+- The controller works on real hardware; no more work needed there.
+
 ## Open ideas (offered, not yet asked for)
-- Ease the Tigerclaw fight (book 3, ch5; 80 HP).
-- Fire visuals for the book 4 fire scenes.
-- Move Bluestar's usual camp spot to her den; widen the den crack.
-- Slow down Bluestar's leap at the gorge.
-- Kit/apprentice sizes for portraits and battle sprites; a properly drawn big sprite instead of 1.25× scaling.
-- Test the controller on real hardware, including battles and hunting.
+- Play-test the book 6 fights (Bone, Scourge) and the Moonstone dream by hand.

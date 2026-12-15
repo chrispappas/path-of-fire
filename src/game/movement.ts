@@ -1,5 +1,5 @@
 // Collision, pathfinding for tap-to-move, and what the player can interact with.
-import { MAPS, SOLID, type MapId } from './maps';
+import { MAPS, SLOW, SOLID, type MapId } from './maps';
 import { S } from './state';
 import { T, tp } from './util';
 import { DENS, PREY, npcList, world, type Den, type Prey } from './world';
@@ -14,6 +14,8 @@ const solidOn = (map: MapId, px: number, py: number) => {
 /** Would a cat's feet (a 10×5 box) at (x, y) on this map overlap something solid? */
 const blockedOn = (map: MapId, x: number, y: number) =>
   solidOn(map, x - 5, y - 3) || solidOn(map, x + 5, y - 3) || solidOn(map, x - 5, y + 2) || solidOn(map, x + 5, y + 2);
+/** Walking speed on this spot: half speed pushing through bushes and bracken. */
+export const paceAt = (x: number, y: number) => (SLOW.has(MAPS[S.map].get(Math.floor(x / T), Math.floor(y / T))) ? 0.5 : 1);
 /** Would the player's feet overlap something solid at (x, y)? */
 export const blocked = (x: number, y: number) => blockedOn(S.map, x, y);
 

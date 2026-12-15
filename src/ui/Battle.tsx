@@ -3,7 +3,8 @@ import { useEffect, useRef } from 'preact/hooks';
 import type { BattleSession } from '../game/battle';
 import { CATS } from '../game/data/cats';
 import { MOVES } from '../game/data/combat';
-import { catSpr } from '../game/sprites';
+import { catSpr, drawSpr } from '../game/sprites';
+import { catSize } from '../game/progress';
 import { S } from '../game/state';
 import { hash } from '../game/util';
 
@@ -17,10 +18,10 @@ function drawScene(bc: CanvasRenderingContext2D, s: BattleSession, now: number) 
   bc.fillStyle = night ? '#2c4a2a' : '#5f9a40';
   for (let i = 0; i < 50; i++) bc.fillRect((hash(i, 8) * 240) | 0, 64 + ((hash(i, 9) * 44) | 0), 2, 1);
   bc.fillStyle = '#0004'; bc.fillRect(30, 94, 64, 6); bc.fillRect(146, 82, 64, 6);
-  (s.opt.ally ?? []).forEach((a, i) => { bc.globalAlpha = 0.85; bc.drawImage(catSpr(CATS[a]!.pal, 0, false), 6 + i * 10, 64 + i * 10, 32, 24); bc.globalAlpha = 1; });
+  (s.opt.ally ?? []).forEach((a, i) => { bc.globalAlpha = 0.85; drawSpr(bc, catSpr(CATS[a]!.pal, 0, false, 'stand', catSize(a)), 22 + i * 10, 88 + i * 10, 2); bc.globalAlpha = 1; });
   const blink = (until: number) => until > now && ((now / 60) | 0) % 2 === 1;
-  if (!blink(fx.flashP)) bc.drawImage(catSpr('rusty', 0, false, fx.lungeP > now ? 'stretch' : 'arch'), 30 + (fx.lungeP > now ? 10 : 0) + Math.sin(now / 120) * fx.shakeP, 50, 64, 48);
-  if (!blink(fx.flashF)) bc.drawImage(catSpr(s.F.pal, 0, true, fx.lungeF > now ? 'stretch' : 'arch'), 146 - (fx.lungeF > now ? 10 : 0) + Math.sin(now / 120) * fx.shakeF, 38, 64, 48);
+  if (!blink(fx.flashP)) drawSpr(bc, catSpr('rusty', 0, false, fx.lungeP > now ? 'stretch' : 'arch', catSize('me')), 62 + (fx.lungeP > now ? 10 : 0) + Math.sin(now / 120) * fx.shakeP, 98, 4);
+  if (!blink(fx.flashF)) drawSpr(bc, catSpr(s.F.pal, 0, true, fx.lungeF > now ? 'stretch' : 'arch', s.F.cat ? catSize(s.F.cat) : 'adult'), 178 - (fx.lungeF > now ? 10 : 0) + Math.sin(now / 120) * fx.shakeF, 86, 4);
   fx.shakeP *= 0.9; fx.shakeF *= 0.9;
 }
 
