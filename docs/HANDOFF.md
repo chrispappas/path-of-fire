@@ -12,7 +12,7 @@ Read `CLAUDE.md` first for the layout and rules. This file covers what's done, w
 - Dev tools: the DevBar under the game jumps between steps. Turn it on in production with Menu → Settings → dev tools. In dev, `window.PF` exposes the state and story functions.
 
 ## Story status
-Books 1–5 are complete and playable to each book's end screen. Step ranges:
+Books 1–6 are complete and playable to each book's end screen. Step ranges:
 
 | Book | Steps | Files |
 |---|---|---|
@@ -21,6 +21,7 @@ Books 1–5 are complete and playable to each book's end screen. Step ranges:
 | 3 Forest of Secrets | 200–244 | `story/book3/ch1.ts`–`ch5.ts` |
 | 4 Rising Storm | 300–342 | `story/book4/ch1.ts`, `story/book4/rest.ts` |
 | 5 A Dangerous Path | 400–435 | `story/book5.ts` |
+| 6 The Darkest Hour | 500–542 | `story/book6.ts` |
 
 - `docs/books-2-3-plan.md` records the actual step numbers for books 2–5.
 - To add a book:
@@ -48,7 +49,6 @@ Books 1–5 are complete and playable to each book's end screen. Step ranges:
   - Tested with a simulated pad only. Battles and hunting were never tried with a pad, and no real Xbox controller has been tried.
 
 ## Open ideas (offered, not yet asked for)
-- Book 6 (*The Darkest Hour*), steps from 500.
 - Ease the Tigerclaw fight (book 3, ch5; 80 HP).
 - Fire visuals for the book 4 fire scenes.
 - Move Bluestar's usual camp spot to her den; widen the den crack.

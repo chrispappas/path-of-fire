@@ -71,6 +71,7 @@ export const NPCS: NpcDef[] = [
   { id: 'bluestar', map: 'camp', p: () => (s() === 70 ? [15, 4] : s() === 10 || s() > 70 ? [15, 5] : [17, 7]), when: () => s() < 433 }, // dies at the gorge at 433
   { id: 'lionheart', map: 'camp', p: [11, 8], when: () => s() !== 20 },
   { id: 'tigerclaw', map: 'camp', p: [19, 9], when: () => s() < 243 }, // exiled at 243
+  { id: 'graypaw', map: 'camp', p: [10, 13], when: () => s() >= 512 }, // home from RiverClan in book 6
   { id: 'graypaw', map: 'camp', p: [10, 13], when: () => s() < 213 && ((s() !== 41 && s() !== 20 && s() < 50) || s() > 70 || !!S.flags.vigil) }, // from 213 he lives in RiverClan
   { id: 'ravenpaw', map: 'camp', p: [12, 15], when: () => s() < 41 },
   { id: 'spottedleaf', map: 'camp', p: [24, 11], when: () => s() < 42 || !!S.flags.ghost },

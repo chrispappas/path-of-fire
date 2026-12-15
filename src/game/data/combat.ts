@@ -24,5 +24,7 @@ export const FOES: Record<string, Foe> = {
   rc: { name: 'RiverClan warrior', pal: 'river', max: 46, str: 9, agi: 6, def: 7, xp: 30, moves: ['scratch', 'tackle', 'crush'] },
   rogue: { name: 'Rogue', pal: 'rogue', max: 48, str: 9, agi: 7, def: 6, xp: 30, moves: ['scratch', 'tackle', 'pounce'] },
   tigerclaw: { name: 'Tigerclaw', cat: 'tigerclaw', stranger: 'the dark tabby', pal: 'tigerclaw', max: 80, str: 11, agi: 6, def: 8, xp: 60, moves: ['scratch', 'pounce', 'crush', 'hiss'] },
+  bone: { name: 'Bone', cat: 'bone', stranger: 'the huge black-and-white tom', pal: 'bone', max: 64, str: 10, agi: 5, def: 8, xp: 45, moves: ['scratch', 'tackle', 'crush'] },
+  scourge: { name: 'Scourge', cat: 'scourge', stranger: 'the small black cat', pal: 'scourge', max: 70, str: 11, agi: 9, def: 6, xp: 70, moves: ['scratch', 'pounce', 'hiss', 'taunt'] },
   clawface: { name: 'Clawface', cat: 'clawface', stranger: 'the scarred tom', pal: 'clawface', max: 62, str: 10, agi: 7, def: 7, xp: 45, moves: ['scratch', 'pounce', 'crush', 'hiss'] },
 };

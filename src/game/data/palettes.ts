@@ -36,6 +36,8 @@ export const PAL: Record<string, Pal> = {
   brindleface: { b: '#a8a49c', d: '#6e6a62', l: '#d0ccc4', e: '#68b058', o: '#22201c' },
   mistyfoot: { b: '#8a9aaa', d: '#5a6878', l: '#c4ccd6', e: '#4a9ad8', o: '#1a1e24' },
   stonefur: { b: '#7a7e86', d: '#4e5258', l: '#a8acb4', e: '#e0a020', o: '#16181c' },
+  scourge: { b: '#1c1a1e', d: '#0a090c', l: '#3a3640', e: '#58a8e8', o: '#000000' },
+  bone: { b: '#26242a', d: '#101014', l: '#e8e6e2', e: '#d0b040', o: '#060608' },
   rogue: { b: '#7a7064', d: '#4a4238', l: '#a49a8c', e: '#c8c040', o: '#1a1612' },
   river: { b: '#7a6a52', d: '#4c4030', l: '#a8987c', e: '#9ad070', o: '#1a140c' },
   redtail: { b: '#a8542a', d: '#6e3014', l: '#d89a6a', e: '#e0b030', o: '#2a1006' },

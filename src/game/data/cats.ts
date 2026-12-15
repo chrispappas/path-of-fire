@@ -36,6 +36,8 @@ export const CATS: Record<string, Cat> = {
   brindleface: { n: 'Brindleface', pal: 'brindleface', d: 'A gentle gray queen who nursed Cloudkit alongside her own kits.' },
   mistyfoot: { n: 'Mistyfoot', pal: 'mistyfoot', d: 'RiverClan deputy, a blue-gray she-cat. Bluestar’s daughter, though she grew up never knowing it.' },
   stonefur: { n: 'Stonefur', pal: 'stonefur', d: 'A RiverClan warrior, broad and gray. Mistyfoot’s brother, and Bluestar’s son.' },
+  scourge: { n: 'Scourge', pal: 'scourge', d: 'Leader of BloodClan, the cats of Twolegplace. Small and black, with one white paw and a collar studded with dog teeth. Colder than winter.' },
+  bone: { n: 'Bone', pal: 'bone', d: 'Scourge’s deputy, a huge black-and-white tom who fights for whoever feeds him.' },
   rogue: { n: 'Rogue', pal: 'rogue' },
   rc: { n: 'RiverClan warrior', pal: 'river' },
   sc: { n: 'ShadowClan warrior', pal: 'shadow' },

@@ -203,6 +203,23 @@ describe('book 2', () => {
     await talk('bluestar'); expect(S.step).toBe(434);
     S.map = 'camp'; await onEnter(); expect(S.step).toBe(435);
   });
+  test('book 6: the darkest hour', async () => {
+    store.autoChoice = () => 0;
+    S.step = 500; S.name = 'Fireheart'; S.map = 'camp';
+    await talk('cinderpaw'); expect(S.step).toBe(501);
+    S.map = 'highstones'; await onMarker('moonstone'); expect(S.step).toBe(502);
+    expect(S.name).toBe('Firestar');
+    S.map = 'camp'; await onEnter(); expect(S.step).toBe(510);
+    S.map = 'forest'; await onMarker('sunning'); expect(S.step).toBe(511);
+    S.map = 'camp'; await onEnter(); expect(S.step).toBe(520);
+    expect(npcList('camp').some((n) => n.id === 'graypaw')).toBe(true);
+    S.map = 'forest'; await onMarker('fourtrees'); expect(S.step).toBe(521);
+    S.map = 'camp'; await onEnter(); expect(S.step).toBe(530);
+    S.map = 'forest'; await onMarker('fourtrees'); expect(S.step).toBe(531);
+    S.map = 'camp'; await onEnter(); expect(S.step).toBe(540);
+    S.map = 'forest'; await onMarker('fourtrees'); expect(S.step).toBe(541);
+    S.map = 'camp'; await onEnter(); expect(S.step).toBe(542);
+  });
 });
 
 describe('maps', () => {

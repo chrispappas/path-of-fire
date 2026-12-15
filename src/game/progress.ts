@@ -10,7 +10,7 @@ import { camFocus, exitToward, npcList, syncPrey } from './world';
 import { store } from '../ui/store';
 
 /** Display name: the player's changes with the story, Graypaw's after the ceremony. */
-const BIG = new Set(['tigerclaw', 'lionheart', 'whitestorm', 'clawface', 'brokenstar', 'crookedstar']);
+const BIG = new Set(['bone', 'tigerclaw', 'lionheart', 'whitestorm', 'clawface', 'brokenstar', 'crookedstar']);
 /** How big a cat is at this point in the story: kits grow into apprentices, apprentices into warriors. */
 export function catSize(id: string): Size {
   const s = S.step;
