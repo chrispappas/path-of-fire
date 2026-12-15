@@ -97,7 +97,8 @@ function buildForest() {
   // North from Fourtrees, up onto the moor: the path splits around the Great Rock and joins again beyond it.
   path(m, [[36, 8], [34, 7], [34, 4], [36, 2], [36, 0]]); path(m, [[36, 8], [38, 7], [38, 4], [36, 2]]);
   rect(m, 35, 4, 37, 6, 'g'); // the Great Rock, where the leaders stand at Gatherings
-  undergrowth(m, rng(97), [[36, 6, 7], [30, 34, 5], [13, 37, 4], [20, 42, 4], [14, 8, 7], [53, 22, 6], [32, 24, 4], [54, 6, 5]]);
+  m.set(37, 17, 'G'); FEATURES.forest.push({ kind: 'secretGap', x: 37, y: 17 }); // the camp's back way in: only a shadow in the undergrowth
+  undergrowth(m, rng(97), [[36, 6, 7], [30, 34, 5], [13, 37, 4], [20, 42, 4], [14, 8, 7], [53, 22, 6], [32, 24, 4], [54, 6, 5], [37, 18, 2]]);
   return m;
 }
 

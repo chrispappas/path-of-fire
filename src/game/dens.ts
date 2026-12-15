@@ -141,6 +141,10 @@ export function drawFeature(kind: string, P: Paint, h: (i: number) => number, se
     case 'dirtplace': // scuffed, scraped sand behind the nursery
       for (let i = 0; i < 9; i++) { const x = ((h(i + 990) * 28) | 0), y = ((h(i + 995) * 28) | 0); P(x, y, 4, 2, '#a88a58'); P(x + 1, y + 2, 2, 1, '#8a6e44'); }
       return -20;
+    case 'secretGap': // the back way into camp: just a soft shadow where the undergrowth parts, and a few bent stems
+      lumps(P, [[8, 9, 6.5, 3.5]], ['#00000018', '#00000030', '#00000026', '#0000001c'], h, 0);
+      for (const [x, y] of [[3, 8], [12, 9], [7, 11]] as const) { P(x, y, 1, 3, '#3e6e2c'); P(x + 1, y - 1, 2, 1, '#3e6e2c'); }
+      return -20;
     case 'nest': // a warrior's nest out in the open: a ring of heather and moss
       lumps(P, [[8, 10, 6, 3]], ['#3a3020', '#5a5a32', '#6e7038', '#8a8a48'], h, 0.3);
       lumps(P, [[8, 10, 3.5, 1.6]], ['#4a3e28', '#6a7a3a', '#7a8a44', '#8a9a4e'], h, 0.2);

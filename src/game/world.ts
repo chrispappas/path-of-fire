@@ -32,6 +32,8 @@ export const EXITS: Exit[] = [
   { from: 'camp', to: 'forest', x0: 0, y0: 20, x1: 99, y1: 99, at: [32, 25], mark: [15, 21], back: [0, -10] },
   // The back way out, through the ferns behind the nursery and past the dirtplace; it comes out above the ravine, east of the camp.
   { from: 'camp', to: 'forest', x0: 29, y0: 5, x1: 99, y1: 8, at: [38, 19], mark: [29, 6], back: [-10, 0] },
+  // ...and back in the same way, through a shadowy gap in the undergrowth above the ravine, into the dirtplace.
+  { from: 'forest', to: 'camp', x0: 37, y0: 17, x1: 37, y1: 17, at: [27, 7], mark: [37, 17], back: [10, 10] },
   { from: 'moor', to: 'highstones', x0: 27, y0: -9, x1: 31, y1: 0, at: [12, 27.4], mark: [29, 0], back: [0, 10] },
   { from: 'highstones', to: 'moor', x0: 0, y0: 29, x1: 99, y1: 99, at: [29, 1.6], mark: [12, 29], back: [0, -10] },
   { from: 'moor', to: 'forest', x0: -9, y0: 0, x1: 0, y1: 99, at: [36, 1.6], mark: [0, 17], back: [10, 0] },
