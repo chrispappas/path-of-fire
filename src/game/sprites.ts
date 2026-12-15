@@ -141,7 +141,8 @@ export function catSpr(pal: string, frame = 0, flip = false, pose: Pose = 'stand
   return c;
 }
 
-/** A big dog from the pack, 22×14, facing right (or left when flipped); frame 0/1 are its run cycle. Drawn with rectangles:
+/** A big dog from the pack, 22×14, facing right (or left when flipped); frame 0/1 are its run cycle. A mastiff: low, heavy body,
+ *  deep chest, big square head with a dark mask and floppy ears, short thick legs. Drawn with rectangles:
  *  outline first (the silhouette nudged one pixel each way), then the colours on top. */
 const dogCache = new Map<string, HTMLCanvasElement>();
 export function dogSpr(frame = 0, flip = false, lead = false): HTMLCanvasElement {
@@ -151,15 +152,17 @@ export function dogSpr(frame = 0, flip = false, lead = false): HTMLCanvasElement
   const c = document.createElement('canvas');
   c.width = 22; c.height = 14;
   const g = c.getContext('2d')!;
-  const [b, d, l] = lead ? ['#4a3a2c', '#241a12', '#7a6450'] : ['#7a5a36', '#4a3420', '#a88a60'];
-  const legs = frame ? [[5, 10, 1, 3], [8, 11, 1, 2], [13, 10, 1, 3], [16, 11, 1, 2]] : [[6, 11, 1, 2], [7, 10, 1, 3], [14, 11, 1, 2], [15, 10, 1, 3]];
+  // Fawn with a black mask; the pack leader is a dark brindle.
+  const [b, d, m] = lead ? ['#5a4632', '#2e2218', '#120c08'] : ['#b88e58', '#86643a', '#2a2018'];
+  const legs = frame ? [[2, 10, 2, 2], [6, 10, 2, 3], [11, 10, 2, 2], [15, 10, 2, 3]] : [[3, 10, 2, 3], [6, 10, 2, 3], [12, 10, 2, 3], [15, 10, 2, 3]];
   const shape: [number, number, number, number, string][] = [
-    [1, 3, 1, 2, b], [2, 4, 2, 2, b], // tail, up and wagging-stiff
-    [4, 5, 13, 5, b], [5, 5, 10, 2, d], // body with a dark saddle
-    [15, 2, 4, 5, b], [16, 0, 2, 3, d], // head, ear
-    [19, 4, 2, 3, l], [20, 4, 1, 1, '#120c08'], // muzzle, nose
+    [1, 4, 1, 1, b], [1, 5, 2, 1, b], // short stubby tail
+    [2, 5, 13, 5, b], [3, 5, 10, 1, d], // low, heavy body
+    [12, 4, 5, 7, b], // deep chest and shoulders
+    [14, 2, 6, 6, b], [14, 3, 2, 3, d], // big square head, floppy ear
+    [18, 4, 3, 4, m], [20, 4, 1, 1, '#000'], // short dark muzzle, nose
     [17, 3, 1, 1, '#f0c020'], // eye
-    [19, 7, 2, 1, '#f4f0e8'], // bared teeth
+    [19, 8, 2, 1, m], [19, 7, 1, 1, '#f4f0e8'], // heavy jowl, a fang
     ...legs.map(([x, y, w, h]) => [x!, y!, w!, h!, d] as [number, number, number, number, string]),
   ];
   const put = (x: number, y: number, w: number, h: number, col: string) => { g.fillStyle = col; g.fillRect(flip ? 22 - x - w : x, y, w, h); };
