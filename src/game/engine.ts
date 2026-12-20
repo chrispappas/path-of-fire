@@ -3,7 +3,7 @@ import { CATS } from './data/cats';
 import { MAPS, type MapId } from './maps';
 import { blocked, paceAt, findPathPx, interactables, type Interactable } from './movement';
 import { flash, goalHere, knows, learnLore, say, catSize } from './progress';
-import { catSpr, drawSpr, type Pose, type Size, dogSpr } from './sprites';
+import { GROOM_STEP_MS, catSpr, drawSpr, groomFrame, type Pose, type Size, dogSpr } from './sprites';
 import { S, reset, save, type GameState } from './state';
 import { digUp, freshKillPile, onEnter, onMarker, pickHerb, stalk } from './story/scenes';
 import { here, seasonOf } from './story/steps';
@@ -123,8 +123,29 @@ async function checkTriggers() {
   if (!mk) eng.lastMarker = null;
 }
 
+/** Rusty left alone: after a few seconds he sits down, then now and then licks a paw and washes, or flicks his tail. */
+const idle = { secs: 0, act: null as { pose: 'sitlick' | 'sittail'; t0: number; left: number } | null, next: 4 };
+const SIT_AFTER = 5;
+function idleTick(dt: number) {
+  if (eng.moving || eng.busy || store.dialog || store.battle || store.hunt) { idle.secs = 0; idle.act = null; idle.next = 4; return; }
+  idle.secs += dt;
+  if (idle.secs < SIT_AFTER) return;
+  if (idle.act && (idle.act.left -= dt) <= 0) { idle.act = null; idle.next = 5 + Math.random() * 6; }
+  if (!idle.act && (idle.next -= dt) <= 0) {
+    const pose = Math.random() < 0.6 ? 'sitlick' : 'sittail';
+    idle.act = { pose, t0: performance.now(), left: ((pose === 'sitlick' ? 32 : 8) * GROOM_STEP_MS) / 1000 };
+  }
+}
+/** Rusty's pose and frame when he isn't walking: a scene's pose, or sitting and grooming when idle. */
+function restingPose(): [Pose, number] {
+  if (eng.playerPose !== 'stand' || idle.secs < SIT_AFTER) return [eng.playerPose, 0];
+  if (idle.act) return [idle.act.pose, groomFrame(idle.act.pose, performance.now() - idle.act.t0)];
+  return ['sit', 0];
+}
+
 export function update(dt: number) {
   if (store.screen === 'play') tenseTick(dt); // runs during scenes too
+  idleTick(dt);
   if (eng.busy || store.screen !== 'play') { eng.moving = eng.scriptWalk; return; }
   wanderTick(dt, (x, y) => !blocked(x, y) && Math.hypot(x - S.x, y - S.y) > 14);
   const k = eng.keys;
@@ -266,7 +287,8 @@ export function render(cx: CanvasRenderingContext2D, now: number) {
     const t = eng.trail[Math.max(0, eng.trail.length - back)] ?? [S.x - 12, S.y, S.dir];
     ents.push({ y: t[1], f: () => drawCat(cx, CATS[id]!.pal, t[0], t[1], t[2] < 0, walk, 'stand', false, catSize(id)) });
   }
-  ents.push({ y: S.y, f: () => drawCat(cx, 'rusty', S.x, S.y, S.dir < 0, eng.moving ? ((eng.anim / 0.15) | 0) % 2 : 0, eng.moving ? 'stand' : eng.playerPose, false, catSize('me')) });
+  const [pPose, pFrame]: [Pose, number] = eng.moving ? ['stand', ((eng.anim / 0.15) | 0) % 2] : restingPose();
+  ents.push({ y: S.y, f: () => drawCat(cx, 'rusty', S.x, S.y, S.dir < 0, pFrame, pPose, false, catSize('me')) });
   ents.sort((a, b) => a.y - b.y).forEach((e) => e.f());
 
   // Guide: a bobbing paw over the goal, or an arrow at the screen edge pointing to it.
