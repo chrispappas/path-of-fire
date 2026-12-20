@@ -98,15 +98,15 @@ const SPHINX = [
   '................',
   '................',
   '................',
-  '..........o..o..',
-  '.........oboobo.',
-  '.........obbbbo.',
-  '....ooooooebbeo.',
-  '...obbdbbdolnnlo',
-  '..obbbdbbdbbllbo',
-  '.obbbbbbbbbllllo',
-  'obbbbbbbbblllllo',
-  '.oooooooooooooo.',
+  '.......o..o.....',
+  '......oboobo....',
+  '......obbbbo....',
+  '......oebbeo....',
+  '..ooooolnnlo....',
+  '.obbdbbobllbo...',
+  'obbbdbbbbbbboooo',
+  'obbbbbbbbllllllo',
+  '.ooooooooooooooo',
 ];
 const STAND_LIFT = [
   '...........o..o.',
@@ -200,7 +200,7 @@ for (const [k, f] of Object.entries(FRAMES)) POSES[k] = f[0]!;
 /** Each animated pose's frames are cut down or grown like the plain pose they come from. */
 const LIKE: Record<string, string> = { sphinx: 'loaf', standlick: 'stand', sitlick: 'sit', sittail: 'sit' };
 /** Where the head sits in each pose, relative to standing (for scars and one-eye marks). */
-const HEAD: Record<string, [number, number]> = { sit: [-3, 0], loaf: [-1, 5], stretch: [-1, 4], side: [-1, 7], arch: [-1, 2], sphinx: [-1, 3], sitlick: [-3, 0], sittail: [-3, 0], standlick: [0, 0] };
+const HEAD: Record<string, [number, number]> = { sit: [-3, 0], loaf: [-1, 5], stretch: [-1, 4], side: [-1, 7], arch: [-1, 2], sphinx: [-4, 3], sitlick: [-3, 0], sittail: [-3, 0], standlick: [0, 0] };
 
 export type Pose = 'stand' | 'walk' | 'sit' | 'loaf' | 'stretch' | 'side' | 'arch' | 'sphinx' | 'standlick' | 'sitlick' | 'sittail';
 /** A grooming cat's frames over time: lift the paw, lick it a few times, (sitting) wash the face, lick again, rest. */
