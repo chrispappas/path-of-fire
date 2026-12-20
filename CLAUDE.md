@@ -7,6 +7,8 @@ npm run dev        # local dev server; window.PF exposes state and story functio
                    # and a dev-only toolbar under the game steps/jumps through the story (src/ui/DevBar.tsx)
 npm test           # plays the whole story headlessly + checks every place/cat is reachable
 npm run typecheck
+npm run tiles      # redraws the Tiled tileset (src/game/tiled/tiles.png, tiles.tsj) from the game's tile and prop art
+npm run tiles -- export <map>   # writes a generated map to src/game/tiled/<map>.json, to move it into Tiled
 npm run build      # tsc + vite build → dist/
 npm run deploy     # build + wrangler deploy
 ```
@@ -21,6 +23,7 @@ npm run deploy     # build + wrangler deploy
   - `progress.ts`: `say`/`narr`/`choose`, learn/XP, `setStep`, `objective()`/`goal()` (read from the step table) and `catName`.
   - `world.ts`: named places (markers), camp dens, `NPCS` (each cat's usual spots and when it lives there) and prey.
   - `maps.ts` (layouts as tile-letter grids), `tiles.ts` (pixel art), `sprites.ts` (cat sprite).
+  - **`tiled/`: maps edited in [Tiled](https://www.mapeditor.org/).** The garden (`garden.json`) is one; the other maps are still generated in `maps.ts` and move over one at a time (`npm run tiles -- export <map>`, then load it with `fromTiled` in `maps.ts` and delete its builder). Only the tile layer `Ground` is read (`tiled.ts`), one tile letter per cell; the game still draws every tile itself, so the tileset picture is only a guide for editing. All maps share the external tileset `tiles.tsj`, whose tile ids are positions in `TILESET` (`tileset.ts`): only ever append to that list. After changing `TILESET` or tile/prop art, or editing a map, run `npm run tiles` (the tileset samples tiles from the maps); `tests/tiled.test.ts` fails until it's current. Save maps as JSON with the layer format CSV.
   - `engine.ts`: movement, camera, map changes, triggers, drawing the world, `startGame`.
   - `movement.ts`: collision, BFS pathfinding, interactables.
   - `battle.ts` / `hunt.ts`: the rules (session classes) plus `battle()`/`hunt()`, which story code awaits.

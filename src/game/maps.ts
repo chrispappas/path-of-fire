@@ -1,19 +1,17 @@
-// Map layouts as tile-letter grids, generated from seeded random so they never change.
+// Map layouts as tile-letter grids. The garden is a Tiled map (src/game/tiled/garden.json); the rest are still
+// generated from seeded random so they never change.
 // G grass, L lawn, f flowers, D dirt path, S sand, p fresh-kill pile, X flat rock, M marsh,
 // Y fern, k bracken (slow), T tree, O great oak, P pine, B bush, R rock, h highrock, W water, F fence,
 // H house, K bracken/gorse wall, N den (drawn by a feature), n nettles (slow), e entrance tunnel, V moor grass, E heather, Q Thunderpath, U tunnel mouth, Z stepping stones.
 import { rng } from './util';
+import { Grid } from './grid';
+import { fromTiled, type TiledMap } from './tiled';
+import gardenJson from './tiled/garden.json';
+const garden = gardenJson as TiledMap;
+export { Grid };
 
 export type MapId = 'garden' | 'forest' | 'camp' | 'moor' | 'highstones';
 
-export class Grid {
-  g: string[][];
-  constructor(public w: number, public h: number, fill: string) {
-    this.g = Array.from({ length: h }, () => Array<string>(w).fill(fill));
-  }
-  set(x: number, y: number, c: string) { if (x >= 0 && y >= 0 && x < this.w && y < this.h) this.g[y]![x] = c; }
-  get(x: number, y: number): string { return x < 0 || y < 0 || x >= this.w || y >= this.h ? '#' : this.g[y]![x]!; }
-}
 
 /** Bushes and bracken: you can push through them, slowly. */
 export const SLOW = new Set(['B', 'k', 'n']);
@@ -50,32 +48,6 @@ function path(m: Grid, pts: [number, number][], c = 'D') {
       }
     }
   }
-}
-
-function buildGarden() {
-  const m = new Grid(34, 22, 'G'), r = rng(7);
-  // Rusty's garden: a small lawn behind a little cottage, fenced off from the neighbours' gardens on two sides
-  // and from the woods on the east. Past the fences, the neighbours' grass and trees.
-  for (let y = 0; y < 22; y++) for (let x = 0; x < 13; x++) { const v = r(); if (v < 0.16) m.set(x, y, 'T'); else if (v < 0.22) m.set(x, y, 'B'); }
-  rect(m, 5, 5, 12, 17, 'L');
-  rect(m, 5, 1, 11, 4, 'H'); rect(m, 12, 0, 12, 4, 'G'); m.set(12, 2, 'T'); // the cottage, a tree by its corner
-  rect(m, 4, 1, 4, 18, 'F'); rect(m, 4, 18, 12, 18, 'F'); // the neighbours' fences
-  for (const [x, y] of [[5, 0], [6, 0], [7, 0], [8, 0], [9, 0], [10, 0], [11, 0], [4, 0]] as const) m.set(x, y, 'G');
-  // A flower bed along the cottage wall (either side of the door), and another in the far corner by the fence.
-  for (const x of [5, 6, 7, 9, 10, 11]) m.set(x, 5, 'f');
-  rect(m, 5, 15, 7, 17, 'f');
-  m.set(11, 8, 'T'); m.set(6, 11, 'T'); // two little garden trees
-  m.set(12, 16, 'B'); // a shrub by the fence
-  for (let y = 0; y < 22; y++) for (let x = 14; x < 34; x++) {
-    const v = r();
-    if (v < 0.3) m.set(x, y, v < 0.25 ? 'T' : 'B'); else if (v < 0.36) m.set(x, y, 'Y');
-  }
-  for (let x = 14; x < 34; x++) { m.set(x, 0, 'T'); m.set(x, 21, 'T'); }
-  for (let y = 0; y < 22; y++) m.set(33, y, 'T');
-  rect(m, 13, 0, 13, 21, 'F');
-  disc(m, 24, 11, 4.5, 'G', 3.5); path(m, [[14, 11], [24, 11], [32, 11]]);
-  m.set(13, 11, 'D'); m.set(33, 11, 'D');
-  return m;
 }
 
 function buildForest() {
@@ -243,4 +215,4 @@ function buildHighstones() {
   return m;
 }
 
-export const MAPS: Record<MapId, Grid> = { garden: buildGarden(), forest: buildForest(), camp: buildCamp(), moor: buildMoor(), highstones: buildHighstones() };
+export const MAPS: Record<MapId, Grid> = { garden: fromTiled('garden', garden), forest: buildForest(), camp: buildCamp(), moor: buildMoor(), highstones: buildHighstones() };

@@ -1,0 +1,777 @@
+{
+ "type": "tileset",
+ "version": "1.10",
+ "tiledversion": "1.11.2",
+ "name": "tiles",
+ "image": "tiles.png",
+ "imagewidth": 128,
+ "imageheight": 80,
+ "tilewidth": 16,
+ "tileheight": 16,
+ "columns": 8,
+ "tilecount": 38,
+ "margin": 0,
+ "spacing": 0,
+ "tiles": [
+  {
+   "id": 0,
+   "properties": [
+    {
+     "name": "letter",
+     "type": "string",
+     "value": "G"
+    },
+    {
+     "name": "name",
+     "type": "string",
+     "value": "grass"
+    },
+    {
+     "name": "walk",
+     "type": "string",
+     "value": "yes"
+    }
+   ]
+  },
+  {
+   "id": 1,
+   "properties": [
+    {
+     "name": "letter",
+     "type": "string",
+     "value": "V"
+    },
+    {
+     "name": "name",
+     "type": "string",
+     "value": "moor grass"
+    },
+    {
+     "name": "walk",
+     "type": "string",
+     "value": "yes"
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "properties": [
+    {
+     "name": "letter",
+     "type": "string",
+     "value": "E"
+    },
+    {
+     "name": "name",
+     "type": "string",
+     "value": "heather"
+    },
+    {
+     "name": "walk",
+     "type": "string",
+     "value": "yes"
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "properties": [
+    {
+     "name": "letter",
+     "type": "string",
+     "value": "Q"
+    },
+    {
+     "name": "name",
+     "type": "string",
+     "value": "Thunderpath"
+    },
+    {
+     "name": "walk",
+     "type": "string",
+     "value": "blocked"
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "properties": [
+    {
+     "name": "letter",
+     "type": "string",
+     "value": "U"
+    },
+    {
+     "name": "name",
+     "type": "string",
+     "value": "tunnel mouth"
+    },
+    {
+     "name": "walk",
+     "type": "string",
+     "value": "yes"
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "properties": [
+    {
+     "name": "letter",
+     "type": "string",
+     "value": "L"
+    },
+    {
+     "name": "name",
+     "type": "string",
+     "value": "lawn"
+    },
+    {
+     "name": "walk",
+     "type": "string",
+     "value": "yes"
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "properties": [
+    {
+     "name": "letter",
+     "type": "string",
+     "value": "f"
+    },
+    {
+     "name": "name",
+     "type": "string",
+     "value": "flowers"
+    },
+    {
+     "name": "walk",
+     "type": "string",
+     "value": "yes"
+    }
+   ]
+  },
+  {
+   "id": 7,
+   "properties": [
+    {
+     "name": "letter",
+     "type": "string",
+     "value": "D"
+    },
+    {
+     "name": "name",
+     "type": "string",
+     "value": "dirt path"
+    },
+    {
+     "name": "walk",
+     "type": "string",
+     "value": "yes"
+    }
+   ]
+  },
+  {
+   "id": 8,
+   "properties": [
+    {
+     "name": "letter",
+     "type": "string",
+     "value": "S"
+    },
+    {
+     "name": "name",
+     "type": "string",
+     "value": "sand"
+    },
+    {
+     "name": "walk",
+     "type": "string",
+     "value": "yes"
+    }
+   ]
+  },
+  {
+   "id": 9,
+   "properties": [
+    {
+     "name": "letter",
+     "type": "string",
+     "value": "p"
+    },
+    {
+     "name": "name",
+     "type": "string",
+     "value": "fresh-kill pile"
+    },
+    {
+     "name": "walk",
+     "type": "string",
+     "value": "yes"
+    }
+   ]
+  },
+  {
+   "id": 10,
+   "properties": [
+    {
+     "name": "letter",
+     "type": "string",
+     "value": "X"
+    },
+    {
+     "name": "name",
+     "type": "string",
+     "value": "flat rock"
+    },
+    {
+     "name": "walk",
+     "type": "string",
+     "value": "yes"
+    }
+   ]
+  },
+  {
+   "id": 11,
+   "properties": [
+    {
+     "name": "letter",
+     "type": "string",
+     "value": "M"
+    },
+    {
+     "name": "name",
+     "type": "string",
+     "value": "marsh"
+    },
+    {
+     "name": "walk",
+     "type": "string",
+     "value": "yes"
+    }
+   ]
+  },
+  {
+   "id": 12,
+   "properties": [
+    {
+     "name": "letter",
+     "type": "string",
+     "value": "Y"
+    },
+    {
+     "name": "name",
+     "type": "string",
+     "value": "fern"
+    },
+    {
+     "name": "walk",
+     "type": "string",
+     "value": "yes"
+    }
+   ]
+  },
+  {
+   "id": 13,
+   "properties": [
+    {
+     "name": "letter",
+     "type": "string",
+     "value": "T"
+    },
+    {
+     "name": "name",
+     "type": "string",
+     "value": "tree"
+    },
+    {
+     "name": "walk",
+     "type": "string",
+     "value": "blocked"
+    }
+   ]
+  },
+  {
+   "id": 14,
+   "properties": [
+    {
+     "name": "letter",
+     "type": "string",
+     "value": "B"
+    },
+    {
+     "name": "name",
+     "type": "string",
+     "value": "bush (slow)"
+    },
+    {
+     "name": "walk",
+     "type": "string",
+     "value": "slow"
+    }
+   ]
+  },
+  {
+   "id": 15,
+   "properties": [
+    {
+     "name": "letter",
+     "type": "string",
+     "value": "R"
+    },
+    {
+     "name": "name",
+     "type": "string",
+     "value": "rock"
+    },
+    {
+     "name": "walk",
+     "type": "string",
+     "value": "blocked"
+    }
+   ]
+  },
+  {
+   "id": 16,
+   "properties": [
+    {
+     "name": "letter",
+     "type": "string",
+     "value": "k"
+    },
+    {
+     "name": "name",
+     "type": "string",
+     "value": "bracken (slow)"
+    },
+    {
+     "name": "walk",
+     "type": "string",
+     "value": "slow"
+    }
+   ]
+  },
+  {
+   "id": 17,
+   "properties": [
+    {
+     "name": "letter",
+     "type": "string",
+     "value": "n"
+    },
+    {
+     "name": "name",
+     "type": "string",
+     "value": "nettles (slow)"
+    },
+    {
+     "name": "walk",
+     "type": "string",
+     "value": "slow"
+    }
+   ]
+  },
+  {
+   "id": 18,
+   "properties": [
+    {
+     "name": "letter",
+     "type": "string",
+     "value": "O"
+    },
+    {
+     "name": "name",
+     "type": "string",
+     "value": "great oak"
+    },
+    {
+     "name": "walk",
+     "type": "string",
+     "value": "blocked"
+    }
+   ]
+  },
+  {
+   "id": 19,
+   "properties": [
+    {
+     "name": "letter",
+     "type": "string",
+     "value": "P"
+    },
+    {
+     "name": "name",
+     "type": "string",
+     "value": "pine"
+    },
+    {
+     "name": "walk",
+     "type": "string",
+     "value": "blocked"
+    }
+   ]
+  },
+  {
+   "id": 20,
+   "properties": [
+    {
+     "name": "letter",
+     "type": "string",
+     "value": "h"
+    },
+    {
+     "name": "name",
+     "type": "string",
+     "value": "Highrock"
+    },
+    {
+     "name": "walk",
+     "type": "string",
+     "value": "blocked"
+    }
+   ]
+  },
+  {
+   "id": 21,
+   "properties": [
+    {
+     "name": "letter",
+     "type": "string",
+     "value": "g"
+    },
+    {
+     "name": "name",
+     "type": "string",
+     "value": "Great Rock"
+    },
+    {
+     "name": "walk",
+     "type": "string",
+     "value": "blocked"
+    }
+   ]
+  },
+  {
+   "id": 22,
+   "properties": [
+    {
+     "name": "letter",
+     "type": "string",
+     "value": "q"
+    },
+    {
+     "name": "name",
+     "type": "string",
+     "value": "gorge wall"
+    },
+    {
+     "name": "walk",
+     "type": "string",
+     "value": "blocked"
+    }
+   ]
+  },
+  {
+   "id": 23,
+   "properties": [
+    {
+     "name": "letter",
+     "type": "string",
+     "value": "u"
+    },
+    {
+     "name": "name",
+     "type": "string",
+     "value": "ravine wall"
+    },
+    {
+     "name": "walk",
+     "type": "string",
+     "value": "blocked"
+    }
+   ]
+  },
+  {
+   "id": 24,
+   "properties": [
+    {
+     "name": "letter",
+     "type": "string",
+     "value": "w"
+    },
+    {
+     "name": "name",
+     "type": "string",
+     "value": "white water"
+    },
+    {
+     "name": "walk",
+     "type": "string",
+     "value": "blocked"
+    }
+   ]
+  },
+  {
+   "id": 25,
+   "properties": [
+    {
+     "name": "letter",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "name",
+     "type": "string",
+     "value": "cave wall"
+    },
+    {
+     "name": "walk",
+     "type": "string",
+     "value": "blocked"
+    }
+   ]
+  },
+  {
+   "id": 26,
+   "properties": [
+    {
+     "name": "letter",
+     "type": "string",
+     "value": "C"
+    },
+    {
+     "name": "name",
+     "type": "string",
+     "value": "cave floor"
+    },
+    {
+     "name": "walk",
+     "type": "string",
+     "value": "yes"
+    }
+   ]
+  },
+  {
+   "id": 27,
+   "properties": [
+    {
+     "name": "letter",
+     "type": "string",
+     "value": "*"
+    },
+    {
+     "name": "name",
+     "type": "string",
+     "value": "Moonstone"
+    },
+    {
+     "name": "walk",
+     "type": "string",
+     "value": "blocked"
+    }
+   ]
+  },
+  {
+   "id": 28,
+   "properties": [
+    {
+     "name": "letter",
+     "type": "string",
+     "value": "J"
+    },
+    {
+     "name": "name",
+     "type": "string",
+     "value": "barn wall"
+    },
+    {
+     "name": "walk",
+     "type": "string",
+     "value": "blocked"
+    }
+   ]
+  },
+  {
+   "id": 29,
+   "properties": [
+    {
+     "name": "letter",
+     "type": "string",
+     "value": "I"
+    },
+    {
+     "name": "name",
+     "type": "string",
+     "value": "barn doorway"
+    },
+    {
+     "name": "walk",
+     "type": "string",
+     "value": "yes"
+    }
+   ]
+  },
+  {
+   "id": 30,
+   "properties": [
+    {
+     "name": "letter",
+     "type": "string",
+     "value": "A"
+    },
+    {
+     "name": "name",
+     "type": "string",
+     "value": "barn roof"
+    },
+    {
+     "name": "walk",
+     "type": "string",
+     "value": "blocked"
+    }
+   ]
+  },
+  {
+   "id": 31,
+   "properties": [
+    {
+     "name": "letter",
+     "type": "string",
+     "value": "Z"
+    },
+    {
+     "name": "name",
+     "type": "string",
+     "value": "stepping stones"
+    },
+    {
+     "name": "walk",
+     "type": "string",
+     "value": "blocked"
+    }
+   ]
+  },
+  {
+   "id": 32,
+   "properties": [
+    {
+     "name": "letter",
+     "type": "string",
+     "value": "W"
+    },
+    {
+     "name": "name",
+     "type": "string",
+     "value": "water"
+    },
+    {
+     "name": "walk",
+     "type": "string",
+     "value": "blocked"
+    }
+   ]
+  },
+  {
+   "id": 33,
+   "properties": [
+    {
+     "name": "letter",
+     "type": "string",
+     "value": "F"
+    },
+    {
+     "name": "name",
+     "type": "string",
+     "value": "fence"
+    },
+    {
+     "name": "walk",
+     "type": "string",
+     "value": "blocked"
+    }
+   ]
+  },
+  {
+   "id": 34,
+   "properties": [
+    {
+     "name": "letter",
+     "type": "string",
+     "value": "H"
+    },
+    {
+     "name": "name",
+     "type": "string",
+     "value": "house"
+    },
+    {
+     "name": "walk",
+     "type": "string",
+     "value": "blocked"
+    }
+   ]
+  },
+  {
+   "id": 35,
+   "properties": [
+    {
+     "name": "letter",
+     "type": "string",
+     "value": "K"
+    },
+    {
+     "name": "name",
+     "type": "string",
+     "value": "bracken wall"
+    },
+    {
+     "name": "walk",
+     "type": "string",
+     "value": "blocked"
+    }
+   ]
+  },
+  {
+   "id": 36,
+   "properties": [
+    {
+     "name": "letter",
+     "type": "string",
+     "value": "N"
+    },
+    {
+     "name": "name",
+     "type": "string",
+     "value": "den (feature)"
+    },
+    {
+     "name": "walk",
+     "type": "string",
+     "value": "blocked"
+    }
+   ]
+  },
+  {
+   "id": 37,
+   "properties": [
+    {
+     "name": "letter",
+     "type": "string",
+     "value": "e"
+    },
+    {
+     "name": "name",
+     "type": "string",
+     "value": "entrance tunnel"
+    },
+    {
+     "name": "walk",
+     "type": "string",
+     "value": "yes"
+    }
+   ]
+  }
+ ]
+}
