@@ -7,7 +7,7 @@ import { MARKERS, caches, carrying, syncPrey } from '../world';
 import { T, tp } from '../util';
 import { store } from '../../ui/store';
 import {
-  borderMeeting, bury, ch1Catch, chores, campInMourning, ending, enterWoods, joinClan, lionheartFalls, ravenpawAtFourtrees, ravenpawEscapes, spar, tourStop, yellowfangFound,
+  borderMeeting, bury, ch1Catch, chores, campInMourning, ending, enterWoods, joinClan, lionheartFalls, moonstoneVisit, ravenpawAtFourtrees, ravenpawEscapes, spar, tourStop, yellowfangFound,
 } from './scenes';
 import { at, huntTarget, nearestPrey, type StepTable } from './steps';
 import { catTalk } from './talk';
@@ -268,7 +268,9 @@ export const BOOK1 = (): StepTable => ({
           : 'With what proof? Tigerclaw’s her favorite warrior. It’s his word against an apprentice who jumps at falling leaves.');
         await say('graypaw', 'I heard of a loner who lives in a Twoleg barn near Highstones, past WindClan’s old moor. A cat called Barley. No Clans. Just mice. Lots of mice.');
         learnLore('highstones');
-        await say('graypaw', 'Ravenpaw would be safe there. We’ll take him tonight. Meet us outside the camp and head for Fourtrees.');
+        await say('graypaw', 'And here’s the best part: Bluestar is going to Highstones tonight to share tongues with StarClan at the Moonstone, and she wants us to meet her there. Barley’s barn is right on the way.');
+        learnLore('moonstone');
+        await say('graypaw', 'Ravenpaw comes with us, and never comes back. Meet us outside the camp and head for Fourtrees.');
         S.friend++;
         setStep(41);
       },
@@ -276,14 +278,18 @@ export const BOOK1 = (): StepTable => ({
   },
   // Night falls when you set out with Ravenpaw and lasts through Spottedleaf's death, Yellowfang and the raid.
   41: {
-    goal: () => (S.flags.moor ? 'Lead Ravenpaw across the moor to Barley’s barn' : 'Lead Ravenpaw to Fourtrees'),
-    target: () => (S.flags.moor ? at('moor', 50, 20) : at('forest', 36, 8)),
+    goal: () => (S.flags.hs ? 'Join Bluestar at the Moonstone, north at Highstones' : S.flags.moor ? 'Lead Ravenpaw across the moor to Barley’s barn' : 'Lead Ravenpaw to Fourtrees'),
+    target: () => (S.flags.hs ? at('highstones', 12, 8) : S.flags.moor ? at('moor', 50, 20) : at('forest', 36, 8)),
     night: NIGHT,
-    followers: (m) => (m === 'forest' || m === 'moor' ? [['ravenpaw', 14], ['graypaw', 28]] : []),
-    cats: [{ id: 'barley', map: 'moor', p: [50, 20], when: () => !!S.flags.barley }],
+    followers: (m) => (m === 'camp' ? [] : S.flags.hs ? [['graypaw', 16]] : [['ravenpaw', 14], ['graypaw', 28]]),
+    cats: [
+      { id: 'barley', map: 'moor', p: [50, 20], when: () => !!S.flags.barley },
+      { id: 'bluestar', map: 'highstones', p: [11, 7], when: () => !!S.flags.hs },
+    ],
     places: {
       fourtrees: ravenpawAtFourtrees,
       barn: ravenpawEscapes,
+      moonstone: moonstoneVisit,
       campgate: () => narr(S.flags.moor ? 'The moor is north, past Fourtrees. Ravenpaw and Graypaw are following you.' : 'Fourtrees is north of here. Ravenpaw and Graypaw are following you.'),
     },
     talk: { tigerclaw: () => say('tigerclaw', 'Have you seen Ravenpaw? My apprentice seems to have... wandered off.') },

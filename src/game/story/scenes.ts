@@ -350,11 +350,33 @@ export async function ravenpawEscapes() {
   await say('graypaw', 'We’ll tell Tigerclaw that you were killed by... um... a very large rabbit.');
   await say('ravenpaw', '...Maybe a dog would be better.');
   await narr('Ravenpaw pads into the barn after Barley. At the door he turns back once, and his tail lifts high. Then he’s gone.');
-  delete S.flags.moor; delete S.flags.barley;
+  delete S.flags.barley; S.flags.hs = 1;
+  await say('graypaw', 'Done. Now we’d better catch up with Bluestar before she wonders where we’ve been. Highstones is due north.');
+  store.emit();
+}
+
+/** Step 41's end: Bluestar shares tongues with StarClan at the Moonstone while you keep watch. */
+export async function moonstoneVisit() {
+  if (!S.flags.hs) return;
+  learnLore('highstones');
+  await narr('The tunnel opens into a cave. Moonlight pours through a hole in the roof onto a great stone that blazes like frozen starlight. Bluestar is already here.');
+  await say('bluestar', 'You took your time. Every apprentice must see the Moonstone before becoming a warrior. Sit, and keep watch while I share tongues with StarClan.');
+  await narr('She looks at your muddy paws, and at the empty space where Ravenpaw should be. But she says nothing.');
+  const b = npcList().find((n) => n.id === 'bluestar');
+  if (b) { scripted.set('bluestar', { x: b.x, y: b.y, walking: false, left: false, pose: 'side' }); store.emit(); }
+  await narr('Bluestar lies down and touches her nose to the stone. Her eyes close. Graypaw presses against your side, hardly daring to breathe.');
+  await narr('In the silence, you smell herbs and sunshine, and a soft voice says your name. Then, sharply: “Hurry home, Firepaw.”');
+  pose('bluestar', 'sit');
+  await say('bluestar', 'StarClan was troubled tonight. They showed me blood among the herbs. We must go home, quickly.');
+  const c = await choose(['I heard something too. A voice that smelled of herbs.', 'What does it mean?']);
+  await say('bluestar', c === 0 ? 'Then StarClan speaks to you as well, young one. Remember that.' : 'I don’t know yet. I fear we will find out soon enough.');
+  scripted.delete('bluestar');
+  delete S.flags.moor; delete S.flags.hs;
+  await gainXP(10);
   S.step = 42;
   await fadeTo('forest', ...tp(36, 10));
   setStep(42);
-  await narr('It’s nearly dawn. Hurry back to camp.');
+  await narr('You run home through the night, Bluestar in the lead. It’s nearly dawn. Hurry back to camp.');
 }
 
 export async function borderMeeting() {

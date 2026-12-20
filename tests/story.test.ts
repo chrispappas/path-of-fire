@@ -41,7 +41,8 @@ async function playBook1(pickChoice: (c: string[]) => number) {
   await talk('spottedleaf'); S.flags.ygPrey = 1; await talk('yellowfang'); expect(S.step).toBe(40);
   await talk('graypaw'); expect(S.step).toBe(41);
   at('forest'); await onMarker('fourtrees'); expect(S.step).toBe(41);
-  at('moor'); await onMarker('barn'); expect([S.step, S.map]).toEqual([42, 'forest']);
+  at('moor'); await onMarker('barn'); expect(S.step).toBe(41);
+  at('highstones'); await onMarker('moonstone'); expect([S.step, S.map]).toEqual([42, 'forest']);
   at('camp'); await onEnter(); expect(S.step).toBe(50);
   at('forest'); await onMarker('shadowborder'); expect([S.step, S.map]).toEqual([70, 'camp']);
   await talk('bluestar');

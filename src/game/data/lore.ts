@@ -20,4 +20,5 @@ export const LORE: Record<string, [string, string]> = {
   shadowborder: ['ShadowClan border', 'Dark, marshy land that smells sour with ShadowClan scent. Crossing it means trouble.'],
   highrock: ['Highrock', 'The great rock in the ThunderClan camp where the leader stands to speak to the Clan.'],
   highstones: ['Highstones', "Far-off rocky peaks beyond WindClan's moor. Leaders travel there to share dreams with StarClan."],
+  moonstone: ['The Moonstone', 'A great stone deep under Highstones that blazes white when moonlight falls on it. Leaders and medicine cats sleep beside it to share dreams with StarClan.'],
 };
