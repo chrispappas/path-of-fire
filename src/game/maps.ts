@@ -17,7 +17,7 @@ export class Grid {
 
 /** Bushes and bracken: you can push through them, slowly. */
 export const SLOW = new Set(['B', 'k', 'n']);
-export const SOLID = new Set(['T', 'P', 'R', 'W', 'F', 'H', 'K', 'h', 'N', 'O', 'Q', 'Z', 'J', 'A', 'c', '*', 'g', 'q', 'w', '#']); // Z: RiverClan can cross; you can't
+export const SOLID = new Set(['u', 'T', 'P', 'R', 'W', 'F', 'H', 'K', 'h', 'N', 'O', 'Q', 'Z', 'J', 'A', 'c', '*', 'g', 'q', 'w', '#']); // Z: RiverClan can cross; you can't
 const OBSTACLE = 'TPBR';
 
 /** Things drawn as one sprite over several tiles (dens, the fallen tree, the Tallrock...): kind and anchor tile.
@@ -88,7 +88,13 @@ function buildForest() {
   // The gorge, upstream: the river squeezed into white water between sheer rock walls (q), with a rocky lip (X) to stand on.
   rect(m, 58, 1, 60, 11, 'w'); rect(m, 56, 1, 57, 11, 'q'); rect(m, 61, 1, 62, 11, 'q');
   rect(m, 53, 2, 55, 10, 'X'); path(m, [[54, 22], [53, 16], [54, 10]], 'D');
-  rect(m, 29, 17, 35, 23, 'R'); rect(m, 31, 18, 33, 23, 'D'); m.set(32, 24, 'D');
+  // The rocky ravine the camp hides in: a ragged ring of rock walls, with a boulder or two tumbled off its lip.
+  { const rr = rng(23);
+    for (let y = 15; y < 25; y++) for (let x = 27; x < 38; x++) {
+      const d = Math.hypot((x - 32) / 4.3, (y - 20) / 4.4) + (rr() - 0.5) * 0.35;
+      if (d < 1) m.set(x, y, 'u'); else if (d < 1.25 && rr() < 0.25) m.set(x, y, 'R');
+    } }
+  rect(m, 31, 18, 33, 23, 'D'); m.set(32, 24, 'D');
   for (const [x, y] of [[33, 3], [39, 3], [33, 9], [39, 9]] as const) m.set(x, y, 'O');
   for (let x = 0; x < 64; x++) m.set(x, 0, 'T');
   for (let x = 0; x < 58; x++) m.set(x, 45, x < 31 ? 'P' : 'T');

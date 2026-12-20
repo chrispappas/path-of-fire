@@ -7,7 +7,7 @@ import { MARKERS, caches, carrying, syncPrey } from '../world';
 import { T, tp } from '../util';
 import { store } from '../../ui/store';
 import {
-  borderMeeting, bury, ch1Catch, chores, campInMourning, ending, enterWoods, joinClan, ravenpawEscapes, spar, tourStop, yellowfangFound,
+  borderMeeting, bury, ch1Catch, chores, campInMourning, ending, enterWoods, joinClan, lionheartFalls, ravenpawAtFourtrees, ravenpawEscapes, spar, tourStop, yellowfangFound,
 } from './scenes';
 import { at, huntTarget, nearestPrey, type StepTable } from './steps';
 import { catTalk } from './talk';
@@ -244,6 +244,7 @@ export const BOOK1 = (): StepTable => ({
         await say('yellowfang', 'And here’s something for a clumsy fighter like you: when a cat leaps at you, roll onto your back and rake its belly with your hind claws.');
         await learnMove('bellyrake');
         await narr('Days pass. Yellowfang grumbles at every meal, but she eats every bite.');
+        await lionheartFalls();
         setStep(40);
       },
     },
@@ -275,13 +276,15 @@ export const BOOK1 = (): StepTable => ({
   },
   // Night falls when you set out with Ravenpaw and lasts through Spottedleaf's death, Yellowfang and the raid.
   41: {
-    goal: 'Lead Ravenpaw to Fourtrees',
-    target: () => at('forest', 36, 8),
+    goal: () => (S.flags.moor ? 'Lead Ravenpaw across the moor to Barley’s barn' : 'Lead Ravenpaw to Fourtrees'),
+    target: () => (S.flags.moor ? at('moor', 50, 20) : at('forest', 36, 8)),
     night: NIGHT,
-    followers: (m) => (m === 'forest' ? [['ravenpaw', 14], ['graypaw', 28]] : []),
+    followers: (m) => (m === 'forest' || m === 'moor' ? [['ravenpaw', 14], ['graypaw', 28]] : []),
+    cats: [{ id: 'barley', map: 'moor', p: [50, 20], when: () => !!S.flags.barley }],
     places: {
-      fourtrees: ravenpawEscapes,
-      campgate: () => narr('Fourtrees is north of here. Ravenpaw and Graypaw are following you.'),
+      fourtrees: ravenpawAtFourtrees,
+      barn: ravenpawEscapes,
+      campgate: () => narr(S.flags.moor ? 'The moor is north, past Fourtrees. Ravenpaw and Graypaw are following you.' : 'Fourtrees is north of here. Ravenpaw and Graypaw are following you.'),
     },
     talk: { tigerclaw: () => say('tigerclaw', 'Have you seen Ravenpaw? My apprentice seems to have... wandered off.') },
   },
@@ -308,7 +311,7 @@ export const BOOK1 = (): StepTable => ({
     cats: [
       { id: 'yellowfang', map: 'forest', p: [19, 43] },
       { id: 'graypaw', map: 'forest', p: [20, 42], when: () => !!S.flags.gpBeside },
-      ...([['bluestar', 21, 39], ['tigerclaw', 23, 38], ['lionheart', 20, 38], ['whitestorm', 23, 39], ['longtail', 24, 39]] as const)
+      ...([['bluestar', 21, 39], ['tigerclaw', 23, 38], ['whitestorm', 23, 39], ['longtail', 24, 39]] as const)
         .map(([id, x, y]) => ({ id, map: 'forest' as const, p: [x, y] as [number, number], when: () => !!S.flags.bpatrol })),
     ],
     talk: { yellowfang: borderMeeting }, // tapping her before reaching the spot

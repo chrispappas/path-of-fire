@@ -77,7 +77,7 @@ export const NPCS: NpcDef[] = [
   { id: 'lionheart', map: 'garden', p: [27, 9], when: () => !!S.flags.bsMet && s() < 10 },
   // Usually sitting in her den, the crack under the Highrock; standing on its ledge to speak to the Clan (10, 70).
   { id: 'bluestar', map: 'camp', p: () => (onHighrock() ? [15, 4] : [15.45, 4.25]), when: () => s() < 433 }, // dies at the gorge at 433
-  { id: 'lionheart', map: 'camp', p: [11, 8], when: () => s() !== 20 },
+  { id: 'lionheart', map: 'camp', p: [11, 8], when: () => s() !== 20 && s() < 40 }, // killed by ShadowClan at the end of 32
   { id: 'tigerclaw', map: 'camp', p: [19, 9], when: () => s() < 243 }, // exiled at 243
   { id: 'graypaw', map: 'camp', p: [10, 13], when: () => s() >= 512 }, // home from RiverClan in book 6
   { id: 'graypaw', map: 'camp', p: [10, 13], when: () => s() < 213 && ((s() !== 41 && s() !== 20 && s() < 50) || s() > 70 || !!S.flags.vigil) }, // from 213 he lives in RiverClan

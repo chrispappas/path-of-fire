@@ -172,6 +172,24 @@ export function drawTile(g: CanvasRenderingContext2D, c: string, tx: number, ty:
       if (toWater === -1) { P(0, 0, 6, 16, '#4a463e'); P(0, 0, 2, 16, '#2e2a24'); }
       break;
     }
+    case 'u': { // the ravine around ThunderClan's camp: a weathered rock wall, grassy along its lip, shadowed where it drops to the path
+      const at = (dx: number, dy: number) => (drawMap ? MAPS[drawMap].get(tx + dx, ty + dy) : 'u');
+      const rim = (c: string) => c !== 'u' && c !== 'D';
+      P(0, 0, 16, 16, '#8a8274');
+      // Broken, uneven ledges: short strata that start and stop at different places on each tile.
+      for (let y = 3; y < 16; y += 4) { const a = (h(y) * 6) | 0, w = 6 + ((h(y + 7) * 10) | 0), yy = y + ((h(y + 3) * 3) | 0) - 1; P(a, yy, w, 1, '#6a6356'); P(a, yy - 1, w, 1, '#9a9284'); }
+      P((h(60) * 10) | 0, (h(61) * 10) | 0, 4, 3, '#7e7668'); P((h(62) * 10) | 0, (h(63) * 10) | 0, 3, 2, '#968e80'); // blotches
+      for (let i = 0; i < 3; i++) P((h(i + 20) * 13) | 0, (h(i + 23) * 13) | 0, 2 + ((h(i + 26) * 3) | 0), 1, '#a8a092');
+      P((h(30) * 13) | 0, (h(31) * 12) | 0, 1, 3, '#5a5448');
+      if (rim(at(0, -1))) { P(0, 0, 16, 3, '#4d8436'); for (let x = 0; x < 16; x += 3) P(x + ((h(x + 40) * 2) | 0), 3, 2, 1, '#3e6e2c'); }
+      if (rim(at(-1, 0))) { P(0, 0, 2, 16, '#4d8436'); P(2, 0, 1, 16, '#3e6e2c'); }
+      if (rim(at(1, 0))) { P(14, 0, 2, 16, '#4d8436'); P(13, 0, 1, 16, '#3e6e2c'); }
+      if (at(1, 0) === 'D') { P(11, 0, 5, 16, '#5e584c'); P(14, 0, 2, 16, '#3e3a32'); }
+      if (at(-1, 0) === 'D') { P(0, 0, 5, 16, '#5e584c'); P(0, 0, 2, 16, '#3e3a32'); }
+      if (at(0, 1) === 'D' || at(0, 1) === 'G') P(0, 13, 16, 3, '#5e584c');
+      if (h(50) < 0.3) { P(4 + ((h(51) * 6) | 0), 6, 2, 1, '#5a7a3a'); P(5 + ((h(51) * 6) | 0), 5, 1, 1, '#6a8a44'); } // a tuft of moss
+      break;
+    }
     case 'w': // white water racing through the gorge
       P(0, 0, 16, 16, '#2e6494');
       for (let i = 0; i < 5; i++) { const x = (h(i) * 12) | 0, y = (h(i + 5) * 15) | 0; P(x, y, 4, 1, '#e8f2f8'); P(x + 1, y + 1, 3, 1, '#9cc4e0'); }
@@ -234,10 +252,20 @@ export function drawTile(g: CanvasRenderingContext2D, c: string, tx: number, ty:
       P(0, 0, 16, 16, '#3572a6');
       for (let i = 0; i < 3; i++) P((h(i + 5) * 10) | 0, (h(i) * 14) | 0, 5, 1, '#6aa8d8');
       P(0, 0, 16, 1, '#2a5e8a'); break;
-    case 'F':
-      base('#76b547', ['#8fcb5a']); P(2, 1, 12, 14, '#a06c3a'); P(2, 1, 12, 1, '#c48c54');
-      for (let i = 0; i < 4; i++) P(2 + i * 3, 1, 1, 14, '#7a4e26');
-      P(2, 14, 12, 1, '#6a4020'); break;
+    case 'F': { // the Twoleg fence, seen from above: one long run of weathered boards on a rail, with a post every few tiles
+      base('#76b547', ['#8fcb5a']);
+      const at = (dy: number) => (drawMap ? MAPS[drawMap].get(tx, ty + dy) : 'F');
+      const top = at(-1) === 'F' ? 0 : 3, bot = at(1) === 'F' ? 16 : 13; // boards run on unbroken from tile to tile
+      P(12, top, 3, bot - top, '#4a7a2c'); // its shadow on the grass
+      P(3, top, 9, bot - top, '#a87444'); P(3, top, 1, bot - top, '#c89462'); P(11, top, 1, bot - top, '#6a4422');
+      P(7, top, 1, bot - top, '#94623a'); // the rail down the middle
+      for (let y = top + 1; y < bot; y += 4) { P(4, y, 3, 1, '#8a5a32'); P(8, y + 2 < bot ? y + 2 : y, 3, 1, '#8a5a32'); } // staggered board ends
+      P(6 + ((h(1) * 3) | 0), top + ((h(2) * 10) | 0), 1, 2, '#6a4422'); // a knot
+      if (ty % 4 === 0) { P(3, 5, 9, 6, '#7a4e26'); P(3, 5, 9, 1, '#a06c3a'); P(4, 6, 7, 4, '#8a5a32'); P(7, 7, 1, 1, '#3a2a1a'); } // a post
+      if (at(-1) !== 'F') { P(4, 1, 3, 2, '#a87444'); P(8, 2, 2, 1, '#a87444'); P(5, 0, 1, 1, '#c89462'); } // splintered ends at the gap
+      if (at(1) !== 'F') { P(5, 13, 2, 2, '#a87444'); P(8, 13, 2, 1, '#8a5a32'); P(7, 15, 1, 1, '#c89462'); }
+      break;
+    }
     case 'H':
       if (ty < 2) { P(0, 0, 16, 16, '#8e3a2a'); for (let i = 0; i < 4; i++) P(0, i * 4 + 3, 16, 1, '#6e2a1e'); P((ty * 5) % 16, 0, 1, 16, '#6e2a1e'); }
       else {

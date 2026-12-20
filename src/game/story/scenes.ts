@@ -314,11 +314,34 @@ export async function yellowfangFound() {
   setStep(32);
 }
 
-export async function ravenpawEscapes() {
+/** Chapter 4's end: ShadowClan raids the camp, and Lionheart dies defending it. Tigerclaw becomes deputy. */
+export async function lionheartFalls() {
+  await narr('Then, one grey dawn, a yowl splits the camp. ShadowClan warriors pour through the gorse tunnel!');
+  await battle('sc', { intro: 'A ShadowClan warrior leaps at you across the clearing!' });
+  await narr('The raiders are driven back into the forest. But by the Highrock, a golden shape lies still in the dust.');
+  await say('graypaw', 'Lionheart? Lionheart, get up! He’s... he was my mentor. He was teaching me the hunting crouch only yesterday.');
+  await say('bluestar', 'Lionheart has gone to hunt with StarClan. He fought for this Clan to the very end.');
+  await narr('The Clan sits vigil over Lionheart until moonhigh, pressing their noses into his thick fur one last time.');
+  await say('bluestar', 'I say these words before the body of Lionheart, so that his spirit may hear and approve my choice. Tigerclaw will be the new deputy of ThunderClan.');
+  await narr('Tigerclaw dips his great head. For a heartbeat his amber eyes find yours, and something in them glitters.');
+  S.flags.tigerDeputy = 1;
+}
+
+/** Step 41: Fourtrees, then north onto the moor. */
+export async function ravenpawAtFourtrees() {
+  if (S.flags.moor) return;
+  S.flags.moor = 1;
   await narr('You reach the great oaks of Fourtrees. Ravenpaw’s eyes are wide in the moonlight.');
-  await narr('You run on through the night, across the empty moor where WindClan once lived. Your paws are sore, and the stars wheel overhead. At last Highstones looms against the sky.');
+  await say('graypaw', 'Barley’s barn is across WindClan’s old moor, past the Thunderpath. Stay close. Nothing lives up there now.');
+  await narr('Head north onto the moor and find Barley’s barn.');
+  store.emit();
+}
+
+export async function ravenpawEscapes() {
+  if (!S.flags.moor) return;
   learn('barley');
-  await narr('A Twoleg barn stands in the moonlight. The smell of mice is so strong you can almost taste it. A black-and-white cat pads out to meet you.');
+  await narr('The Twoleg barn looms in the moonlight. The smell of mice is so strong you can almost taste it. A black-and-white cat pads out to meet you.');
+  S.flags.barley = 1; store.emit();
   await say('barley', 'Visitors? I’m Barley. If you’re looking for a quiet place with plenty of mice, you’ve found it. Nobody here cares about Clans.');
   await say('ravenpaw', 'I could... I could stay here? Really?');
   const c = await choose(['You’ll be safe here, Ravenpaw.', 'One day I’ll tell the Clan the truth. I promise.']);
@@ -326,6 +349,8 @@ export async function ravenpawEscapes() {
   else await say('ravenpaw', 'Thank you, both of you. I’ll never forget this.');
   await say('graypaw', 'We’ll tell Tigerclaw that you were killed by... um... a very large rabbit.');
   await say('ravenpaw', '...Maybe a dog would be better.');
+  await narr('Ravenpaw pads into the barn after Barley. At the door he turns back once, and his tail lifts high. Then he’s gone.');
+  delete S.flags.moor; delete S.flags.barley;
   S.step = 42;
   await fadeTo('forest', ...tp(36, 10));
   setStep(42);
@@ -355,7 +380,12 @@ export async function borderMeeting() {
 }
 
 async function raid() {
+  // The patrol sets off together, deeper into the marsh toward ShadowClan's camp, and the night swallows them.
+  const cats = npcList().filter((n) => ['bluestar', 'tigerclaw', 'whitestorm', 'longtail', 'yellowfang', 'graypaw'].includes(n.id));
+  await narr('Yellowfang slips ahead into the marsh grass. The patrol falls in behind her, low and silent.');
+  await Promise.all([runTo(S.x - 30, S.y + 70, 1800), ...cats.map((n, i) => moveTo(n.id, S.x - 50 + (i % 3) * 18, S.y + 60 + ((i / 3) | 0) * 14, 1800))]);
   delete S.flags.bpatrol; delete S.flags.gpBeside; scripted.delete('graypaw');
+  for (const n of cats) scripted.delete(n.id);
   S.step = 60; save(); store.emit();
   await narr('Under cover of darkness you creep toward ShadowClan’s camp, a hollow ringed with thorns. Then the yowling begins.');
   await battle('sc', { night: true, marsh: true, ally: ['graypaw'], intro: 'A ShadowClan warrior springs at you out of the dark!' });
