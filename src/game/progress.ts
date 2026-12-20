@@ -60,6 +60,18 @@ export async function say(id: string | null, text: string, stranger?: string) {
 export const narr = (text: string) => say(null, text);
 export const choose = (choices: string[], who: string | null = 'me') => store.ask({ who, text: who === 'me' ? 'What do you say?' : '', choices });
 
+/** A question menu: ask about as many topics as you like, in any order. Each topic goes away once asked; the last
+ *  choice, `leave`, always moves the conversation on. */
+export async function questions(topics: [string, () => Promise<unknown>][], leave: string) {
+  const left = [...topics];
+  while (left.length) {
+    const i = await choose([...left.map(([q]) => q), leave]);
+    if (i >= left.length) return;
+    const [, answer] = left.splice(i, 1)[0]!;
+    await answer();
+  }
+}
+
 export async function learnMove(m: string) {
   if (S.moves.includes(m)) return;
   S.moves.push(m);

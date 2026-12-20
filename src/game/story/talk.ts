@@ -1,5 +1,5 @@
 // What each cat usually says. Step-only lines and scenes live in the step tables (book1.ts, book2/…), see steps.ts.
-import { catName, choose, narr, say, setStep } from '../progress';
+import { catName, choose, narr, questions, say, setStep } from '../progress';
 import { S } from '../state';
 import { pick } from '../util';
 import { here } from './steps';
@@ -26,10 +26,18 @@ const TALK: Record<string, (s: number, f: Flags) => Promise<unknown>> = {
   smudge: async (s) => {
     if (s > 0) return say('smudge', 'Off to those woods again? Bring me back a story. Not a mouse. Definitely not a mouse.');
     await say('smudge', 'Rusty! You’re staring at those woods again. Your whiskers are twitching like you’ve smelled a mouse.');
-    const c = await choose(['The forest is calling me. I have to see what’s out there.', 'I’m only going for a short walk.', 'What do you know about the woods?']);
+    await questions([
+      ['What do you know about the woods?', () => say('smudge', 'Only that wild cats live there. Big ones, with claws like thorns and nobody to feed them. Why would anyone want that?')],
+      ['Have you ever been past the fence?', async () => {
+        await say('smudge', 'Once. I got as far as the first bush, a bird shrieked at me, and I was back on my cushion before it finished shrieking.');
+        await say('smudge', 'I am not ashamed. My cushion is very nice.');
+      }],
+      ['Have you ever seen one of the wild cats?', () => say('smudge', 'I’ve smelled them, at the fence at night. Rank and sharp, like leaves and blood. One looked at me from the dark once. I didn’t sleep for two days.')],
+      ['Don’t you ever get bored here?', () => say('smudge', 'Bored? I have breakfast, then a nap, then a sunny spot, then dinner. That’s a full day, Rusty. Some of us don’t need adventures.')],
+    ], 'I think I’ve made up my mind.');
+    const c = await choose(['The forest is calling me. I have to see what’s out there.', 'I’m only going for a short walk.']);
     if (c === 0) { S.flags.brave = 1; await say('smudge', 'Calling you? The only thing calling me is my food bowl. Those woods are full of wild cats who eat house cats like us for breakfast!'); }
-    else if (c === 1) await say('smudge', 'A short walk, he says. The tabby from three gardens over went for a ‘short walk’ once. He came back with a nose full of thorns.');
-    else await say('smudge', 'Only that wild cats live there. Big ones, with claws like thorns and nobody to feed them. Why would anyone want that?');
+    else await say('smudge', 'A short walk, he says. The tabby from three gardens over went for a ‘short walk’ once. He came back with a nose full of thorns.');
     await say('me', 'Sometimes I dream about hunting under those trees. It feels more real than my dish of dry pellets.');
     await say('smudge', 'Suit yourself. Just don’t come crying to me when you lose your whiskers.');
     setStep(1);

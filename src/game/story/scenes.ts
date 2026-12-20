@@ -3,7 +3,7 @@ import { battle } from '../battle';
 import { cam, eng, fadeTo } from '../engine';
 import { hunt } from '../hunt';
 import { blocked } from '../movement';
-import { PLACES, choose, gainXP, learn, learnLore, learnMove, narr, say, setStep } from '../progress';
+import { PLACES, choose, questions, gainXP, learn, learnLore, learnMove, narr, say, setStep } from '../progress';
 import { S, save } from '../state';
 import { VW, tp, wait } from '../util';
 import { here } from './steps';
@@ -91,15 +91,16 @@ export async function ch1Catch() {
   await say('graypaw', r === 'win' ? 'Okay, okay! Ow. You fight pretty well for a kittypet. Really well, actually.'
     : 'Ha! Got you! Don’t look so worried, my claws were sheathed. You’re not bad for a kittypet.');
   await say('graypaw', 'I’m Graypaw. I’m training to be a warrior of ThunderClan. You’re lucky it was me who found you, not a real warrior.');
-  const k = await choose(['What’s a kittypet?', 'Nice to meet you, Graypaw.']);
-  if (k === 0) {
-    learnLore('kittypet');
-    await say('graypaw', 'You! A kittypet is a cat who lives with Twolegs and eats their mushy food. Clan cats hunt for themselves.');
-  }
-  const c = await choose(['What’s ThunderClan?', 'You fight well too.', 'I didn’t know these woods belonged to anyone.']);
-  if (c === 0) await say('graypaw', 'Only the best Clan in the forest! There are four Clans: ThunderClan, RiverClan, WindClan and ShadowClan. We each have our own territory, and we defend it.');
-  else if (c === 1) { S.friend++; await say('graypaw', 'Really? Thanks! Don’t tell my mentor I said this, but you nearly had me.'); }
-  else await say('graypaw', 'Everything from here to the river is ThunderClan territory. You’re standing on it. And you just caught one of our mice.');
+  await questions([
+    ['What’s a kittypet?', async () => {
+      learnLore('kittypet');
+      await say('graypaw', 'You! A kittypet is a cat who lives with Twolegs and eats their mushy food. Clan cats hunt for themselves.');
+    }],
+    ['What’s ThunderClan?', () => say('graypaw', 'Only the best Clan in the forest! There are four Clans: ThunderClan, RiverClan, WindClan and ShadowClan. We each have our own territory, and we defend it.')],
+    ['I didn’t know these woods belonged to anyone.', () => say('graypaw', 'Everything from here to the river is ThunderClan territory. You’re standing on it. And you just caught one of our mice.')],
+    ['What’s a warrior apprentice?', () => say('graypaw', 'A cat in training. You get a mentor, who teaches you to hunt and fight. When you’re ready, the leader gives you your warrior name. Mine’s going to be something heroic.')],
+    ['You fight well too.', async () => { S.friend++; await say('graypaw', 'Really? Thanks! Don’t tell my mentor I said this, but you nearly had me.'); }],
+  ], 'Nice to meet you, Graypaw.');
   S.flags.bsMet = 1;
   await narr('Two more cats step silently out of the shadows. One is a huge golden tom with a mane like a lion’s. The other is a blue-gray she-cat with a silver muzzle.');
   await say('lionheart', 'Graypaw! What are you doing chatting with an intruder?');
@@ -109,11 +110,18 @@ export async function ch1Catch() {
   await say('bluestar', 'ThunderClan needs more warriors. Would you like to train with us, and become a warrior of ThunderClan?');
   await say('lionheart', 'Bluestar! A kittypet?');
   await say('bluestar', 'Clan life is hard. Some cats will never welcome you. You would leave your Twolegs and your soft bed for ever. But you would live by the warrior code, under the stars.');
-  const tw = await choose(['Twolegs?', 'I understand.']);
-  if (tw === 0) {
-    learnLore('twoleg');
-    await say('bluestar', 'The ones you live with. They walk on two legs, build their nests of stone and drive roaring monsters along the Thunderpath. Clan cats keep well away from them.');
-  }
+  await questions([
+    ['Twolegs?', async () => {
+      learnLore('twoleg');
+      await say('bluestar', 'The ones you live with. They walk on two legs, build their nests of stone and drive roaring monsters along the Thunderpath. Clan cats keep well away from them.');
+    }],
+    ['What is the warrior code?', () => say('bluestar', 'The rules every Clan cat lives by. Defend your Clan, even with your life. Feed the Clan before yourself. Respect your elders, and the borders of others.')],
+    ['Under the stars?', async () => {
+      learnLore('starclan');
+      await say('bluestar', 'Our warrior ancestors watch over us from Silverpelt, the band of stars across the night sky. We call them StarClan.');
+    }],
+    ['Why me?', () => say('bluestar', 'Because you looked at the forest the way a hungry cat looks at prey. And because sometimes StarClan sends a sign, and a leader must be wise enough to listen.')],
+  ], 'I understand.');
   const d = await choose(['Yes! I want to join ThunderClan.', 'Can I think about it first?']);
   if (d === 1) {
     learnLore('sunhigh');
