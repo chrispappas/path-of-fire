@@ -2,6 +2,7 @@
 import { MAPS, type MapId } from './maps';
 import { S } from './state';
 import { T, tp } from './util';
+import { GROOM_STEP_MS, groomFrame } from './sprites';
 import { here } from './story/steps';
 
 export interface Marker { id: string; name: string; x: number; y: number; r: number }
@@ -98,13 +99,16 @@ export const NPCS: NpcDef[] = [
   { id: 'cinderpaw', map: 'camp', p: () => (s() >= 152 ? [24, 11] : [11, 17]), when: () => s() >= 100 }, // in the medicine den once she trains there
   { id: 'brackenpaw', map: 'camp', p: [12, 18], when: () => s() >= 100 },
 ];
-export interface Npc { id: string; x: number; y: number; walking?: boolean; left?: boolean; ghost?: boolean; pose?: 'stand' | 'stretch' | 'arch' | RestPose }
-type RestPose = 'stand' | 'sit' | 'loaf' | 'side';
+export interface Npc { id: string; x: number; y: number; walking?: boolean; left?: boolean; ghost?: boolean; pose?: 'stand' | 'stretch' | 'arch' | RestPose | Act; /** Animation frame, for grooming poses. */ frame?: number }
+type RestPose = 'stand' | 'sit' | 'loaf' | 'side' | 'sphinx';
+/** Little things a resting cat does now and then: lick a paw and wash, or (sitting) curl its tail up and drop it. */
+type Act = 'standlick' | 'sitlick' | 'sittail';
+const ACT_STEPS: Record<Act, number> = { standlick: 20, sitlick: 32, sittail: 8 };
 /** How a cat settles while it waits. Elders mostly loaf and doze on their sides; the rest mostly sit. */
 const restPose = (id: string): RestPose => {
   const r = Math.random();
-  if (ELDERS.has(id)) return r < 0.4 ? 'side' : r < 0.8 ? 'loaf' : 'sit';
-  return r < 0.4 ? 'sit' : r < 0.65 ? 'loaf' : r < 0.8 ? 'side' : 'stand';
+  if (ELDERS.has(id)) return r < 0.35 ? 'side' : r < 0.7 ? 'loaf' : r < 0.85 ? 'sphinx' : 'sit';
+  return r < 0.4 ? 'sit' : r < 0.55 ? 'loaf' : r < 0.7 ? 'sphinx' : r < 0.8 ? 'side' : 'stand';
 };
 const ELDERS = new Set(['elders', 'halftail', 'oneeye']);
 /** Where the camera looks while a cat is speaking; null follows the player. */
@@ -139,6 +143,8 @@ export function npcList(map: MapId = S.map): Npc[] {
     // Bluestar keeps still: standing on the Highrock, or sitting in her den. She doesn't wander or lie about.
     if (n.id === 'bluestar' && map === 'camp') return { id: n.id, x, y, pose: onHighrock() ? 'stand' as const : 'sit' as const, left: true };
     const w = map === 'camp' ? wander.get(n.id) : undefined;
+    const act = w && !w.walking && w.act ? w.act : null;
+    if (act) return { id: n.id, x: x + w!.ox, y: y + w!.oy, left: w!.left, pose: act.pose, frame: groomFrame(act.pose, performance.now() - act.t0) };
     return { id: n.id, x: x + (w?.ox ?? 0), y: y + (w?.oy ?? 0), walking: !!w?.walking, left: w?.left, pose: !w || w.walking ? 'stand' : w.stretch > 0 ? 'stretch' : w.pose };
   });
 }
@@ -164,7 +170,7 @@ export function tenseTick(dt: number) {
 }
 
 /** Camp cats pad about near their spot: offsets from home, in pixels. shouldStretch is decided when a rest begins. */
-interface Wander { ox: number; oy: number; tx: number; ty: number; wait: number; walking: boolean; left?: boolean; pose: RestPose; stretch: number; shouldStretch: boolean }
+interface Wander { ox: number; oy: number; tx: number; ty: number; wait: number; walking: boolean; left?: boolean; pose: RestPose; stretch: number; shouldStretch: boolean; act?: { pose: Act; t0: number; left: number } }
 const wander = new Map<string, Wander>();
 const ROAM = 14, PACE = 12;
 // Rests, in seconds. Only a long, settled rest (sitting or loafing) can end in a stretch.
@@ -191,7 +197,16 @@ export function wanderTick(dt: number, free: (x: number, y: number) => boolean) 
     }
     if (w.wait > 0) {
       w.wait -= dt; w.walking = false;
+      // Now and then, a cat sitting or standing still grooms, or a sitting cat flicks its tail up.
+      if (w.act && (w.act.left -= dt) <= 0) w.act = undefined;
+      if (!w.act && (w.pose === 'sit' || w.pose === 'stand') && w.wait > 2 && Math.random() < dt * 0.12) {
+        const pose: Act = w.pose === 'stand' ? 'standlick' : Math.random() < 0.5 ? 'sittail' : 'sitlick';
+        const secs = (ACT_STEPS[pose] * GROOM_STEP_MS) / 1000;
+        w.act = { pose, t0: performance.now(), left: secs };
+        w.wait = Math.max(w.wait, secs + 0.5);
+      }
       // Settled cats stretch for a moment before getting up.
+      if (w.wait <= 0) w.act = undefined;
       if (w.wait <= 0 && w.pose !== 'stand') { w.pose = 'stand'; w.stretch = w.shouldStretch ? STRETCH_SECS : 0; }
       continue;
     }

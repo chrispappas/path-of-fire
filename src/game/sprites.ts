@@ -92,12 +92,122 @@ const ARCH = [
   '..olbo.olo......',
   '..oooo.ooo......',
 ];
-/** Extra poses, each a full 16×12 grid. */
-const POSES: Record<string, string[]> = { sit: SIT, loaf: LOAF, stretch: STRETCH, side: SIDE, arch: ARCH };
+/** Sphinx: lying chest-down, head up and alert, forepaws stretched out in front. */
+/** Grooming, standing or sitting: lift a forepaw, lick it (head bent to it, tongue out), and (sitting) wipe it over the face. */
+const SPHINX = [
+  '................',
+  '................',
+  '................',
+  '..........o..o..',
+  '.........oboobo.',
+  '.........obbbbo.',
+  '....ooooooebbeo.',
+  '...obbdbbdolnnlo',
+  '..obbbdbbdbbllbo',
+  '.obbbbbbbbbllllo',
+  'obbbbbbbbblllllo',
+  '.oooooooooooooo.',
+];
+const STAND_LIFT = [
+  '...........o..o.',
+  '..........oboobo',
+  '..........obbbbo',
+  '..........oebbeo',
+  'o.........olnnlo',
+  'ob........obllbo',
+  '.bo.oooooooobbo.',
+  '..obbdbbdbbdbbo.',
+  '..obbbbbbbbbbllo',
+  '..obllbbbbbbo.o.',
+  '..ob.ob...ob....',
+  '..oo.oo...oo....',
+];
+const STAND_LICK = [
+  '................',
+  '................',
+  '...........o..o.',
+  '..........oboobo',
+  'o.........obbbbo',
+  'ob........odbbdo',
+  '.bo.oooooooolnno',
+  '..obbdbbdbbdbnlo',
+  '..obbbbbbbbbbllo',
+  '..obllbbbbbbo.o.',
+  '..ob.ob...ob....',
+  '..oo.oo...oo....',
+];
+const SIT_LIFT = [
+  '........o..o....',
+  '.......oboobo...',
+  '.......obbbbo...',
+  '.......oebbeo...',
+  '.......olnnlo...',
+  '......oobllbooo.',
+  '.....obbbllbbllo',
+  '.....obdblbbboo.',
+  '....obbdblbbbo..',
+  '....obbbblbbbo..',
+  '.oooobbbbolblo..',
+  'obbbbooooooooo..',
+];
+const SIT_LICK = [
+  '................',
+  '........o..o....',
+  '.......oboobo...',
+  '.......obbbbo...',
+  '.......odbbdo...',
+  '.......olnnlo...',
+  '......oobnllooo.',
+  '.....obbbllllbo.',
+  '.....obdblbbbo..',
+  '....obbdblbbbo..',
+  '.oooobbbbolblo..',
+  'obbbbooooooooo..',
+];
+const SIT_WASH = [
+  '........o..o....',
+  '.......oboobo...',
+  '.......obllbo...',
+  '.......ollllo...',
+  '.......olnnlo...',
+  '......oobl.boo..',
+  '.....obbblbbbo..',
+  '.....obdblbbbo..',
+  '....obbdblbbbo..',
+  '....obbbblbbbo..',
+  '.oooobbbbolblo..',
+  'obbbbooooooooo..',
+];
+/** Sitting with the tail curled up over the back (it flicks up, then drops again). */
+const SIT_TAILUP = [
+  '........o..o....',
+  '.......oboobo...',
+  '.......obbbbo...',
+  '.......oebbeo...',
+  '..o....olnnlo...',
+  '.obo..oobllboo..',
+  '.ob..obbbllbbo..',
+  '..ob.obdbllbbo..',
+  '...oobbdbllbbo..',
+  '....obbbbllbbo..',
+  '....obbbbolblo..',
+  '....oooooooooo..',
+];
+/** Extra poses, each a full 16×12 grid, or several frames played in turn (grooming). */
+const POSES: Record<string, string[]> = { sit: SIT, loaf: LOAF, stretch: STRETCH, side: SIDE, arch: ARCH, sphinx: SPHINX };
+const FRAMES: Record<string, string[][]> = { standlick: [STAND_LIFT, STAND_LICK], sitlick: [SIT_LIFT, SIT_LICK, SIT_WASH], sittail: [SIT, SIT_TAILUP] };
+for (const [k, f] of Object.entries(FRAMES)) POSES[k] = f[0]!;
+/** Each animated pose's frames are cut down or grown like the plain pose they come from. */
+const LIKE: Record<string, string> = { sphinx: 'loaf', standlick: 'stand', sitlick: 'sit', sittail: 'sit' };
 /** Where the head sits in each pose, relative to standing (for scars and one-eye marks). */
-const HEAD: Record<string, [number, number]> = { sit: [-3, 0], loaf: [-1, 5], stretch: [-1, 4], side: [-1, 7], arch: [-1, 2] };
+const HEAD: Record<string, [number, number]> = { sit: [-3, 0], loaf: [-1, 5], stretch: [-1, 4], side: [-1, 7], arch: [-1, 2], sphinx: [-1, 3], sitlick: [-3, 0], sittail: [-3, 0], standlick: [0, 0] };
 
-export type Pose = 'stand' | 'walk' | 'sit' | 'loaf' | 'stretch' | 'side' | 'arch';
+export type Pose = 'stand' | 'walk' | 'sit' | 'loaf' | 'stretch' | 'side' | 'arch' | 'sphinx' | 'standlick' | 'sitlick' | 'sittail';
+/** A grooming cat's frames over time: lift the paw, lick it a few times, (sitting) wash the face, lick again, rest. */
+const GROOM: Record<string, number[]> = { standlick: [0, 0, 1, 0, 1, 0, 1, 1, 0, 0], sitlick: [0, 1, 0, 1, 0, 1, 2, 2, 2, 1, 0, 1, 2, 2, 0, 0], sittail: [0, 1, 1, 1, 1, 1, 0, 0] };
+export const GROOM_STEP_MS = 260;
+/** Which frame of a grooming pose to show, ms after it began. */
+export const groomFrame = (pose: string, ms: number) => { const g = GROOM[pose]; return g ? g[Math.floor(ms / GROOM_STEP_MS) % g.length]! : 0; };
 /** How big a cat is drawn: kits and apprentices get smaller grids; big warriors are drawn scaled up. */
 export type Size = 'kit' | 'app' | 'adult' | 'big';
 /** Rows and columns cut out of each pose's grid to make an apprentice or a kit: body rows and mid-body columns,
@@ -147,10 +257,11 @@ export function catSpr(pal: string, frame = 0, flip = false, pose: Pose = 'stand
   const p0 = PAL[base] ?? PAL.rusty!;
   const p = ghost ? Object.fromEntries(Object.entries(p0).map(([k, v]) => [k, pale(v as string)])) as unknown as typeof p0 : p0;
   const col: Record<string, string> = { o: p.o, b: p.b, d: p.d, l: p.l, e: p.e, n: ghost ? pale('#d77a8a') : '#d77a8a' };
-  const whole = POSES[pose] ?? BODY.concat(LEGS[frame]!), [hx, hy0] = HEAD[pose] ?? [0, 0];
-  const full = base === 'halftail' ? dock(whole, POSES[pose] ? pose : 'stand') : whole;
-  const cut = size === 'kit' || size === 'app' ? CUT[size][POSES[pose] ? pose : 'stand'] : undefined;
-  const big = size === 'big' ? GROW[POSES[pose] ? pose : 'stand']! : undefined;
+  const whole = FRAMES[pose]?.[frame % FRAMES[pose]!.length] ?? POSES[pose] ?? BODY.concat(LEGS[frame]!), [hx, hy0] = HEAD[pose] ?? [0, 0];
+  const like = LIKE[pose] ?? (POSES[pose] ? pose : 'stand');
+  const full = base === 'halftail' ? dock(whole, like) : whole;
+  const cut = size === 'kit' || size === 'app' ? CUT[size][like] : undefined;
+  const big = size === 'big' ? GROW[like]! : undefined;
   const grid = cut ? shrink(full, cut) : big ? grow(full, big) : full;
   const hy = hy0 + (cut ? cut[0].filter((r) => r > 2 + hy0).length : big ? big[0].filter((r) => r < 2 + hy0).length : 0);
   const hxs = big ? big[1].filter((x) => x < 12 + hx).length : 0; // head marks shift right by the widened columns before them

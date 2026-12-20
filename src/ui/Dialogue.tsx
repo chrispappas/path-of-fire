@@ -38,7 +38,7 @@ export function Dialogue() {
       const flip = who === 'me' ? S.dir < 0 : n ? (n.walking ? !!n.left : S.x < n.x) : true;
       // Drawn at its real size (kits small, big warriors large) with its feet on the bottom of the frame.
       g.clearRect(0, 0, 24, 18);
-      drawSpr(g, catSpr(who === 'me' ? 'rusty' : CATS[who]?.pal ?? 'shadow', 0, flip, pose === 'stretch' ? 'stand' : pose, catSize(who)), 12, 18);
+      drawSpr(g, catSpr(who === 'me' ? 'rusty' : CATS[who]?.pal ?? 'shadow', 0, flip, pose === 'stretch' || pose === 'standlick' ? 'stand' : pose === 'sitlick' || pose === 'sittail' ? 'sit' : pose, catSize(who)), 12, 18);
     }
     if (d.choices) { setSel(0); setTimeout(() => btns.current[0]?.focus(), 30); }
   }, [d]);
