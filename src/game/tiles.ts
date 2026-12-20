@@ -81,7 +81,7 @@ export function branches(P: (x: number, y: number, w: number, h: number, c: stri
 
 export function drawTile(g: CanvasRenderingContext2D, c: string, tx: number, ty: number) {
   const X = tx * T, Y = ty * T, h = (i: number) => hash(tx, ty, i);
-  const P = (x: number, y: number, w: number, hh: number, col: string) => { g.fillStyle = col; g.fillRect(X + x, Y + y, w, hh); };
+  let P: Paint = (x: number, y: number, w: number, hh: number, col: string) => { g.fillStyle = col; g.fillRect(X + x, Y + y, w, hh); };
   const base = (col: string, sp: string[], n = 7) => {
     P(0, 0, 16, 16, col);
     for (let i = 0; i < n; i++) P((h(i) * 15) | 0, (h(i + 20) * 15) | 0, 1, 1 + ((h(i + 40) * 2) | 0), sp[i % sp.length]!);
@@ -254,26 +254,49 @@ export function drawTile(g: CanvasRenderingContext2D, c: string, tx: number, ty:
       P(0, 0, 16, 1, '#2a5e8a'); break;
     case 'F': { // the Twoleg fence, seen from above: one long run of weathered boards on a rail, with a post every few tiles
       base('#76b547', ['#8fcb5a']);
-      const at = (dy: number) => (drawMap ? MAPS[drawMap].get(tx, ty + dy) : 'F');
+      // A fence running east–west is drawn the same way, turned on its side.
+      const get = (dx: number, dy: number) => (drawMap ? MAPS[drawMap].get(tx + dx, ty + dy) : 'F');
+      const horiz = (get(-1, 0) === 'F' || get(1, 0) === 'F') && get(0, -1) !== 'F' && get(0, 1) !== 'F';
+      const at = (d: number) => (horiz ? get(d, 0) : get(0, d));
+      const P0 = P;
+      P = horiz ? (x, y, w, hh, c) => P0(y, x, hh, w, c) : P0;
       const top = at(-1) === 'F' ? 0 : 3, bot = at(1) === 'F' ? 16 : 13; // boards run on unbroken from tile to tile
       P(12, top, 3, bot - top, '#4a7a2c'); // its shadow on the grass
       P(3, top, 9, bot - top, '#a87444'); P(3, top, 1, bot - top, '#c89462'); P(11, top, 1, bot - top, '#6a4422');
       P(7, top, 1, bot - top, '#94623a'); // the rail down the middle
       for (let y = top + 1; y < bot; y += 4) { P(4, y, 3, 1, '#8a5a32'); P(8, y + 2 < bot ? y + 2 : y, 3, 1, '#8a5a32'); } // staggered board ends
       P(6 + ((h(1) * 3) | 0), top + ((h(2) * 10) | 0), 1, 2, '#6a4422'); // a knot
-      if (ty % 4 === 0) { P(3, 5, 9, 6, '#7a4e26'); P(3, 5, 9, 1, '#a06c3a'); P(4, 6, 7, 4, '#8a5a32'); P(7, 7, 1, 1, '#3a2a1a'); } // a post
+      if ((horiz ? tx : ty) % 4 === 0) { P(3, 5, 9, 6, '#7a4e26'); P(3, 5, 9, 1, '#a06c3a'); P(4, 6, 7, 4, '#8a5a32'); P(7, 7, 1, 1, '#3a2a1a'); } // a post
       if (at(-1) !== 'F') { P(4, 1, 3, 2, '#a87444'); P(8, 2, 2, 1, '#a87444'); P(5, 0, 1, 1, '#c89462'); } // splintered ends at the gap
       if (at(1) !== 'F') { P(5, 13, 2, 2, '#a87444'); P(8, 13, 2, 1, '#8a5a32'); P(7, 15, 1, 1, '#c89462'); }
+      P = P0;
       break;
     }
-    case 'H':
-      if (ty < 2) { P(0, 0, 16, 16, '#8e3a2a'); for (let i = 0; i < 4; i++) P(0, i * 4 + 3, 16, 1, '#6e2a1e'); P((ty * 5) % 16, 0, 1, 16, '#6e2a1e'); }
-      else {
-        P(0, 0, 16, 16, '#d8c8a8'); P(0, 0, 16, 1, '#b8a888');
-        if ((tx + ty) % 3 === 0) { P(4, 4, 8, 7, '#3a5a7a'); P(4, 4, 8, 1, '#f4f4f4'); P(7, 4, 1, 7, '#f4f4f4'); P(4, 7, 8, 1, '#f4f4f4'); }
-        if (tx === 3 && ty === 4) { P(4, 2, 8, 14, '#6a3e1e'); P(10, 9, 1, 1, '#e0c040'); }
+    case 'H': { // Rusty's Twoleg nest: a little cottage with a thatched roof, whitewashed walls, a red door and a chimney
+      const get = (dx: number, dy: number) => (drawMap ? MAPS[drawMap].get(tx + dx, ty + dy) : 'H');
+      const wall = get(0, 2) !== 'H'; // the bottom two rows are wall, the rest roof
+      const left = get(-1, 0) !== 'H', right = get(1, 0) !== 'H';
+      if (!wall) {
+        P(0, 0, 16, 16, '#c49a4a');
+        for (let y = 1; y < 16; y += 3) for (let x = (y % 2) * 2; x < 16; x += 4) P(x, y, 2, 1, '#a87c34'); // straw texture
+        if (get(0, 1) !== 'H' || get(0, 2) !== 'H') { P(0, 12, 16, 4, '#9a7030'); P(0, 15, 16, 1, '#6e4e20'); } // the thatch's thick eave
+        if (get(0, -1) !== 'H') { P(0, 0, 16, 2, '#dcb460'); }
+        if (left) P(0, 0, 2, 16, '#9a7030');
+        if (right) P(14, 0, 2, 16, '#9a7030');
+        if (get(0, -1) !== 'H' && get(-2, 0) === 'H' && get(1, 0) === 'H' && get(2, 0) !== 'H') { P(5, 0, 6, 10, '#8a4a34'); P(5, 0, 6, 2, '#5a3024'); for (let y = 3; y < 10; y += 3) P(5, y, 6, 1, '#6e3a28'); } // chimney
+      } else {
+        P(0, 0, 16, 16, '#efe6d0'); P(0, 0, 16, 2, '#b8a888'); // whitewash, in the eave's shadow at the top
+        if (left) P(0, 0, 2, 16, '#6a4a2a');
+        if (right) P(14, 0, 2, 16, '#6a4a2a');
+        const door = get(-3, 0) === 'H' && get(3, 0) === 'H' && get(-4, 0) !== 'H' && get(0, 1) !== 'H'; // middle of the bottom row
+        if (door) { P(4, 4, 8, 12, '#a83a2a'); P(4, 4, 8, 1, '#7a2a1e'); P(5, 6, 6, 1, '#8a2e22'); P(10, 10, 1, 1, '#e0c040'); P(3, 15, 10, 1, '#8a8a80'); }
+        else if (tx % 2 === 0 && !left && !right) { // little cross-paned windows with flower boxes on the lower row
+          P(4, 4, 8, 7, '#3a5a7a'); P(4, 4, 8, 1, '#5a3a20'); P(7, 4, 1, 7, '#f4f4f4'); P(4, 7, 8, 1, '#f4f4f4'); P(5, 5, 2, 2, '#6a8ab0');
+          if (get(0, 1) !== 'H') { P(3, 11, 10, 3, '#7a4e26'); P(4, 10, 2, 1, '#ef6f90'); P(7, 10, 2, 1, '#f4e04a'); P(10, 10, 2, 1, '#ef6f90'); }
+        }
       }
       break;
+    }
     case 'K': P(0, 0, 16, 16, '#28401c'); P((h(11) * 14) | 0, (h(12) * 14) | 0, 2, 2, '#1a3814'); break; // under the bracken wall (props.ts)
     case 'N': { const u = groundUnder(tx, ty); if (u === 'G') grass(); else drawTile(g, u, tx, ty); break; } // a den or other feature (props.ts) stands here
     case 'e': if (drawMap === 'moor') drawTile(g, 'S', tx, ty); else drawTile(g, 'D', tx, ty); break; // entrance tunnel floor; the arch is in props.ts

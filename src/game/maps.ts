@@ -54,8 +54,18 @@ function path(m: Grid, pts: [number, number][], c = 'D') {
 
 function buildGarden() {
   const m = new Grid(34, 22, 'G'), r = rng(7);
-  rect(m, 0, 0, 12, 21, 'L'); rect(m, 0, 0, 7, 4, 'H');
-  for (let i = 0; i < 16; i++) m.set(Math.floor(r() * 12), 6 + Math.floor(r() * 15), 'f');
+  // Rusty's garden: a small lawn behind a little cottage, fenced off from the neighbours' gardens on two sides
+  // and from the woods on the east. Past the fences, the neighbours' grass and trees.
+  for (let y = 0; y < 22; y++) for (let x = 0; x < 13; x++) { const v = r(); if (v < 0.16) m.set(x, y, 'T'); else if (v < 0.22) m.set(x, y, 'B'); }
+  rect(m, 5, 5, 12, 17, 'L');
+  rect(m, 5, 1, 11, 4, 'H'); rect(m, 12, 0, 12, 4, 'G'); m.set(12, 2, 'T'); // the cottage, a tree by its corner
+  rect(m, 4, 1, 4, 18, 'F'); rect(m, 4, 18, 12, 18, 'F'); // the neighbours' fences
+  for (const [x, y] of [[5, 0], [6, 0], [7, 0], [8, 0], [9, 0], [10, 0], [11, 0], [4, 0]] as const) m.set(x, y, 'G');
+  // A flower bed along the cottage wall (either side of the door), and another in the far corner by the fence.
+  for (const x of [5, 6, 7, 9, 10, 11]) m.set(x, 5, 'f');
+  rect(m, 5, 15, 7, 17, 'f');
+  m.set(11, 8, 'T'); m.set(6, 11, 'T'); // two little garden trees
+  m.set(12, 16, 'B'); // a shrub by the fence
   for (let y = 0; y < 22; y++) for (let x = 14; x < 34; x++) {
     const v = r();
     if (v < 0.3) m.set(x, y, v < 0.25 ? 'T' : 'B'); else if (v < 0.36) m.set(x, y, 'Y');

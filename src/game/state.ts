@@ -15,7 +15,7 @@ export interface GameState {
 }
 
 export const fresh = (): GameState => ({
-  step: 0, map: 'garden', x: 4 * T + 8, y: 7 * T + 8, dir: 1, name: 'Rusty',
+  step: 0, map: 'garden', x: 8 * T + 8, y: 7 * T + 8, dir: 1, name: 'Rusty',
   lvl: 1, xp: 0, max: 30, hp: 30, str: 6, agi: 6, def: 4,
   moves: ['scratch', 'dodge'], herbs: 0, trust: 0, friend: 0,
   flags: {}, met: {}, known: {}, codex: { me: 1 }, lore: {}, visited: {}, caught: 0,

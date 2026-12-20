@@ -225,7 +225,7 @@ describe('book 2', () => {
 });
 
 describe('maps', () => {
-  const spawn: Record<MapId, [number, number]> = { garden: [4, 7], forest: [32, 25], camp: [15, 18], moor: [2, 17], highstones: [12, 27] };
+  const spawn: Record<MapId, [number, number]> = { garden: [8, 7], forest: [32, 25], camp: [15, 18], moor: [2, 17], highstones: [12, 27] };
   test('every place and every cat can be walked to', () => {
     for (const map of Object.keys(MAPS) as MapId[]) {
       const [sx, sy] = spawn[map];

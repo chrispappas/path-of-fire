@@ -14,6 +14,8 @@ import { catTalk } from './talk';
 
 const NIGHT = 0.35;
 const MEETABLE = ['graypaw', 'ravenpaw', 'spottedleaf', 'tigerclaw', 'lionheart', 'elders', 'halftail', 'oneeye', 'whitestorm', 'sandpaw', 'dustpaw', 'longtail', 'frostfur'];
+/** Saves from before the garden was made smaller may stand where the neighbours' gardens are now: put Rusty back on his lawn. */
+const inYard = () => { if (S.map === 'garden' && S.x < 5 * T) [S.x, S.y] = tp(8, 7); };
 const dutiesFirst = () => say('bluestar', 'An apprentice’s duties come first: the elders must be fed.');
 
 export const BOOK1 = (): StepTable => ({
@@ -24,11 +26,13 @@ export const BOOK1 = (): StepTable => ({
     goal: 'Talk to Smudge in the garden',
     target: () => at('garden', 10, 16),
     stay: { garden: 'Not yet. Something waits in these woods first.' },
+    resume: inYard,
   },
   1: {
     goal: 'Slip through the gap in the fence',
     target: () => at('garden', 14, 11),
     stay: { garden: 'Not yet. Something waits in these woods first.' },
+    resume: inYard,
     places: { woods: enterWoods },
   },
   2: {
