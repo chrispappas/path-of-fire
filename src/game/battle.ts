@@ -6,8 +6,12 @@ import { S } from './state';
 import { wait } from './util';
 import { store } from '../ui/store';
 
-export interface BattleOpts { intro?: string; ally?: string[]; night?: boolean; marsh?: boolean }
-interface Buffs { ev?: boolean; weak?: boolean }
+export interface BattleOpts { intro?: string; ally?: string[]; night?: boolean; marsh?: boolean; /** Training: claws sheathed. */ spar?: boolean }
+/** lunged: this side just leapt and is still stretched out, belly exposed, until the other side acts on it. */
+interface Buffs { ev?: boolean; weak?: boolean; lunged?: boolean }
+/** Which move each side is acting out right now, for the battle scene. */
+export interface MoveFx { m: string; at: number }
+const ANIM_MS = 600;
 type Result = 'win' | 'lose';
 
 const HERB_HEAL = 18;
@@ -22,7 +26,17 @@ export class BattleSession {
   lost = false;
   /** Animation state read by the battle scene. */
   /** Screen effects. lungeP/lungeF: until when each side shows its lunge (stretch) pose. */
-  fx = { shakeP: 0, shakeF: 0, flashP: 0, flashF: 0, lungeP: 0, lungeF: 0 };
+  fx = { shakeP: 0, shakeF: 0, flashP: 0, flashF: 0, lungeP: 0, lungeF: 0, moveP: null as MoveFx | null, moveF: null as MoveFx | null };
+  /** A move's name as this fight calls it: in a spar, claws stay sheathed. */
+  moveName(m: string) {
+    if (this.opt.spar && m === 'scratch') return 'Paw swipe';
+    if (this.opt.spar && m === 'bellyrake') return 'Belly kick';
+    return MOVES[m]!.n;
+  }
+  moveHint(m: string) {
+    if (this.opt.spar && m === 'scratch') return 'A quick cuff with a soft paw.';
+    return MOVES[m]!.d ?? '';
+  }
 
   constructor(foeId: string, public opt: BattleOpts, private done: (r: Result) => void) {
     const f = FOES[foeId]!;
@@ -58,16 +72,20 @@ export class BattleSession {
       this.say('You crouch low, ready to duck and twist away.');
     } else if (m === 'hiss') {
       fB.weak = true;
+      fx.moveP = { m, at: performance.now() };
       this.say(`You fluff out your fur and hiss. ${this.Name} hesitates!`);
     } else {
-      const mv = MOVES[m]!;
-      if (this.hits(S, F, mv.acc!, fB)) {
+      const mv = MOVES[m]!, n = this.moveName(m).toLowerCase();
+      fx.moveP = { m, at: performance.now() };
+      // A foe still stretched out from its lunge can't dodge a belly rake, and takes it hard.
+      const open = m === 'bellyrake' && fB.lunged;
+      if (open || this.hits(S, F, mv.acc!, fB)) {
         let d = this.dmg(mv.pow!, S, F, pB.weak), pre = '';
-        if (m === 'bellyrake' && F.last === 'pounce') { d = Math.round(d * 1.5); pre = 'Perfect timing! '; }
+        if (open) { d = Math.round(d * 1.75); pre = 'Its belly is wide open! '; fB.lunged = false; }
         F.hp -= d; fx.shakeF = 6; fx.flashF = performance.now() + 400; fx.lungeP = performance.now() + 350;
-        this.say(`${pre}Your ${mv.n.toLowerCase()} hits for ${d}!`);
-      } else this.say(`${this.Name} dodges your ${mv.n.toLowerCase()}!`);
-      pB.weak = false;
+        this.say(`${pre}Your ${n} hits for ${d}!`);
+      } else this.say(`${this.Name} dodges your ${n}!`);
+      pB.weak = false; pB.lunged = m === 'pounce';
     }
     await wait(750);
     const allies = this.opt.ally ?? [];
@@ -80,19 +98,21 @@ export class BattleSession {
     if (F.hp <= 0) return this.finish(true);
 
     const fm = F.moves[(Math.random() * F.moves.length) | 0]!, mv = MOVES[fm]!;
-    F.last = fm; fB.ev = false;
+    F.last = fm; fB.ev = false; fx.moveF = { m: fm, at: performance.now() };
+    // A lunge leaves the foe stretched out until you answer it (a belly rake punishes it).
+    if (fm === 'pounce') fB.lunged = true;
     if (fm === 'hiss') { pB.weak = true; this.say(`${this.Name} arches and spits. You flinch: your next attack will be weaker.`); }
     else if (fm === 'taunt') this.say(`${this.Name} sneers: “Is that all, kittypet?”`);
     else if (this.hits(F, S, mv.acc!, pB)) {
       const d = this.dmg(mv.pow!, F, S, fB.weak);
       S.hp -= d; fx.shakeP = 6; fx.flashP = performance.now() + 400; fx.lungeF = performance.now() + 350;
-      this.say(`${this.Name} uses ${mv.n.toLowerCase()}! You take ${d}.`);
-    } else this.say(`${this.Name}’s ${mv.n.toLowerCase()} misses${pB.ev ? ' as you twist away!' : '!'}`);
+      this.say(`${this.Name} uses ${this.moveName(fm).toLowerCase()}! You take ${d}.`);
+    } else this.say(`${this.Name}’s ${this.moveName(fm).toLowerCase()} misses${pB.ev ? ' as you twist away!' : '!'}`);
     fB.weak = false;
     await wait(750);
     if (S.hp <= 0) return this.finish(false);
     this.lock = false;
-    this.say('Your move.');
+    this.say(fB.lunged && S.moves.includes('bellyrake') ? `${this.Name} is still stretched out from that lunge. Its belly is exposed!` : 'Your move.');
   }
 
   private finish(win: boolean) {
@@ -105,6 +125,9 @@ export class BattleSession {
       this.done('win');
     }, 1100);
   }
+
+  /** Is this side mid-move (for animation)? */
+  acting(f: MoveFx | null, now: number) { return f && now - f.at < ANIM_MS ? f : null; }
 
   retry() {
     this.F.hp = this.F.max; S.hp = S.max; this.pB = {}; this.fB = {}; this.lost = false; this.lock = false;

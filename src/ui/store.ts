@@ -51,6 +51,12 @@ class Store {
       this.emit();
     });
   }
+  /** Dev toolbar: close any open dialog, battle or hunt without answering it. */
+  abandon(): void {
+    this.answerFn = null;
+    Object.assign(this, { dialog: null, battle: null, hunt: null, menu: null, fading: false });
+    this.emit();
+  }
   answer(i = 0): void {
     const f = this.answerFn;
     this.answerFn = null;

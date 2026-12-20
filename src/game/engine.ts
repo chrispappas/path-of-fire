@@ -5,14 +5,14 @@ import { blocked, paceAt, findPathPx, interactables, type Interactable } from '.
 import { flash, goalHere, knows, learnLore, say, catSize } from './progress';
 import { catSpr, drawSpr, type Pose, type Size, dogSpr } from './sprites';
 import { S, reset, save, type GameState } from './state';
-import { onEnter, onMarker, stalk } from './story/scenes';
+import { digUp, freshKillPile, onEnter, onMarker, pickHerb, stalk } from './story/scenes';
 import { here, seasonOf } from './story/steps';
 import { talk } from './story/talk';
 import { mapCanvas, overheadCanvas } from './tiles';
 import { propSprite } from './props';
 import { drawFire } from './fire';
 import { T, VH, VW, clamp, tp, wait } from './util';
-import { EXITS, MARKERS, PREY, camFocus, npcList, syncPrey, tenseTick, wanderTick, world, type Marker } from './world';
+import { EXITS, MARKERS, PREY, caches, camFocus, carrying, npcList, syncPrey, tenseTick, wanderTick, world, type Marker } from './world';
 import { store } from '../ui/store';
 
 const SPEED = 78; // px per second
@@ -20,6 +20,8 @@ const SPEED = 78; // px per second
 export const eng = {
   /** True while a story script runs: the player can't move or start another interaction. */
   busy: true,
+  /** Dev toolbar: a jump is in progress. */
+  jumping: false,
   keys: {} as Record<string, boolean>,
   /** Soft joystick: x and y in -1..1, length up to 1. Zero when untouched. */
   stick: { x: 0, y: 0 },
@@ -80,6 +82,9 @@ export async function interact(o: Interactable | null) {
   await script(async () => {
     if (o.kind === 'npc') await talk(o.id);
     else if (o.kind === 'prey') await stalk(o.p);
+    else if (o.kind === 'herb') await pickHerb(o.h);
+    else if (o.kind === 'cache') await digUp(o.c);
+    else if (o.d.n === 'Fresh-kill pile' && carrying() && S.step !== 30) await freshKillPile();
     else { if (o.d.lore) learnLore(o.d.lore); await say(null, o.d.d); }
   });
 }
@@ -90,7 +95,7 @@ async function checkTriggers() {
   const tx = Math.floor(S.x / T), ty = Math.floor(S.y / T);
   const go = (map: MapId, x: number, y: number, then?: () => Promise<void>) =>
     script(async () => { await fadeTo(map, ...tp(x, y)); await then?.(); });
-  const ex = EXITS.find((e) => e.from === S.map && tx >= e.x0 && tx <= e.x1 && ty >= e.y0 && ty <= e.y1);
+  const ex = EXITS.find((e) => e.from === S.map && (!e.secret || !!S.flags.backway) && tx >= e.x0 && tx <= e.x1 && ty >= e.y0 && ty <= e.y1);
   if (ex) {
     const no = here().stay?.[S.map];
     if (no) { S.x += ex.back[0]; S.y += ex.back[1]; eng.route = []; flash(no); return; }
@@ -218,6 +223,17 @@ export function render(cx: CanvasRenderingContext2D, now: number) {
     cx.drawImage(dogSpr(d.running ? step : 0, d.left, d.lead), Math.round(d.x) - 11 - camX, Math.round(d.y) - 13 - camY);
   } });
   for (const mk of here().marks ?? []) if (mk.map === S.map && (mk.when?.() ?? true)) iceHole(cx, mk.x * T - camX, mk.y * T - camY);
+  for (const h of world.herbs) if (h.map === S.map) ents.push({ y: h.y, f: () => {
+    const x = Math.round(h.x) - camX, y = Math.round(h.y) - camY;
+    cx.fillStyle = '#3f7a2c'; cx.fillRect(x - 3, y - 3, 1, 3); cx.fillRect(x, y - 4, 1, 4); cx.fillRect(x + 3, y - 3, 1, 3);
+    cx.fillStyle = h.name === 'marigold' || h.name === 'tansy' ? '#f0a020' : h.name === 'borage' ? '#6a8ae0' : '#f4f0e0';
+    cx.fillRect(x - 4, y - 5, 3, 2); cx.fillRect(x - 1, y - 6, 3, 2); cx.fillRect(x + 2, y - 5, 3, 2);
+  } });
+  for (const c of caches()) if (c.map === S.map) ents.push({ y: c.y, f: () => {
+    const x = Math.round(c.x) - camX, y = Math.round(c.y) - camY;
+    cx.fillStyle = '#5a4026'; cx.fillRect(x - 5, y - 2, 10, 3); cx.fillStyle = '#7a5a36'; cx.fillRect(x - 3, y - 3, 6, 2);
+    cx.fillStyle = '#9a7a54'; cx.fillRect(x + 2, y - 4, 2, 1);
+  } });
   for (const p of world.prey) {
     p.t += 0.02;
     ents.push({ y: p.y, f: () => {

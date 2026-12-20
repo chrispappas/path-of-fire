@@ -3,11 +3,11 @@
 import { PLACES, choose, flash, gainXP, learn, learnLore, learnMove, narr, say, setStep } from '../progress';
 import { S } from '../state';
 import { LORE } from '../data/lore';
-import { MARKERS, syncPrey } from '../world';
+import { MARKERS, caches, carrying, syncPrey } from '../world';
 import { T, tp } from '../util';
 import { store } from '../../ui/store';
 import {
-  borderMeeting, ch1Catch, chores, campInMourning, ending, enterWoods, joinClan, ravenpawEscapes, spar, tourStop, yellowfangFound,
+  borderMeeting, bury, ch1Catch, chores, campInMourning, ending, enterWoods, joinClan, ravenpawEscapes, spar, tourStop, yellowfangFound,
 } from './scenes';
 import { at, huntTarget, nearestPrey, type StepTable } from './steps';
 import { catTalk } from './talk';
@@ -49,7 +49,8 @@ export const BOOK1 = (): StepTable => ({
     resume: () => { S.map = 'camp'; },
   },
   11: {
-    goal: () => `Meet your Clanmates (${Object.keys(S.met).length}/5)`,
+    goal: () => `Meet your Clanmates (${Object.keys(S.met).length}/5)` + (S.met.spottedleaf ? '' : ', including the medicine cat'),
+    target: () => (Object.keys(S.met).length >= 4 && !S.met.spottedleaf ? at('camp', 24, 11) : null),
     stay: { camp: 'You should stay in camp for now.' },
     talk: {
       graypaw: async () => {
@@ -82,7 +83,8 @@ export const BOOK1 = (): StepTable => ({
     },
     afterTalk: async (id) => {
       if (MEETABLE.includes(id)) S.met[id] = 1;
-      if (S.step === 11 && Object.keys(S.met).length >= 5) {
+      if (S.step === 11 && Object.keys(S.met).length >= 5 && !S.met.spottedleaf) await narr('Graypaw said the medicine cat wanted to meet you. Her den is through the ferns on the east side of camp.');
+      if (S.step === 11 && Object.keys(S.met).length >= 5 && S.met.spottedleaf) {
         await narr('You’ve met many of your Clanmates. Lionheart is waiting to teach you the territory.');
         setStep(12);
       }
@@ -112,6 +114,8 @@ export const BOOK1 = (): StepTable => ({
       return left[0] ? at('forest', left[0].x, left[0].y) : null;
     },
     places: Object.fromEntries(PLACES.map((p) => [p, () => tourStop(p)])),
+    // After the first lesson, Graypaw tags along for the rest of the tour.
+    followers: (m) => (m === 'forest' && S.flags.trained ? [['graypaw', 16]] : []),
     // Lionheart and Graypaw wait at Sandy Hollow to teach you.
     cats: [{ id: 'lionheart', map: 'forest', p: [29, 33] }, { id: 'graypaw', map: 'forest', p: [31, 33] }],
     talk: {
@@ -165,21 +169,30 @@ export const BOOK1 = (): StepTable => ({
   /* ---------- chapter 4: the prisoner ---------- */
   30: {
     chapter: '4 · The prisoner',
-    season: 'leaf-fall', // the elders feel the cold coming
-    goal: () => (S.caught < 3 ? `Hunt for the elders (${S.caught}/3)` : 'Take the fresh-kill to the elders'),
-    target: () => (S.caught >= 3 ? at('camp', 6, 9) : huntTarget(30, 30)()),
-    prey: (m) => (m === 'forest' ? Math.max(0, 3 - S.caught) : 0),
+    goal: () => (carrying() >= 3 ? 'Take the fresh-kill to the elders'
+      : S.caught < 3 ? `Hunt for the elders (${S.caught}/3)`
+      : `Dig up your buried fresh-kill (${carrying()}/3)`),
+    target: () => {
+      if (carrying() >= 3) return at('camp', 6, 9);
+      if (S.caught < 3) return huntTarget(30, 30)();
+      // The nearest buried catch, on this map if there is one.
+      const c = caches().sort((a, b) => +(b.map === S.map) - +(a.map === S.map) || Math.hypot(a.x - S.x, a.y - S.y) - Math.hypot(b.x - S.x, b.y - S.y))[0];
+      return c ? { map: c.map, x: c.x, y: c.y } : at('camp', 6, 9);
+    },
+    prey: (m) => (m === 'forest' ? Math.max(1, 3 - S.caught) : 0),
     caught: async (name) => {
-      S.caught++; learnLore('freshkill');
-      await narr(`You catch the ${name} and bury it to collect later. (${S.caught}/3)`);
-      if (S.caught >= 3) await narr('That’s enough for the elders. Carry it back to camp.');
+      if (S.caught >= 3) return narr(`You caught a ${name}! The elders already have enough coming; ${carrying() < 3 ? 'go and dig up what you buried' : 'take them what you’re carrying'}.`);
+      S.caught++; learnLore('freshkill'); bury(name);
+      await narr(`You catch the ${name} and scrape earth over it, to dig up on your way home. (${S.caught}/3)`);
+      if (S.caught >= 3) await narr('That’s enough for the elders. Go back and dig up each catch: you can carry three in your jaws.');
       syncPrey(); store.emit();
     },
     talk: {
       bluestar: dutiesFirst,
-      tigerclaw: () => (S.caught >= 3 ? say('tigerclaw', 'The elders are waiting, apprentice. Or did you eat it all yourself?') : catTalk('tigerclaw')),
+      tigerclaw: () => (carrying() >= 3 ? say('tigerclaw', 'The elders are waiting, apprentice. Or did you eat it all yourself?') : catTalk('tigerclaw')),
       elders: async () => {
-        if (S.caught < 3) return catTalk('elders');
+        if (carrying() < 3) return catTalk('elders');
+        delete S.flags.carry;
         await narr('You lay the fresh-kill in front of the elders. Smallear’s whiskers twitch with approval.');
         await say('elders', 'A good catch! In my day apprentices had to be told three times. Maybe kittypets aren’t so useless.');
         await gainXP(10);
@@ -239,6 +252,7 @@ export const BOOK1 = (): StepTable => ({
   /* ---------- chapter 5: secrets ---------- */
   40: {
     chapter: '5 · Secrets',
+    season: 'leaf-fall',
     goal: 'Talk to Graypaw',
     target: () => at('camp', 10, 13),
     talk: {
@@ -276,6 +290,8 @@ export const BOOK1 = (): StepTable => ({
     target: () => at('camp', 15, 15),
     night: NIGHT,
     tense: true,
+    cats: [{ id: 'spottedleaf', map: 'camp', p: [24, 12], pose: 'side' }],
+    talk: { spottedleaf: () => narr('Spottedleaf lies still in her clearing, as if asleep among her herbs. Her fur is cold.') },
     enter: { camp: campInMourning },
     resume: () => { S.map = 'camp'; },
   },

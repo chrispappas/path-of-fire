@@ -23,7 +23,7 @@ export const MARKERS: Record<MapId, Marker[]> = {
 };
 
 /** Ways off each map: stepping into a tile rectangle (x0..x1, y0..y1) takes you to another map. `mark` is where the guide arrow points. */
-export interface Exit { from: MapId; to: MapId; x0: number; y0: number; x1: number; y1: number; at: [number, number]; mark: [number, number]; back: [number, number] }
+export interface Exit { /** A secret way: usable only once the story has shown it to you (S.flags.backway). */ secret?: boolean; from: MapId; to: MapId; x0: number; y0: number; x1: number; y1: number; at: [number, number]; mark: [number, number]; back: [number, number] }
 export const EXITS: Exit[] = [
   { from: 'garden', to: 'forest', x0: 33, y0: 0, x1: 99, y1: 99, at: [1.6, 20], mark: [33, 11], back: [-10, 0] },
   { from: 'forest', to: 'garden', x0: -9, y0: 0, x1: 0, y1: 99, at: [32, 11], mark: [0, 20], back: [10, 0] },
@@ -31,9 +31,9 @@ export const EXITS: Exit[] = [
   { from: 'forest', to: 'moor', x0: 34, y0: -9, x1: 38, y1: 0, at: [1.6, 17], mark: [36, 0], back: [0, 10] },
   { from: 'camp', to: 'forest', x0: 0, y0: 20, x1: 99, y1: 99, at: [32, 25], mark: [15, 21], back: [0, -10] },
   // The back way out, through the ferns behind the nursery and past the dirtplace; it comes out above the ravine, east of the camp.
-  { from: 'camp', to: 'forest', x0: 29, y0: 5, x1: 99, y1: 8, at: [38, 19], mark: [29, 6], back: [-10, 0] },
+  { secret: true, from: 'camp', to: 'forest', x0: 29, y0: 5, x1: 99, y1: 8, at: [38, 19], mark: [29, 6], back: [-10, 0] },
   // ...and back in the same way, through a shadowy gap in the undergrowth above the ravine, into the dirtplace.
-  { from: 'forest', to: 'camp', x0: 37, y0: 17, x1: 37, y1: 17, at: [27, 7], mark: [37, 17], back: [10, 10] },
+  { secret: true, from: 'forest', to: 'camp', x0: 37, y0: 17, x1: 37, y1: 17, at: [27, 7], mark: [37, 17], back: [10, 10] },
   { from: 'moor', to: 'highstones', x0: 27, y0: -9, x1: 31, y1: 0, at: [12, 27.4], mark: [29, 0], back: [0, 10] },
   { from: 'highstones', to: 'moor', x0: 0, y0: 29, x1: 99, y1: 99, at: [29, 1.6], mark: [12, 29], back: [0, -10] },
   { from: 'moor', to: 'forest', x0: -9, y0: 0, x1: 0, y1: 99, at: [36, 1.6], mark: [0, 17], back: [10, 0] },
@@ -43,7 +43,8 @@ export function exitToward(from: MapId, to: MapId): Exit | null {
   const first = new Map<MapId, Exit>(), queue: MapId[] = [from];
   while (queue.length) {
     const m = queue.shift()!;
-    for (const e of EXITS.filter((x) => x.from === m && x.to !== from && !first.has(x.to))) {
+    // The guide never sends you the secret way: Clan cats use the main entrance.
+    for (const e of EXITS.filter((x) => !x.secret && x.from === m && x.to !== from && !first.has(x.to))) {
       first.set(e.to, m === from ? e : first.get(m)!);
       queue.push(e.to);
     }
@@ -65,7 +66,7 @@ export const DENS: Den[] = [
   { n: 'Fresh-kill pile', x: 12, y: 12, d: 'Prey caught for the Clan. Elders and queens eat first.', lore: 'freshkill' },
 ];
 
-export interface NpcDef { id: string; map: MapId; p: [number, number] | (() => [number, number]); when: () => boolean }
+export interface NpcDef { id: string; map: MapId; p: [number, number] | (() => [number, number]); when: () => boolean; /** Held in this pose (e.g. lying still). */ pose?: Npc['pose'] }
 const s = () => S.step;
 const onHighrock = () => s() === 10 || s() === 70;
 export const NPCS: NpcDef[] = [
@@ -129,6 +130,7 @@ export function npcList(map: MapId = S.map): Npc[] {
   return present(map).map((n) => {
     const o = scripted.get(n.id);
     if (o) return { id: n.id, x: o.x, y: o.y, walking: o.walking, left: o.left, pose: o.pose ?? 'stand', ghost: o.ghost };
+    if (n.pose) { const [x, y] = tp(...(typeof n.p === 'function' ? n.p() : n.p)); return { id: n.id, x, y, pose: n.pose }; }
     const seat = here().sit?.[n.id];
     if (seat) { const [x, y] = tp(seat[0], seat[1]); return { id: n.id, x, y, pose: 'sit' as const }; }
     const [x, y] = tp(...(typeof n.p === 'function' ? n.p() : n.p));
@@ -213,15 +215,29 @@ export function wanderTick(dt: number, free: (x: number, y: number) => boolean) 
 export const PREY = {
   mouse: { n: 'mouse', c: '#8a6a4a' }, vole: { n: 'vole', c: '#6a5038' },
   squirrel: { n: 'squirrel', c: '#b0582a' }, thrush: { n: 'thrush', c: '#9a7a54' },
+  rabbit: { n: 'rabbit', c: '#a08a70' }, blackbird: { n: 'blackbird', c: '#2a2622' },
 } as const;
 export type PreyKind = keyof typeof PREY;
 export interface Prey { map: MapId; kind: PreyKind; x: number; y: number; t: number }
 /** Dogs on screen in a scene (not saved). The first one with `lead` is the pack leader. */
 export interface Dog { x: number; y: number; left: boolean; running: boolean; lead?: boolean }
-export const world = { prey: [] as Prey[], dogs: [] as Dog[] };
+/** Herbs growing wild that you can pick (not saved: new ones sprout each time you come back). */
+export interface Herb { map: MapId; name: string; x: number; y: number }
+export const HERBS = ['marigold', 'chervil', 'borage', 'comfrey', 'tansy', 'yarrow'];
+export const world = { prey: [] as Prey[], dogs: [] as Dog[], herbs: [] as Herb[] };
 
+/** Fresh-kill buried where you caught it, waiting to be dug up (kept in the save, in flags). */
+export interface Cache { map: MapId; x: number; y: number; name: string }
+export const caches = (): Cache[] => { try { return JSON.parse(String(S.flags.buried ?? '[]')) as Cache[]; } catch { return []; } };
+export const setCaches = (c: Cache[]) => { if (c.length) S.flags.buried = JSON.stringify(c); else delete S.flags.buried; };
+/** How much fresh-kill a cat can carry in its jaws at once. */
+export const CARRY_MAX = 3;
+export const carrying = () => Number(S.flags.carry ?? 0);
+
+/** Once you're an apprentice out in the territory, prey is always about in the forest, whatever the story is doing. */
+const freeHunting = () => S.step >= 20 && S.map === 'forest' && !here().night;
 function wantPrey(): number {
-  return here().prey?.(S.map) ?? 0;
+  return here().prey?.(S.map) ?? (freeHunting() ? 3 : 0);
 }
 /** Keep the right amount of prey on the current map for the current step. */
 export function syncPrey() {
@@ -233,7 +249,15 @@ export function syncPrey() {
     const x = garden ? 26 : 3 + ((Math.random() * (m.w - 6)) | 0), y = garden ? 9 : 3 + ((Math.random() * (m.h - 6)) | 0);
     if (!'GYVE'.includes(m.get(x, y))) continue;
     if (!garden && Math.hypot(x * T - S.x, y * T - S.y) < 90) continue;
-    const kinds: PreyKind[] = ['mouse', 'vole', 'squirrel', 'thrush'];
-    world.prey.push({ map: S.map, kind: garden ? 'mouse' : kinds[(Math.random() * 4) | 0]!, x: x * T + 8, y: y * T + 10, t: Math.random() * 9 });
+    const kinds = Object.keys(PREY) as PreyKind[];
+    world.prey.push({ map: S.map, kind: garden ? 'mouse' : kinds[(Math.random() * kinds.length) | 0]!, x: x * T + 8, y: y * T + 10, t: Math.random() * 9 });
+  }
+  // A couple of herbs to find in the forest, once Spottedleaf has taught you what they are.
+  world.herbs = world.herbs.filter((h) => h.map === S.map);
+  const herbs = S.map === 'forest' && S.step >= 11 ? 2 : 0;
+  for (let tries = 0; world.herbs.length < herbs && tries < 500; tries++) {
+    const x = 3 + ((Math.random() * (m.w - 6)) | 0), y = 3 + ((Math.random() * (m.h - 6)) | 0);
+    if (!'GY'.includes(m.get(x, y)) || Math.hypot(x * T - S.x, y * T - S.y) < 90) continue;
+    world.herbs.push({ map: S.map, name: HERBS[(Math.random() * HERBS.length) | 0]!, x: x * T + 8, y: y * T + 10 });
   }
 }

@@ -7,7 +7,7 @@ import { PLACES, choose, gainXP, learn, learnLore, learnMove, narr, say, setStep
 import { S, save } from '../state';
 import { VW, tp, wait } from '../util';
 import { here } from './steps';
-import { DENS, PREY, npcHome, npcList, scripted, world, type Npc, type Prey } from '../world';
+import { CARRY_MAX, DENS, PREY, caches, carrying, npcHome, npcList, scripted, setCaches, world, type Cache, type Herb, type Npc, type Prey } from '../world';
 import { store } from '../../ui/store';
 
 /* ---------- hunting ---------- */
@@ -22,12 +22,56 @@ export async function stalk(p: Prey) {
   world.prey.splice(world.prey.indexOf(p), 1);
   await gainXP(5);
   const caught = here().caught;
-  return caught ? caught(name) : narr(`You caught a ${name}!`);
+  return caught ? caught(name) : keepCatch(name);
+}
+
+/** Any other catch: carry it if your jaws have room, otherwise bury it to fetch later. */
+async function keepCatch(name: string) {
+  if (S.step < 10) return narr(`You caught a ${name}!`);
+  if (carrying() < CARRY_MAX) {
+    S.flags.carry = carrying() + 1;
+    return narr(`You caught a ${name}! You carry it in your jaws (${carrying()}/${CARRY_MAX}). Take it to the fresh-kill pile in camp.`);
+  }
+  bury(name);
+  return narr(`You caught a ${name}, but your jaws are full. You scrape earth over it to fetch later.`);
+}
+
+/** Bury fresh-kill where you stand. */
+export function bury(name: string) {
+  setCaches([...caches(), { map: S.map, x: S.x, y: S.y + 4, name }]);
+  store.emit();
+}
+
+/** Dig up buried fresh-kill, if you can carry it. */
+export async function digUp(c: Cache) {
+  if (carrying() >= CARRY_MAX) return narr(`Your jaws are full (${CARRY_MAX}/${CARRY_MAX}). Drop off what you’re carrying first.`);
+  setCaches(caches().filter((x) => !(x.map === c.map && x.x === c.x && x.y === c.y)));
+  S.flags.carry = carrying() + 1;
+  store.emit();
+  return narr(`You dig up the ${c.name} and pick it up (${carrying()}/${CARRY_MAX}).`);
+}
+
+/** Pick a wild herb. */
+export async function pickHerb(h: Herb) {
+  world.herbs.splice(world.herbs.indexOf(h), 1);
+  S.herbs++;
+  store.emit();
+  return narr(`You find some ${h.name} and carefully nip off a few leaves. (Herbs: ${S.herbs})`);
+}
+
+/** The fresh-kill pile: drop off whatever you're carrying (step tables may want it for something else first). */
+export async function freshKillPile() {
+  const n = carrying();
+  if (!n) return false;
+  delete S.flags.carry;
+  await narr(n === 1 ? 'You drop your catch on the fresh-kill pile.' : `You drop ${n} pieces of fresh-kill on the pile. The Clan will eat well.`);
+  await gainXP(2 * n);
+  return true;
 }
 
 export async function spar() {
   await say('graypaw', 'Don’t hold back, Firepaw! I won’t!');
-  const r = await battle('graypaw2', { intro: 'A friendly spar. Claws sheathed!' });
+  const r = await battle('graypaw2', { spar: true, intro: 'A friendly spar: claws sheathed, paws soft. Knock him over, don’t hurt him!' });
   await say('lionheart', r === 'win' ? 'Well fought. You’re a quick learner.' : 'Not bad. Next time, use your weight. Graypaw’s heavier but you’re faster.');
 }
 
@@ -130,7 +174,9 @@ export async function campInMourning() {
   if (c === 0) { S.trust++; await say('tigerclaw', 'You know her? A kittypet’s soft heart, fooled by a rogue.'); }
   await say('bluestar', 'Firepaw, you know Yellowfang better than any of us. Find her. Graypaw, go with him. If she is guilty, bring her back to face the Clan.');
   await narr('Before you leave, you crouch beside Spottedleaf. She still smells of herbs and sunshine. Whoever did this will answer for it.');
-  await narr('Yellowfang’s scent leads out of camp, toward the ShadowClan border in the south-west.');
+  await narr('Yellowfang’s scent leads to the dirtplace behind the nursery, and out through the ferns: a back way out of camp that hardly any cat uses.');
+  S.flags.backway = 1;
+  await narr('From there it runs toward the ShadowClan border in the south-west.');
   setStep(50);
 }
 

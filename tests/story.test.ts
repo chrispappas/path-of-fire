@@ -36,7 +36,7 @@ async function playBook1(pickChoice: (c: string[]) => number) {
   at('camp'); await talk('ravenpaw');
   if (S.step === 21) await talk('bluestar'); // the "tell Bluestar" branch
   expect(S.step).toBe(30);
-  S.caught = 3; await talk('elders'); expect(S.step).toBe(31);
+  S.caught = 3; S.flags.carry = 3; await talk('elders'); expect(S.step).toBe(31);
   at('forest'); await onMarker('tallpines'); expect([S.step, S.map]).toEqual([32, 'camp']);
   await talk('spottedleaf'); S.flags.ygPrey = 1; await talk('yellowfang'); expect(S.step).toBe(40);
   await talk('graypaw'); expect(S.step).toBe(41);

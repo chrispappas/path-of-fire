@@ -2,7 +2,7 @@
 import { MAPS, SLOW, SOLID, type MapId } from './maps';
 import { S } from './state';
 import { T, tp } from './util';
-import { DENS, PREY, npcList, world, type Den, type Prey } from './world';
+import { DENS, PREY, caches, npcList, world, type Cache, type Den, type Herb, type Prey } from './world';
 import { catName, knows } from './progress';
 
 const solidOn = (map: MapId, px: number, py: number) => {
@@ -78,11 +78,15 @@ export function findPath(map: MapId, sx: number, sy: number, gx: number, gy: num
 export type Interactable =
   | { kind: 'npc'; id: string; x: number; y: number; label: string }
   | { kind: 'prey'; p: Prey; x: number; y: number; label: string }
-  | { kind: 'den'; d: Den; x: number; y: number; label: string };
+  | { kind: 'den'; d: Den; x: number; y: number; label: string }
+  | { kind: 'herb'; h: Herb; x: number; y: number; label: string }
+  | { kind: 'cache'; c: Cache; x: number; y: number; label: string };
 
 export function interactables(): Interactable[] {
   const L: Interactable[] = npcList().map((n) => ({ kind: 'npc' as const, ...n, label: 'Talk to ' + (knows(n.id) ? catName(n.id) : 'this cat') }));
   for (const p of world.prey) L.push({ kind: 'prey', p, x: p.x, y: p.y, label: 'Stalk the ' + PREY[p.kind].n });
+  for (const h of world.herbs) if (h.map === S.map) L.push({ kind: 'herb', h, x: h.x, y: h.y, label: 'Pick the ' + h.name });
+  for (const c of caches()) if (c.map === S.map) L.push({ kind: 'cache', c, x: c.x, y: c.y, label: 'Dig up the ' + c.name });
   if (S.map === 'camp') for (const d of DENS) { const [x, y] = tp(d.x, d.y); L.push({ kind: 'den', d, x, y: y + 6, label: 'Look: ' + d.n }); }
   return L;
 }
