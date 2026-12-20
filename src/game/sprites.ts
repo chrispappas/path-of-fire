@@ -235,6 +235,8 @@ const STUMP: Record<string, [number, number, string][]> = {
   stand: [[0, 4, '.'], [0, 5, '.'], [1, 5, '.'], [1, 6, 'o']],
   walk: [[0, 4, '.'], [0, 5, '.'], [1, 5, '.'], [1, 6, 'o']],
   sit: [[0, 11, '.'], [1, 11, '.'], [2, 11, '.'], [1, 10, '.'], [2, 10, '.'], [3, 11, 'o']],
+  // Tail flicked up over the back: only the root of it rises.
+  sittailup: [[2, 4, '.'], [1, 5, '.'], [2, 5, '.'], [3, 5, '.'], [1, 6, '.'], [2, 6, '.']],
   stretch: [[0, 0, '.'], [0, 1, '.'], [1, 1, '.'], [1, 2, 'o']],
   arch: [[1, 0, '.'], [0, 1, '.'], [1, 1, '.'], [2, 1, '.'], [0, 2, '.'], [1, 2, 'o'], [2, 2, '.']],
 };
@@ -259,7 +261,7 @@ export function catSpr(pal: string, frame = 0, flip = false, pose: Pose = 'stand
   const col: Record<string, string> = { o: p.o, b: p.b, d: p.d, l: p.l, e: p.e, n: ghost ? pale('#d77a8a') : '#d77a8a' };
   const whole = FRAMES[pose]?.[frame % FRAMES[pose]!.length] ?? POSES[pose] ?? BODY.concat(LEGS[frame]!), [hx, hy0] = HEAD[pose] ?? [0, 0];
   const like = LIKE[pose] ?? (POSES[pose] ? pose : 'stand');
-  const full = base === 'halftail' ? dock(whole, like) : whole;
+  const full = base === 'halftail' ? dock(whole, whole === SIT_TAILUP ? 'sittailup' : like) : whole;
   const cut = size === 'kit' || size === 'app' ? CUT[size][like] : undefined;
   const big = size === 'big' ? GROW[like]! : undefined;
   const grid = cut ? shrink(full, cut) : big ? grow(full, big) : full;
