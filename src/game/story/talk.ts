@@ -1,5 +1,5 @@
 // What each cat usually says. Step-only lines and scenes live in the step tables (book1.ts, book2/…), see steps.ts.
-import { catName, choose, learnLore, narr, say, setStep } from '../progress';
+import { catName, choose, narr, say, setStep } from '../progress';
 import { S } from '../state';
 import { pick } from '../util';
 import { here } from './steps';
@@ -27,10 +27,9 @@ const TALK: Record<string, (s: number, f: Flags) => Promise<unknown>> = {
     if (s > 0) return say('smudge', 'Off to those woods again? Bring me back a story. Not a mouse. Definitely not a mouse.');
     await say('smudge', 'Rusty! You’re staring at those woods again. Your whiskers are twitching like you’ve smelled a mouse.');
     const c = await choose(['The forest is calling me. I have to see what’s out there.', 'I’m only going for a short walk.', 'What do you know about the woods?']);
-    if (c === 0) { S.flags.brave = 1; await say('smudge', 'Calling you? The only thing calling me is my food bowl. Those woods are full of wild cats who eat kittypets for breakfast!'); }
+    if (c === 0) { S.flags.brave = 1; await say('smudge', 'Calling you? The only thing calling me is my food bowl. Those woods are full of wild cats who eat house cats like us for breakfast!'); }
     else if (c === 1) await say('smudge', 'A short walk, he says. The tabby from three gardens over went for a ‘short walk’ once. He came back with a nose full of thorns.');
-    else await say('smudge', 'Only that wild cats live there. Big ones, with claws like thorns and no Twolegs to feed them. Why would anyone want that?');
-    learnLore('kittypet'); learnLore('twoleg');
+    else await say('smudge', 'Only that wild cats live there. Big ones, with claws like thorns and nobody to feed them. Why would anyone want that?');
     await say('me', 'Sometimes I dream about hunting under those trees. It feels more real than my dish of dry pellets.');
     await say('smudge', 'Suit yourself. Just don’t come crying to me when you lose your whiskers.');
     setStep(1);

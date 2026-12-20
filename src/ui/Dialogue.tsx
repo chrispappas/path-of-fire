@@ -71,7 +71,7 @@ export function Dialogue() {
     <div id="dlg" onClick={() => dialogCtl.advance()}>
       <canvas id="por" ref={por} width={24} height={18} class={d.who ? '' : 'none'} />
       <div class="dbody">
-        <div id="dname">{d.who ? catName(d.who) : ''}</div>
+        <div id="dname">{d.name ?? (d.who ? catName(d.who) : '')}</div>
         <div id="dtext">{text.slice(0, shown)}{done && !d.choices && <span id="more">▼</span>}</div>
         {d.choices && <div id="dchoices">
           {d.choices.map((c, i) => (

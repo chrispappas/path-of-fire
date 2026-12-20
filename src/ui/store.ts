@@ -6,7 +6,7 @@ import type { HuntSession } from '../game/hunt';
 
 export type MenuTab = 'cats' | 'lore' | 'stats' | 'settings' | 'end';
 /** A line of dialogue (no choices) or a question (choices). who: cat id, 'me', or null for narration. */
-export interface Dialog { who: string | null; text: string; choices?: string[] }
+export interface Dialog { who: string | null; text: string; choices?: string[]; /** Shown instead of the cat's name before you've met it. */ name?: string }
 
 class Store {
   screen: 'title' | 'play' = 'title';

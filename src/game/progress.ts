@@ -47,15 +47,15 @@ export function learnLore(id: string) {
 }
 
 /** A cat speaks (id), the player speaks ('me'), or narration (null). Meeting a cat adds it to the lore book. */
-export async function say(id: string | null, text: string) {
-  if (id && id !== 'me') {
+export async function say(id: string | null, text: string, stranger?: string) {
+  if (id && id !== 'me' && !(stranger && !knows(id))) {
     S.known[id] = 1;
     learn(id);
     // Look at the speaker if they're standing on this map; otherwise keep the current view.
     const n = npcList().find((c) => c.id === id);
     if (n) camFocus.at = { x: n.x, y: n.y };
   }
-  await store.ask({ who: id, text });
+  await store.ask({ who: id, text, name: stranger && id && !knows(id) ? stranger : undefined });
 }
 export const narr = (text: string) => say(null, text);
 export const choose = (choices: string[], who: string | null = 'me') => store.ask({ who, text: who === 'me' ? 'What do you say?' : '', choices });

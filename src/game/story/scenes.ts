@@ -47,6 +47,11 @@ export async function ch1Catch() {
   await say('graypaw', r === 'win' ? 'Okay, okay! Ow. You fight pretty well for a kittypet. Really well, actually.'
     : 'Ha! Got you! Don’t look so worried, my claws were sheathed. You’re not bad for a kittypet.');
   await say('graypaw', 'I’m Graypaw. I’m training to be a warrior of ThunderClan. You’re lucky it was me who found you, not a real warrior.');
+  const k = await choose(['What’s a kittypet?', 'Nice to meet you, Graypaw.']);
+  if (k === 0) {
+    learnLore('kittypet');
+    await say('graypaw', 'You! A kittypet is a cat who lives with Twolegs and eats their mushy food. Clan cats hunt for themselves.');
+  }
   const c = await choose(['What’s ThunderClan?', 'You fight well too.', 'I didn’t know these woods belonged to anyone.']);
   if (c === 0) await say('graypaw', 'Only the best Clan in the forest! There are four Clans: ThunderClan, RiverClan, WindClan and ShadowClan. We each have our own territory, and we defend it.');
   else if (c === 1) { S.friend++; await say('graypaw', 'Really? Thanks! Don’t tell my mentor I said this, but you nearly had me.'); }
@@ -60,6 +65,11 @@ export async function ch1Catch() {
   await say('bluestar', 'ThunderClan needs more warriors. Would you like to train with us, and become a warrior of ThunderClan?');
   await say('lionheart', 'Bluestar! A kittypet?');
   await say('bluestar', 'Clan life is hard. Some cats will never welcome you. You would leave your Twolegs and your soft bed for ever. But you would live by the warrior code, under the stars.');
+  const tw = await choose(['Twolegs?', 'I understand.']);
+  if (tw === 0) {
+    learnLore('twoleg');
+    await say('bluestar', 'The ones you live with. They walk on two legs, build their nests of stone and drive roaring monsters along the Thunderpath. Clan cats keep well away from them.');
+  }
   const d = await choose(['Yes! I want to join ThunderClan.', 'Can I think about it first?']);
   if (d === 1) {
     learnLore('sunhigh');
@@ -87,15 +97,16 @@ export async function joinClan() {
   await narr('Eyes turn toward you. Some are curious. Some are cold.');
   await say('bluestar', 'I have brought a newcomer. This young cat wishes to train as a ThunderClan apprentice.');
   pose('longtail', 'arch');
-  await say('longtail', 'A kittypet? Look at his collar! He stinks of Twolegs. ThunderClan doesn’t need soft-bellied house cats.');
+  await say('longtail', 'A kittypet? Look at his collar! He stinks of Twolegs. ThunderClan doesn’t need soft-bellied house cats.', 'Pale tabby');
   const c = await choose(['I’m not soft. Want to find out?', 'Say nothing and look away.']);
-  if (c === 0) await say('longtail', 'Brave words, kittypet!');
-  else await narr('You try to ignore him, but Longtail leaps from the crowd, claws gleaming!');
+  if (c === 0) await say('longtail', 'Brave words, kittypet!', 'Pale tabby');
+  else await narr('You try to ignore him, but the pale tabby leaps from the crowd, claws gleaming!');
   const r = await battle('longtail', { intro: 'Longtail lunges! The whole Clan is watching.' });
   pose('longtail', null);
-  await narr('In the scuffle, Longtail’s claws hook your collar. With a snap it tears free and drops into the dust.');
-  await say('longtail', r === 'win' ? '...Lucky blow. Don’t think this changes anything.' : 'See? Soft as a mouse’s belly.');
-  await say('bluestar', 'Enough. Look, the newcomer has lost his Twoleg collar. Let StarClan see that he has left his old life behind him.');
+  await narr('In the scuffle, the tabby’s claws hook your collar. With a snap it tears free and drops into the dust.');
+  await say('longtail', r === 'win' ? '...Lucky blow. Don’t think this changes anything.' : 'See? Soft as a mouse’s belly.', 'Pale tabby');
+  S.known.longtail = 1; learn('longtail');
+  await say('bluestar', 'Enough, Longtail. Look, the newcomer has lost his Twoleg collar. Let StarClan see that he has left his old life behind him.');
   learnLore('starclan');
   await say('bluestar', 'From this moment, this apprentice will be known as Firepaw, for his pelt shines like fire in the sun.');
   S.name = 'Firepaw';

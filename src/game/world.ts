@@ -67,15 +67,15 @@ export const DENS: Den[] = [
 
 export interface NpcDef { id: string; map: MapId; p: [number, number] | (() => [number, number]); when: () => boolean }
 const s = () => S.step;
+const onHighrock = () => s() === 10 || s() === 70;
 export const NPCS: NpcDef[] = [
   // Tallpines (step 31): Yellowfang is there before you arrive; the patrol appears partway through the scene.
   { id: 'smudge', map: 'garden', p: [10, 16], when: () => s() < 10 },
   { id: 'graypaw', map: 'garden', p: [25, 10], when: () => !!S.flags.gpMet && s() < 10 },
   { id: 'bluestar', map: 'garden', p: [27, 12], when: () => !!S.flags.bsMet && s() < 10 },
   { id: 'lionheart', map: 'garden', p: [27, 9], when: () => !!S.flags.bsMet && s() < 10 },
-  // Step 70: Bluestar stands on the lower ledge of the Highrock for the ceremony.
-  // Usually in her den, the crack under the Highrock; on the ledge for the ceremony (70), and out front when you first arrive (10).
-  { id: 'bluestar', map: 'camp', p: () => (s() === 70 ? [15, 4] : s() === 10 ? [15, 5] : [15.45, 4.25]), when: () => s() < 433 }, // dies at the gorge at 433
+  // Usually sitting in her den, the crack under the Highrock; standing on its ledge to speak to the Clan (10, 70).
+  { id: 'bluestar', map: 'camp', p: () => (onHighrock() ? [15, 4] : [15.45, 4.25]), when: () => s() < 433 }, // dies at the gorge at 433
   { id: 'lionheart', map: 'camp', p: [11, 8], when: () => s() !== 20 },
   { id: 'tigerclaw', map: 'camp', p: [19, 9], when: () => s() < 243 }, // exiled at 243
   { id: 'graypaw', map: 'camp', p: [10, 13], when: () => s() >= 512 }, // home from RiverClan in book 6
@@ -134,6 +134,8 @@ export function npcList(map: MapId = S.map): Npc[] {
     const [x, y] = tp(...(typeof n.p === 'function' ? n.p() : n.p));
     const t = map === 'camp' && tenseNow() ? tense.get(n.id) : undefined;
     if (t) { const [x, y] = tp(...(typeof n.p === 'function' ? n.p() : n.p)); return { id: n.id, x, y, pose: t.pose }; }
+    // Bluestar keeps still: standing on the Highrock, or sitting in her den. She doesn't wander or lie about.
+    if (n.id === 'bluestar' && map === 'camp') return { id: n.id, x, y, pose: onHighrock() ? 'stand' as const : 'sit' as const, left: true };
     const w = map === 'camp' ? wander.get(n.id) : undefined;
     return { id: n.id, x: x + (w?.ox ?? 0), y: y + (w?.oy ?? 0), walking: !!w?.walking, left: w?.left, pose: !w || w.walking ? 'stand' : w.stretch > 0 ? 'stretch' : w.pose };
   });
@@ -179,7 +181,7 @@ function rest(w: Wander, id: string, len = MIN_REST + Math.random() * (MAX_REST 
 export function wanderTick(dt: number, free: (x: number, y: number) => boolean) {
   if (S.map !== 'camp') return;
   for (const n of NPCS) {
-    if (n.map !== 'camp' || !n.when()) continue;
+    if (n.map !== 'camp' || !n.when() || n.id === 'bluestar') continue;
     let w = wander.get(n.id);
     if (!w) {
       wander.set(n.id, (w = { ox: 0, oy: 0, tx: (Math.random() - 0.5) * ROAM, ty: (Math.random() - 0.5) * ROAM * 0.6, wait: 0, walking: false, pose: 'stand', stretch: 0, shouldStretch: false }));

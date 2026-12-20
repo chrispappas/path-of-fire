@@ -40,7 +40,8 @@ export function Battle({ s }: { s: BattleSession }) {
     ? [{ label: 'Try again', hint: 'Full health, same foe.', go: () => s.retry() },
        { label: 'Carry on with the story', hint: 'The story continues either way.', go: () => s.giveUp() }]
     : [...S.moves.map((m) => ({ label: MOVES[m]!.n, hint: MOVES[m]!.d ?? '', go: () => void s.turn(m), off: s.lock })),
-       { label: `Herb poultice (${S.herbs})`, hint: 'Chew marigold onto your wounds: +18 HP.', go: () => void s.turn('herb'), off: s.lock || !S.herbs }];
+       // A kittypet has never heard of herbs: the poultice appears once Spottedleaf has given you some.
+       ...(S.herbs > 0 || S.step >= 11 ? [{ label: `Herb poultice (${S.herbs})`, hint: 'Chew marigold onto your wounds: +18 HP.', go: () => void s.turn('herb'), off: s.lock || !S.herbs }] : [])];
 
   useEffect(() => {
     const key = (e: KeyboardEvent) => { const a = actions[parseInt(e.key) - 1]; if (a && !a.off) a.go(); };

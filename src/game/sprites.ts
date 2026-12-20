@@ -120,6 +120,19 @@ function grow(grid: string[], [rows, cols]: [number[], number[]]): string[] {
   const widen = (r: string) => [...r].flatMap((ch, x) => (cols.includes(x) ? [ch, ch] : [ch])).join('');
   return grid.flatMap((r, y) => (rows.includes(y) ? [widen(r), widen(r)] : [widen(r)]));
 }
+/** Halftail's stump: per pose, pixels of the tail to clear ('.') or cap with outline ('o'), as [x, y, letter]. */
+const STUMP: Record<string, [number, number, string][]> = {
+  stand: [[0, 4, '.'], [0, 5, '.'], [1, 5, '.'], [1, 6, 'o']],
+  walk: [[0, 4, '.'], [0, 5, '.'], [1, 5, '.'], [1, 6, 'o']],
+  sit: [[0, 11, '.'], [1, 11, '.'], [2, 11, '.'], [1, 10, '.'], [2, 10, '.'], [3, 11, 'o']],
+  stretch: [[0, 0, '.'], [0, 1, '.'], [1, 1, '.'], [1, 2, 'o']],
+  arch: [[1, 0, '.'], [0, 1, '.'], [1, 1, '.'], [2, 1, '.'], [0, 2, '.'], [1, 2, 'o'], [2, 2, '.']],
+};
+function dock(grid: string[], pose: string): string[] {
+  const g = grid.map((r) => [...r]);
+  for (const [x, y, ch] of STUMP[pose] ?? []) if (g[y]) g[y]![x] = ch;
+  return g.map((r) => r.join(''));
+}
 const cache = new Map<string, HTMLCanvasElement>();
 /** Mix a #rrggbb colour halfway toward a pale blue-white. */
 const pale = (hex: string) => '#' + [1, 3, 5].map((i, k) => Math.round((parseInt(hex.slice(i, i + 2), 16) + [220, 235, 255][k]!) / 2).toString(16).padStart(2, '0')).join('');
@@ -134,7 +147,8 @@ export function catSpr(pal: string, frame = 0, flip = false, pose: Pose = 'stand
   const p0 = PAL[base] ?? PAL.rusty!;
   const p = ghost ? Object.fromEntries(Object.entries(p0).map(([k, v]) => [k, pale(v as string)])) as unknown as typeof p0 : p0;
   const col: Record<string, string> = { o: p.o, b: p.b, d: p.d, l: p.l, e: p.e, n: ghost ? pale('#d77a8a') : '#d77a8a' };
-  const full = POSES[pose] ?? BODY.concat(LEGS[frame]!), [hx, hy0] = HEAD[pose] ?? [0, 0];
+  const whole = POSES[pose] ?? BODY.concat(LEGS[frame]!), [hx, hy0] = HEAD[pose] ?? [0, 0];
+  const full = base === 'halftail' ? dock(whole, POSES[pose] ? pose : 'stand') : whole;
   const cut = size === 'kit' || size === 'app' ? CUT[size][POSES[pose] ? pose : 'stand'] : undefined;
   const big = size === 'big' ? GROW[POSES[pose] ? pose : 'stand']! : undefined;
   const grid = cut ? shrink(full, cut) : big ? grow(full, big) : full;
