@@ -41,6 +41,8 @@ export const eng = {
   lastMarker: null as Marker | null,
 };
 
+/** A camera glide in progress: where it started, when, and how long it takes. */
+let pan: { x: number; y: number; t0: number; ms: number } | null = null, panKey = 'player';
 export function cam(snap = false) {
   const m = MAPS[S.map];
   // A map smaller than the view is centred; otherwise follow the player, stopping at the edges.
@@ -51,7 +53,22 @@ export function cam(snap = false) {
   // During dialogue the camera may run a little past the bottom edge, so a scene near it isn't hidden behind the box.
   const ty = f ? clamp(f.y + VH * 0.12 - VH / 2, Math.min(0, (m.h * T - VH) / 2), Math.max(0, m.h * T - VH) + VH * 0.35)
     : fit(S.y, m.h * T, VH);
-  if (snap) { eng.camFX = tx; eng.camFY = ty; } else { eng.camFX += (tx - eng.camFX) * 0.15; eng.camFY += (ty - eng.camFY) * 0.15; }
+  // Switching what the camera looks at (a cat starts speaking, or the talk ends) glides there with an ease-in-out;
+  // otherwise it just follows the player smoothly.
+  const key = f ? `${Math.round(f.x)},${Math.round(f.y)}` : 'player', now = performance.now();
+  if (snap) { eng.camFX = tx; eng.camFY = ty; pan = null; panKey = key; }
+  else {
+    if (key !== panKey) {
+      panKey = key;
+      const d = Math.hypot(tx - eng.camFX, ty - eng.camFY);
+      pan = d > 2 ? { x: eng.camFX, y: eng.camFY, t0: now, ms: clamp(450 + d * 3, 600, 1200) } : null;
+    }
+    if (pan) {
+      const k = clamp((now - pan.t0) / pan.ms, 0, 1), e = k < 0.5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2; // ease in-out cubic
+      eng.camFX = pan.x + (tx - pan.x) * e; eng.camFY = pan.y + (ty - pan.y) * e;
+      if (k >= 1) pan = null;
+    } else { eng.camFX += (tx - eng.camFX) * 0.15; eng.camFY += (ty - eng.camFY) * 0.15; }
+  }
   eng.camX = Math.round(eng.camFX); eng.camY = Math.round(eng.camFY);
 }
 
