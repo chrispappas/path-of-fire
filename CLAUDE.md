@@ -8,7 +8,6 @@ npm run dev        # local dev server; window.PF exposes state and story functio
 npm test           # plays the whole story headlessly + checks every place/cat is reachable
 npm run typecheck
 npm run tiles      # redraws the Tiled tileset (src/game/tiled/tiles.png, tiles.tsj) from the game's tile and prop art
-npm run tiles -- export <map>   # writes a generated map to src/game/tiled/<map>.json, to move it into Tiled
 npm run build      # tsc + vite build → dist/
 npm run deploy     # build + wrangler deploy
 ```
@@ -22,8 +21,8 @@ npm run deploy     # build + wrangler deploy
   - `story/scenes.ts`: book 1 cutscenes and shared stage helpers (`pose`, `walkIn`), plus the `stalk`/`onEnter`/`onMarker` entry points.
   - `progress.ts`: `say`/`narr`/`choose`, learn/XP, `setStep`, `objective()`/`goal()` (read from the step table) and `catName`.
   - `world.ts`: named places (markers), camp dens, `NPCS` (each cat's usual spots and when it lives there) and prey.
-  - `maps.ts` (layouts as tile-letter grids), `tiles.ts` (pixel art), `sprites.ts` (cat sprite).
-  - **`tiled/`: maps edited in [Tiled](https://www.mapeditor.org/).** The garden (`garden.json`) is one; the other maps are still generated in `maps.ts` and move over one at a time (`npm run tiles -- export <map>`, then load it with `fromTiled` in `maps.ts` and delete its builder). Only the tile layer `Ground` is read (`tiled.ts`), one tile letter per cell; the game still draws every tile itself, so the tileset picture is only a guide for editing. All maps share the external tileset `tiles.tsj`, whose tile ids are positions in `TILESET` (`tileset.ts`): only ever append to that list. After changing `TILESET` or tile/prop art, or editing a map, run `npm run tiles` (the tileset samples tiles from the maps); `tests/tiled.test.ts` fails until it's current. Save maps as JSON with the layer format CSV.
+  - `maps.ts` (loads the Tiled maps; which letters block or slow walking), `tiles.ts` (pixel art), `sprites.ts` (cat sprite).
+  - **`tiled/`: the maps, edited in [Tiled](https://www.mapeditor.org/)** (`garden`, `forest`, `camp`, `moor`, `highstones` `.json`). `tiled.ts` reads the tile layer `Ground` (one tile letter per cell) and the object layer `Features`: points named for a multi-tile feature's kind (dens, the fallen tree, the Tallrock; drawn by `dens.ts`/`props.ts`) on its anchor tile, whose covered tiles are `N`. Some art still names tiles by position (`BIG_ROCKS` in `tiles.ts`, `centre` in `props.ts`): move those along if you move the Highrock, the Great Rock or a camp. The game still draws every tile itself, so the tileset picture is only a guide. All maps share the external tileset `tiles.tsj`, whose tile ids are positions in `TILESET` (`tileset.ts`): only ever append to that list. After changing `TILESET` or tile/prop art, or editing a map, run `npm run tiles` (the tileset samples tiles from the maps); `tests/tiled.test.ts` fails until it's current. Save maps as JSON with the layer format CSV. To add a map: make it in Tiled using `tiles.tsj`, add it to `MapId` and the imports in `maps.ts`.
   - `engine.ts`: movement, camera, map changes, triggers, drawing the world, `startGame`.
   - `movement.ts`: collision, BFS pathfinding, interactables.
   - `battle.ts` / `hunt.ts`: the rules (session classes) plus `battle()`/`hunt()`, which story code awaits.
