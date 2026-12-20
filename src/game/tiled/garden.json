@@ -10,7 +10,7 @@
  "tileheight": 16,
  "infinite": false,
  "compressionlevel": -1,
- "nextlayerid": 2,
+ "nextlayerid": 3,
  "nextobjectid": 1,
  "layers": [
   {
@@ -773,6 +773,17 @@
     14,
     14
    ]
+  },
+  {
+   "id": 2,
+   "name": "Features",
+   "type": "objectgroup",
+   "draworder": "index",
+   "x": 0,
+   "y": 0,
+   "opacity": 1,
+   "visible": true,
+   "objects": []
   }
  ],
  "tilesets": [

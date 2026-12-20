@@ -12,14 +12,6 @@ export const hash = (x: number, y: number, i = 0): number => {
   return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
 };
 
-/** Seeded random generator (mulberry32), so maps come out the same every time. */
-export const rng = (s: number) => (): number => {
-  s |= 0; s = (s + 0x6d2b79f5) | 0;
-  let t = Math.imul(s ^ (s >>> 15), 1 | s);
-  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-};
-
 let speed = 1;
 /** Scale every story pause; tests set 0. */
 export const setSpeed = (s: number) => { speed = s; };
