@@ -25,6 +25,10 @@ const CHEST: Record<string, number> = { rusty: 0.62, graypaw: 0.4, bluestar: 0.3
 /** Where the light catches: warm on most coats, bluish on black and dark gray ones. */
 const COOL = rgb('#7c88ac'), LIGHT = rgb('#ffc684'), INK = rgb('#0c0a14'), PINK = rgb('#c8707c');
 
+/** How the faces of near cats are drawn: 'simple' gives them the flat block eyes of the distant ones, 'detailed' almond eyes,
+ *  a mouth, whiskers and hair. */
+const FACES = 'simple' as 'simple' | 'detailed';
+
 const cache = new Map<string, Sheet>();
 export function bigCat(pal: string, pose: BigPose, scale: number, flip = false, look: Look = {}, headSize = 1): Sheet {
   const key = [pal, pose, scale, flip, look.shut, look.tail, look.ear, look.lick, headSize].join();
@@ -45,8 +49,8 @@ function paint(pal: string, pose: BigPose, s: number, look: Look, hs: number): S
     return hash(col, Math.floor((y * s) / long + hash(col, 7) * 9), 21) - 0.5;
   };
   /** Lit from the upper left, in small steps broken up by the hairs. */
-  const lit = (base: Rgb, nx: number, ny: number, x: number, y: number) => {
-    const k = Math.round((-nx * 0.5 - ny * 0.8 + hair(x, y) * (s > 0.6 ? 0.7 : 0.4)) * 4) / 4;
+  const lit = (base: Rgb, nx: number, ny: number, x: number, y: number, hairs = 1) => {
+    const k = Math.round((-nx * 0.5 - ny * 0.8 + hairs * hair(x, y) * (s > 0.6 ? 0.7 : 0.4)) * 4) / 4;
     return k > 0 ? mix(base, (base & 255) + ((base >> 8) & 255) + (base >> 16) < 330 && pal !== 'tigerclaw' && coat !== 'tabby' ? COOL : LIGHT, Math.min(0.36, k * 0.34)) : mix(base, INK, Math.min(0.5, -k * 0.5));
   };
   const patch = (x: number, y: number) => {
@@ -141,6 +145,7 @@ function paint(pal: string, pose: BigPose, s: number, look: Look, hs: number): S
     }
   }
 
+  const simple = FACES === 'simple';
   // The head always turns toward us, as in the game's own sprites.
   const [hx, hy] = head, sleepy = look.shut || pose === 'side' || pose === 'groom';
   const X = (x: number) => hx + x * hs, Y = (y: number) => hy + y * hs;
@@ -151,14 +156,14 @@ function paint(pal: string, pose: BigPose, s: number, look: Look, hs: number): S
     const [tx, ty] = look.ear && side > 0 ? [24, -20] : [18, -27.5];
     const ear = (k: number) => path(`M${X(side * (18.5 - k))} ${Y(-3 - k)}Q${X(side * (20.5 - k))} ${Y(-15)} ${X(side * (tx! - k * 0.4))} ${Y(ty! + k * 1.6)}Q${X(side * (9 + k * 0.6))} ${Y(-21 + k)} ${X(side * (3 + k))} ${Y(-14)}Z`);
     part(ear(0), (x, y, nx, ny) => lit(coat === 'patched' && side > 0 ? d : b, nx, ny, x, y));
-    sheet.fill(ear(3.4), (x, y) => (hair(x, y) > 0.22 ? mix(chest, b, 0.3) : mix(PINK, mix(b, INK, 0.35), 0.5)), { clip: true });
+    sheet.fill(ear(3.4), (x, y) => (!simple && hair(x, y) > 0.22 ? mix(chest, b, 0.3) : mix(PINK, mix(b, INK, 0.35), 0.5)), { clip: true });
   }
   const face: Tint = (x, y, nx, ny) => {
-    const u = (x - hx) / hs, v = (y - hy) / hs, h = hair(x, y);
-    if (coat === 'patched') return lit(Math.abs(u) < 2.6 + Math.max(0, v) * 0.9 ? l : u > 0 && v < 4 ? d : b, nx, ny, x, y);
-    if (coat === 'backstripe' && v < -3 && Math.abs(u) < 3.5 - v * 0.15 + h * 3) return lit(mix(d, INK, 0.25), nx, ny, x, y);
-    if (Math.abs(u) < 2.8 && v > -4 && v < 5) return lit(mix(b, chest, 0.35), nx, ny, x, y); // bridge of the nose
-    return lit(b, nx, ny, x, y);
+    const u = (x - hx) / hs, v = (y - hy) / hs, h = simple ? 0 : hair(x, y), hairs = simple ? 0 : 1;
+    if (coat === 'patched') return lit(Math.abs(u) < 2.6 + Math.max(0, v) * 0.9 ? l : u > 0 && v < 4 ? d : b, nx, ny, x, y, hairs);
+    if (coat === 'backstripe' && v < -3 && Math.abs(u) < 3.5 - v * 0.15 + h * 3) return lit(mix(d, INK, 0.25), nx, ny, x, y, hairs);
+    if (!simple && Math.abs(u) < 2.8 && v > -4 && v < 5) return lit(mix(b, chest, 0.35), nx, ny, x, y, hairs); // bridge of the nose
+    return lit(b, nx, ny, x, y, hairs);
   };
   // A wedge: broad across the brow and cheekbones, narrowing to the muzzle.
   part([O(0, -2.5, 18.5, 14.5), O(-10.5, 4, 9.5, 8), O(10.5, 4, 9.5, 8), O(0, 8, 9.5, 8.2)], face);
@@ -166,14 +171,14 @@ function paint(pal: string, pose: BigPose, s: number, look: Look, hs: number): S
     for (const x of [-7, -2.4, 2.4, 7]) sheet.fill(limb([X(x * 0.75), Y(-7), 1 * hs], [X(x * 1.1), Y(-15), 1.3 * hs]), stripe, { clip: true });
     for (const side of [-1, 1]) for (const [y0, y1] of [[-1.5, 1.5], [3.5, 7]]) sheet.fill(limb([X(side * 13), Y(y0!), 0.8 * hs], [X(side * 20), Y(y1!), 1.2 * hs]), stripe, { clip: true });
   }
-  sheet.fill([O(-3.8, 8.8, 5, 3.9), O(3.8, 8.8, 5, 3.9), O(0, 12.3, 4.6, 3.4)], (x, y, nx, ny) => lit(mix(chest, l, 0.5), nx, ny, x, y), { clip: true });
+  sheet.fill([O(-3.8, 8.8, 5, 3.9), O(3.8, 8.8, 5, 3.9), O(0, 12.3, 4.6, 3.4)], (x, y, nx, ny) => lit(mix(chest, l, 0.5), nx, ny, x, y, simple ? 0 : 1), { clip: true });
 
   /** Small features: at least one pixel, whatever the scale. */
   const dot = (x: number, y: number, w: number, h: number, c: Rgb) => {
     const pw = Math.max(1, Math.round(w * hs * s)), ph = Math.max(1, Math.round(h * hs * s));
     sheet.rect(Math.round(X(x) * s + sheet.ox - pw / 2), Math.round(Y(y) * s + sheet.oy - ph / 2), pw, ph, c);
   };
-  const near = s * hs > 0.62, rim = mix(d, INK, 0.75);
+  const near = !simple && s * hs > 0.62, rim = mix(d, INK, 0.75);
   for (const side of [-1, 1]) {
     const blind = pal === 'oneeye' && side > 0;
     if (sleepy || blind) {
@@ -188,6 +193,9 @@ function paint(pal: string, pose: BigPose, s: number, look: Look, hs: number): S
       sheet.fill(eye(0), (_x, y) => (y < Y(-2.6) ? mix(e, INK, 0.35) : y > Y(-0.2) ? mix(e, 0xffffff, 0.3) : e));
       sheet.fill(O(side * 8, -1.1, 1.3, 3), INK);
       dot(side * 8 - 1.8, -2, 1.3, 1.3, 0xffffff);
+    } else if (s * hs > 0.55) { // a block of colour under a dark lid, always a pixel thick
+      const w = Math.round(4.8 * hs * s), h = Math.round(4.4 * hs * s), x = Math.round(X(side * 8) * s + sheet.ox - w / 2), y = Math.round(Y(-1) * s + sheet.oy - h / 2);
+      sheet.rect(x - 1, y - 1, w + 2, h + 1, rim); sheet.rect(x, y, w, h, e);
     } else {
       dot(side * 8, -1.2, 7, 5, rim); dot(side * 8, -0.8, 4.6, 3.4, e);
     }
