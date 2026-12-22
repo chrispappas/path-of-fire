@@ -3,6 +3,7 @@ import { CATS } from './data/cats';
 import type { Size } from './sprites';
 import { LORE } from './data/lore';
 import { MOVES } from './data/combat';
+import { HUNT_SKILLS } from './data/hunting';
 import { S, save } from './state';
 import { SEASON_NAME } from './seasons';
 import { at, chapterOf, here, seasonOf, type Spot } from './story/steps';
@@ -77,11 +78,22 @@ export async function learnMove(m: string) {
   S.moves.push(m);
   await narr(`You learned a new battle move: ${MOVES[m]!.n}! (${MOVES[m]!.d})`);
 }
+/** The next hunting skill you're ready for, if any. Lessons start once you train as an apprentice. */
+export const nextSkill = () => (S.step >= 20 ? HUNT_SKILLS.find((k) => S.lvl >= k.lvl && !S.skills.includes(k.id)) : undefined);
+/** Learn it, at the start of a hunt so you can try it at once. One a hunt, so an older save catches up gently. */
+export async function learnSkill() {
+  const k = nextSkill();
+  if (!k) return;
+  S.skills.push(k.id);
+  await narr(`As you drop into a crouch, you remember something ${catName(k.from)} told you: “${k.lesson}”`);
+  await narr(`You learned a new hunting skill: ${k.n}! ${k.d}`);
+}
 export async function gainXP(n: number) {
   S.xp += n;
   while (S.xp >= S.lvl * 20) {
     S.xp -= S.lvl * 20; S.lvl++; S.max += 6; S.str++; S.agi++; S.def++; S.hp = S.max;
     await narr(`Level up! You are now level ${S.lvl}. You feel stronger, faster and tougher.`);
+    if (S.step >= 20 && HUNT_SKILLS.some((k) => k.lvl === S.lvl)) await narr('You feel ready for a new hunting skill. Stalk some prey to try it.');
   }
 }
 

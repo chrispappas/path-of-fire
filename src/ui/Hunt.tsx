@@ -9,9 +9,11 @@ const CREEP_KEYS = ['arrowright', 'd'], POUNCE_KEYS = [' ', 'enter', 'e'];
 /** What to do right now. The first hunt talks you through it; later ones only remind you. */
 function hint(s: HuntSession): string {
   const n = PREY[s.kind].n;
+  if (s.phase === 'chase' && s.inTree) return 'Climb after it! Pounce when you’re close.';
   if (s.phase === 'chase') return 'Run it down! Pounce when you’re close.';
   if (s.phase !== 'stalk') return '';
-  if (!s.tut) return `Hold Creep while the ${n} feeds. Freeze when it looks up. Tall grass hides you, and dry leaves crunch.`;
+  if (s.gusting && s.prey.mood !== 'look') return 'The wind is in your face. It can’t hear you now, so go!';
+  if (!s.tut) return `Hold Creep while the ${n} feeds. Freeze when it looks up. Tall grass hides you, ${s.has('crouch') ? 'and you cross dry leaves in silence' : 'and dry leaves crunch'}.${s.has('wind') ? ' Wait for a gust to cover you.' : ''}`;
   if (s.prey.mood === 'look') return s.moving ? 'Let go! It’s looking!' : 'Stay still... wait for it to turn away.';
   if (s.prey.mood === 'warn') return 'Its ears are up. Let go of Creep and freeze!';
   if (s.inReach) return 'You’re close enough. Pounce!';

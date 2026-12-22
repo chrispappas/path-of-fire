@@ -246,9 +246,9 @@ function blob(g: G, cx: number, cy: number, rx: number, ry: number, c: string) {
     for (const o of [-LOOP, 0, LOOP]) box(g, cx - w + o, cy + y, w * 2, 1, c);
   }
 }
-function canvas(paint: (g: G) => void, season: Season): HTMLCanvasElement {
+function canvas(paint: (g: G) => void, season: Season, w = LOOP, h = HUNT_H): HTMLCanvasElement {
   const c = document.createElement('canvas');
-  c.width = LOOP; c.height = HUNT_H;
+  c.width = w; c.height = h;
   paint(c.getContext('2d')!);
   seasonal(c, season);
   return c;
@@ -302,6 +302,40 @@ function scenery(map: MapId, season: Season) {
   return hit;
 }
 
+/** The squirrel's tree, seen close up: the trunk fills the right, branches reach left. Repeats up the tree. */
+const TREE_H = 256, BARK = 128;
+function paintTree(g: G) {
+  ['#5d8f4a', '#548543'].forEach((c, i) => box(g, 0, i * 128, HUNT_W, 128, c));
+  /** Repeated above and below, so the loop has no seam. */
+  const wrap = (f: (o: number) => void) => { for (const o of [-TREE_H, 0, TREE_H]) f(o); };
+  const leaf = (x: number, y: number, r: number, c: string) => wrap((o) => { for (let j = -r; j <= r; j++) { const w = Math.round(r * 1.3 * Math.sqrt(1 - (j / r) ** 2)); box(g, x - w, y + j + o, w * 2, 1, c); } });
+  for (let i = 0; i < 46; i++) leaf(hash(i, 90) * HUNT_W, hash(i, 91) * TREE_H, 9 + (hash(i, 92) * 9 | 0), ['#477f3a', '#64984e', '#73a859'][i % 3]!);
+  box(g, BARK, 0, 74, TREE_H, '#4e3a28'); box(g, BARK, 0, 3, TREE_H, '#7d6244'); box(g, BARK + 3, 0, 6, TREE_H, '#604932'); box(g, BARK + 60, 0, 14, TREE_H, '#35261a');
+  for (let i = 0; i < 90; i++) { const x = BARK + 5 + hash(i, 93) * 62, y = hash(i, 94) * TREE_H, h = 5 + hash(i, 95) * 14; wrap((o) => box(g, x, y + o, 1 + (i % 2), h, i % 3 ? '#3c2b1d' : '#6a5036')); }
+  for (const y of [40, 150, 215]) { // branches behind the trunk's far side
+    wrap((o) => { box(g, BARK + 72, y + o, 40, 6, '#443223'); box(g, BARK + 72, y + o, 40, 1, '#6a5036'); });
+    for (let k = 0; k < 7; k++) leaf(BARK + 84 + k * 5, y - 4 + hash(k, y, 96) * 14, 8, k % 2 ? '#3f7434' : '#4f8c3e');
+  }
+}
+const trees = new Map<Season, HTMLCanvasElement>();
+const climbs = new WeakMap<HuntSession, number>();
+/** The chase up the tree: the same animations turned on end, claws to the bark. */
+function drawClimb(g: G, s: HuntSession, now: number, dt: number, size: number) {
+  const season = seasonOf();
+  let art = trees.get(season);
+  if (!art) trees.set(season, (art = canvas(paintTree, season, HUNT_W, TREE_H)));
+  const was = climbs.get(s) ?? s.x - 12, cam = was + (s.x - was) * Math.min(1, dt * 7);
+  climbs.set(s, cam);
+  const o = ((Math.round(cam) % TREE_H) + TREE_H) % TREE_H;
+  g.drawImage(art, 0, o); g.drawImage(art, 0, o - TREE_H);
+  /** Draw a sheet nose up, feet against the trunk, `up` pixels up the tree. */
+  const cling = (sh: Sheet, up: number, off: number) => { g.save(); g.translate(BARK - 96 - Math.round(off), Math.round(80 - (up - cam))); g.rotate(-Math.PI / 2); sh.draw(g as never, 0, 100, 200); g.restore(); };
+  cling(preySheet('squirrel', (s.moodT * 14 | 0) % 2 ? 'run2' : 'run1'), s.prey.x, 0);
+  const [act, i] = s.phase === 'leap' ? catPose(s, now) : ['run', Math.floor(s.gone / 6.5) % FRAMES.run] as [Act, number];
+  cling(catSheet('rusty', act, i, size), s.x, s.y * 0.5);
+  if (s.v > 30) for (let j = 0; j < 7; j++) { const k = (now / 500 + hash(j, 97)) % 1; box(g, BARK - 3 - k * 14 * hash(j, 98), 96 + k * 40 - j * 5, 2, 1, j % 2 ? '#7d6244' : '#4e3a28'); } // bits of bark
+}
+
 const LEAVES = ['#b8642a', '#d08a34', '#8a4a22', '#a87838', '#6e3e20'];
 let lastTint = '' as Season, blades: string[] = [];
 function bladeColors(season: Season) {
@@ -312,11 +346,11 @@ function bladeColors(season: Season) {
   return blades;
 }
 /** Tall grass, bending in the wind and away from the cat as it pushes through. */
-function grass(g: G, x0: number, x1: number, base: number, tall: number, cat: number, now: number, season: Season, row: number) {
+function grass(g: G, x0: number, x1: number, base: number, tall: number, cat: number, now: number, season: Season, row: number, gust = false) {
   const cols = bladeColors(season);
   for (let x = Math.round(x0), i = 0; x < x1; x += 2, i++) {
     const h = tall * (0.65 + hash(x, row, 70) * 0.5) * Math.min(1, 0.45 + Math.min(x - x0, x1 - x) / 7), near = Math.max(0, 1 - Math.abs(x - cat) / 9);
-    const bend = Math.sin(now / 520 + x * 0.09 + row) * 1.8 + (x < cat ? -1 : 1) * near * 5, c = cols[(row + (hash(x, row, 71) * 3 | 0)) % 4]!;
+    const bend = Math.sin(now / (gust ? 160 : 520) + x * 0.09 + row) * 1.8 - (gust ? 4 : 0) + (x < cat ? -1 : 1) * near * 5, c = cols[(row + (hash(x, row, 71) * 3 | 0)) % 4]!;
     for (let k = 0; k < h; k += 2) box(g, x + bend * (k / h) ** 2, base - k - 2, k > h * 0.75 ? 1 : 2, 2, c);
   }
 }
@@ -342,6 +376,8 @@ function mark(g: G, x: number, y: number, m: Mood) {
 const views = new WeakMap<HuntSession, number>();
 
 export function drawHunt(g: G, s: HuntSession, now: number, dt: number) {
+  const size = catSize('me') === 'app' ? 0.42 : 0.47;
+  if (s.inTree) { drawClimb(g, s, now, dt, size); return dusk(g); }
   const season = seasonOf(), map = S.map, [far, ground] = scenery(map, season);
   const want = Math.max(0, s.phase === 'chase' || s.leapt ? s.x - 120 : 0), was = views.get(s) ?? 0;
   const exact = was + (want - was) * Math.min(1, dt * 6), cam = Math.round(exact);
@@ -352,12 +388,11 @@ export function drawHunt(g: G, s: HuntSession, now: number, dt: number) {
   const catX = s.x - cam, preyX = s.prey.x - cam, chest = catX - 12;
   const near = s.patches.map((p) => ({ ...p, x0: p.x0 - cam, x1: p.x1 - cam })).filter((p) => p.x1 > -10 && p.x0 < HUNT_W + 10);
   for (const p of near) {
-    if (p.kind === 'grass') grass(g, p.x0 + 1, p.x1 - 1, FLOOR - 3, 17, chest, now, season, 0);
+    if (p.kind === 'grass') grass(g, p.x0 + 1, p.x1 - 1, FLOOR - 3, 17, chest, now, season, 0, s.gusting);
     else leafLitter(g, p.x0, p.x1, s.moving && s.y === 0 ? chest : -1e4, now);
   }
 
   // Shadows, then the prey, then the cat.
-  const size = catSize('me') === 'app' ? 0.42 : 0.47;
   const shade = (x: number, w: number, h: number) => { const k = Math.max(0.4, 1 - h / 60); box(g, x - (w * k) / 2, FLOOR - 1, w * k, 3, '#0004'); box(g, x - (w * k) / 2 + 3, FLOOR + 2, w * k - 6, 1, '#0003'); };
   const held = s.phase === 'caught' && s.t > 0.42, [act, i] = catPose(s, now);
   shade(catX - 46 * size, 88 * size, s.y);
@@ -373,7 +408,7 @@ export function drawHunt(g: G, s: HuntSession, now: number, dt: number) {
     preySheet(s.kind, 'limp').draw(g as never, Math.round(catX + (f.head[0] + 16) * size), Math.round(FLOOR + 1 + (f.head[1] + 9) * size) + drop, HUNT_H);
   }
   catSheet('rusty', act, i, size).draw(g as never, Math.round(catX), Math.round(FLOOR + 1 - s.y), HUNT_H);
-  for (const p of near) if (p.kind === 'grass') grass(g, p.x0, p.x1, FLOOR + 5, 15, chest, now, season, 1);
+  for (const p of near) if (p.kind === 'grass') grass(g, p.x0, p.x1, FLOOR + 5, 15, chest, now, season, 1, s.gusting);
 
   // Dust where it lands, and at its heels when it runs.
   const dust = (x: number, k: number, n: number) => { for (let j = 0; j < n; j++) { const a = hash(j, 80) * Math.PI, r = k * (8 + hash(j, 81) * 12); g.globalAlpha = Math.max(0, 1 - k); box(g, x + Math.cos(a) * r, FLOOR - Math.sin(a) * r * 0.5, 2, 2, '#d8c8a0'); } g.globalAlpha = 1; };
@@ -387,10 +422,22 @@ export function drawHunt(g: G, s: HuntSession, now: number, dt: number) {
     if (season === 'leaf-bare') box(g, x, y, 1, 1, '#f4f8ff'); else { const flat = Math.sin(t * 4 + j) > 0; box(g, x, y, flat ? 3 : 2, flat ? 1 : 2, season === 'leaf-fall' ? LEAVES[j % 5]! : '#86c060'); }
   }
 
-  const nt = here().night, dark = typeof nt === 'function' ? nt() : nt ?? 0;
-  if (dark > 0) box(g, 0, 0, HUNT_W, HUNT_H, `rgba(10,18,56,${dark})`);
+  // A gust from the prey to you, for a cat who can scent it.
+  if (s.gusting && s.phase === 'stalk') for (let j = 0; j < 9; j++) {
+    const p = (now / 1000 * (1 + hash(j, 86) * 0.5) + hash(j, 87)) % 1, x = HUNT_W + 40 - p * (HUNT_W + 90), y = 40 + hash(j, 88) * 62;
+    g.globalAlpha = 0.55 * Math.sin(p * Math.PI);
+    for (let k = 0; k < 30; k += 3) box(g, x + k, y + Math.sin(k * 0.2 + j) * 1.5, 3, 1, '#ffffff');
+    g.globalAlpha = 1;
+  }
+
+  dusk(g);
   // The edges redden as it grows alarmed.
   if (s.alarm > 0.3 && s.phase === 'stalk') { g.globalAlpha = (s.alarm - 0.3) * 0.7; for (const [x, y, w, h] of [[0, 0, HUNT_W, 3], [0, HUNT_H - 3, HUNT_W, 3], [0, 0, 3, HUNT_H], [HUNT_W - 3, 0, 3, HUNT_H]]) box(g, x!, y!, w!, h!, '#ff4020'); g.globalAlpha = 1; }
+}
+/** Night, if the step calls for it. */
+function dusk(g: G) {
+  const nt = here().night, dark = typeof nt === 'function' ? nt() : nt ?? 0;
+  if (dark > 0) box(g, 0, 0, HUNT_W, HUNT_H, `rgba(10,18,56,${dark})`);
 }
 const flips = new Map<Sheet, Sheet>();
 function flipped(sh: Sheet) { let f = flips.get(sh); if (!f) flips.set(sh, (f = sh.mirrored())); return f; }

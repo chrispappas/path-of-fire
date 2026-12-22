@@ -1,4 +1,5 @@
 // The save: everything about the player and story progress. Mutated in place; saved to localStorage.
+import type { HuntSkill } from './data/hunting';
 import type { MapId } from './maps';
 import { T } from './util';
 
@@ -12,13 +13,15 @@ export interface GameState {
   known: Record<string, 1>;
   codex: Record<string, 1>; lore: Record<string, 1>; visited: Record<string, 1>;
   caught: number;
+  /** Hunting skills learned (data/hunting.ts). */
+  skills: HuntSkill[];
 }
 
 export const fresh = (): GameState => ({
   step: 0, map: 'garden', x: 8 * T + 8, y: 7 * T + 8, dir: 1, name: 'Rusty',
   lvl: 1, xp: 0, max: 30, hp: 30, str: 6, agi: 6, def: 4,
   moves: ['scratch', 'dodge'], herbs: 0, trust: 0, friend: 0,
-  flags: {}, met: {}, known: {}, codex: { me: 1 }, lore: {}, visited: {}, caught: 0,
+  flags: {}, met: {}, known: {}, codex: { me: 1 }, lore: {}, visited: {}, caught: 0, skills: [],
 });
 
 /** The live game. Import it anywhere; never reassign it (use reset). */

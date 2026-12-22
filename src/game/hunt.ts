@@ -1,5 +1,7 @@
 // Hunting rules: creep up while the prey feeds, freeze when it looks up, then pounce. Drawn by huntart.ts, played in ui/Hunt.tsx.
 // Everything is seen from the side and measured in canvas pixels along the ground.
+import type { HuntSkill } from './data/hunting';
+import { S } from './state';
 import type { PreyKind } from './world';
 import { clamp } from './util';
 import { store } from '../ui/store';
@@ -31,10 +33,18 @@ const CREEP = 25, START = 58, PREY_AT = 214;
 /** The farthest you can leap, and how close you must land. */
 const LEAP = 50, GRAB = 12;
 const WINDUP = 0.28;
+/** Creep this close without pouncing and it feels you there. */
+const TOO_CLOSE = 15;
 /** Miss by less than this and you're close enough to give chase. */
 const NEAR_MISS = 48;
 /** Running speed, and how close the prey must be to grab it on the run. */
 const RUN = 125, CHASE_REACH = 26;
+/** With Long Leap: farther and faster. */
+const LONG = { leap: 70, crouch: 0.15, speed: 340 }, SHORT = { leap: LEAP, crouch: 0.2, speed: 260 };
+/** With Scent the Wind: how long a gust lasts and the lull between, and how much of what the prey would see gets through. */
+const GUST = 2.4, LULL: [number, number] = [2.5, 4.5], GUST_SIGHT = 0.3;
+/** With Hunter's Crouch: speed over dry leaves. */
+const HUSH = 16;
 
 export type Phase = 'stalk' | 'windup' | 'leap' | 'chase' | 'caught' | 'escaped';
 export type Mood = 'feed' | 'warn' | 'look' | 'flee' | 'caught';
@@ -60,14 +70,21 @@ export class HuntSession {
   private leap = { from: 0, to: 0, time: 0, react: 0, sure: false };
   private startGap = 0;
   private chased = false;
+  /** Is the wind blowing from the prey to you? Only a cat who can scent the wind makes use of it. */
+  gusting = false; private gustLeft = 1.6;
+  /** Up a tree, after a squirrel: `x` is then how far up you are. */
+  inTree = false;
+  private retried = false; private climbed = false;
+  private rule = { swing: 1, chances: 1 };
   private finished = false;
 
-  constructor(public kind: PreyKind, public tut: boolean, private done: (caught: boolean) => void) {
+  constructor(public kind: PreyKind, public tut: boolean, private done: (caught: boolean) => void, readonly skills: readonly HuntSkill[] = []) {
     this.temper = tut ? FIRST : TEMPER[kind];
     this.moodLeft = this.temper.feed[1];
     this.patches = layPatches(tut);
   }
 
+  has(k: HuntSkill) { return this.skills.includes(k); }
   get gap() { return this.prey.x - this.x; }
   /** Has it pounced yet? And how far through the leap is it (0 to 1)? */
   get leapt() { return this.leap.time > 0; }
@@ -89,9 +106,9 @@ export class HuntSession {
 
   /** Watching prey reacts fastest, feeding prey slowest. */
   private aim() {
-    const from = this.x, to = Math.min(this.prey.x, from + LEAP);
+    const by = this.has('longleap') ? LONG : SHORT, from = this.x, to = Math.min(this.prey.x, from + by.leap);
     const m = this.prey.mood, react = this.temper.react * (m === 'look' ? 0.5 : m === 'warn' ? 0.75 : 1);
-    return { from, to, time: 0.2 + (to - from) / 260, react, sure: false };
+    return { from, to, time: by.crouch + (to - from) / by.speed, react, sure: false };
   }
 
   pounce() {
@@ -124,17 +141,17 @@ export class HuntSession {
   }
 
   private stalk(dt: number) {
-    const want = this.holding ? CREEP : 0;
+    const hush = this.ground === 'leaves' && this.has('crouch'), want = this.holding ? (hush ? HUSH : CREEP) : 0;
+    if (this.has('wind') && (this.gustLeft -= dt) <= 0) { this.gusting = !this.gusting; this.gustLeft = this.gusting ? GUST : LULL[0] + Math.random() * (LULL[1] - LULL[0]); }
     this.v = this.v < want ? Math.min(want, this.v + 100 * dt) : Math.max(want, this.v - 160 * dt);
-    const step = Math.min(this.v * dt, Math.max(0, this.gap - 14));
-    this.x += step; this.gone += step;
-    if (!step) this.v = 0;
+    this.x += this.v * dt; this.gone += this.v * dt;
+    if (this.gap <= TOO_CLOSE) return this.lose('Too close! It felt your whiskers!');
     this.minds(dt);
     const { sight, hearing, wary } = this.temper, m = this.prey.mood;
     let up = 0;
     // A moment's grace as its head comes up, so letting go in time is enough.
-    if (m === 'look' && this.moodT > 0.2) up += (this.moving ? sight : wary) * (this.hidden ? (this.moving ? 0.3 : 0) : 1);
-    if (this.moving && this.ground === 'leaves') { up += hearing; if (m === 'feed') this.moodLeft -= dt * 0.8; }
+    if (m === 'look' && this.moodT > 0.2) up += (this.moving ? sight : wary) * (this.hidden ? (this.moving ? 0.3 : 0) : 1) * (this.gusting ? GUST_SIGHT : 1);
+    if (this.moving && this.ground === 'leaves' && !hush && !this.gusting) { up += hearing; if (m === 'feed') this.moodLeft -= dt * 0.8; }
     if (!up && m === 'feed') up = -0.08;
     this.alarm = clamp(this.alarm + up * dt, 0, 1);
     if (this.alarm >= 1) this.lose('It saw you!');
@@ -153,21 +170,27 @@ export class HuntSession {
     const l = this.leap, k = Math.min(1, this.t / l.time);
     this.x = l.from + (l.to - l.from) * k;
     this.y = Math.sin(k * Math.PI) * (7 + (l.to - l.from) * 0.2);
-    if (l.sure) this.prey.x += (l.to - this.prey.x) * Math.min(1, dt * 12);
+    if (l.sure) { this.prey.x += (l.to - this.prey.x) * Math.min(1, dt * 12); this.prey.y += (this.y - this.prey.y) * Math.min(1, dt * 12); }
     else if (this.t > l.react) this.bolt(Math.min(dt, this.t - l.react, Math.max(0, l.time - this.t + dt))); // to the exact moment, whatever the frame rate
     if (k < 1) return;
     this.y = 0;
     if (l.sure || Math.abs(this.gap) <= GRAB) {
-      this.prey.x = this.x; this.prey.y = 0; this.v = 0; this.feel('caught'); this.go('caught', 'Caught it!');
-    } else if (this.temper.chase && this.gap <= NEAR_MISS && !this.chased) {
-      this.chased = true; this.startGap = this.gap; this.v = RUN; this.go('chase', 'So close! After it!');
+      this.prey.x = this.x; this.prey.y = 0; this.v = 0; this.inTree = false; this.feel('caught'); this.go('caught', 'Caught it!');
+    } else if (!this.chased && this.gap <= NEAR_MISS && this.temper.chase) this.pursue(this.temper.chase, 'So close! After it!');
+    else if (!this.retried && this.gap <= NEAR_MISS * 1.3 && this.has('quickpaws')) {
+      this.retried = true;
+      this.pursue({ swing: this.temper.chase?.swing ?? 1.1, chances: 1 }, 'Quick paws! Try again!');
     } else this.lose(this.chased ? 'It slipped away!' : this.gap > NEAR_MISS ? 'Too far away!' : 'Missed!');
   }
 
+  private pursue(rule: { swing: number; chances: number }, msg: string, gap = this.gap) {
+    this.rule = rule; this.chased = true; this.startGap = gap; this.v = RUN; this.go('chase', msg);
+  }
   /** Running it down: it jinks, so it comes within reach and pulls away again, a few times over. */
   private run(dt: number) {
-    const { swing, chances } = this.temper.chase!;
+    const { swing, chances } = this.rule;
     this.x += RUN * dt; this.gone += RUN * dt;
+    if (!this.temper.chase) this.prey.y += (15 + Math.sin(this.t * 9) * 4 - this.prey.y) * Math.min(1, dt * 8); // a bird flapping to get off the ground
     if (this.prey.mood !== 'flee') this.feel('flee');
     this.prey.x = this.x + 34 + 18 * Math.cos((this.t / swing) * Math.PI * 2) + (this.startGap - 52) * Math.exp(-this.t * 4);
     if (this.t > 0.9) this.msg = '';
@@ -179,7 +202,13 @@ export class HuntSession {
     this.prey.x += this.temper.flee * dt;
     if (!this.temper.chase) this.prey.y += 75 * dt;
   }
-  private lose(msg: string) { this.go('escaped', msg); }
+  /** It gets away, unless it's a squirrel and you can follow it up its tree. */
+  private lose(msg: string) {
+    if (this.kind === 'squirrel' && this.has('climb') && !this.climbed) {
+      this.climbed = this.inTree = true; this.y = 0; this.prey.x = this.x + 52; this.feel('flee');
+      this.pursue({ swing: 1.3, chances: 2 }, 'Up the tree! Climb!');
+    } else this.go('escaped', this.kind === 'squirrel' && !this.climbed ? 'It’s up a tree!' : msg);
+  }
   private finish(caught: boolean) {
     this.finished = true;
     store.set({ hunt: null });
@@ -199,5 +228,5 @@ function layPatches(tut: boolean): Patch[] {
 
 export function hunt(kind: PreyKind, tut: boolean): Promise<boolean> {
   if (store.auto) return Promise.resolve(true);
-  return new Promise((res) => store.set({ hunt: new HuntSession(kind, tut, res) }));
+  return new Promise((res) => store.set({ hunt: new HuntSession(kind, tut, res, [...S.skills]) }));
 }

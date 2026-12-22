@@ -3,7 +3,7 @@ import { battle } from '../battle';
 import { cam, eng, fadeTo } from '../engine';
 import { hunt } from '../hunt';
 import { blocked } from '../movement';
-import { PLACES, choose, questions, gainXP, learn, learnLore, learnMove, narr, say, setStep } from '../progress';
+import { PLACES, choose, questions, gainXP, learn, learnLore, learnMove, learnSkill, narr, say, setStep } from '../progress';
 import { S, save } from '../state';
 import { VW, tp, wait } from '../util';
 import { here } from './steps';
@@ -13,8 +13,10 @@ import { store } from '../../ui/store';
 /* ---------- hunting ---------- */
 export async function stalk(p: Prey) {
   const name = PREY[p.kind].n;
+  await learnSkill();
   if (!(await hunt(p.kind, !!here().tutorialHunt))) {
-    await narr(`The ${name} bolts into the undergrowth! You’ll have to find it again.`);
+    const how = p.kind === 'squirrel' ? 'races off through the branches' : p.kind === 'thrush' || p.kind === 'blackbird' ? 'flaps away through the trees' : 'bolts into the undergrowth';
+    await narr(`The ${name} ${how}! You’ll have to find it again.`);
     p.x += (Math.random() - 0.5) * 60; p.y += (Math.random() - 0.5) * 40;
     if (blocked(p.x, p.y)) { p.x = S.x + 20; p.y = S.y; }
     return;

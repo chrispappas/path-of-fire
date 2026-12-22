@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { CATS } from '../game/data/cats';
 import { MOVES } from '../game/data/combat';
+import { HUNT_SKILLS } from '../game/data/hunting';
 import { LORE } from '../game/data/lore';
 import { catName } from '../game/progress';
 import { book2 } from '../game/story/book2/ch1';
@@ -67,6 +68,8 @@ function Stats() {
     <div class="stat">{rows.map(([a, b]) => <div key={a}>{a}<b>{b}</b></div>)}</div>
     <h2>Battle moves</h2>
     {S.moves.map((m) => <p key={m}>{MOVES[m]!.n}: {MOVES[m]!.d}</p>)}
+    <h2>Hunting skills</h2>
+    {HUNT_SKILLS.map((k) => (S.skills.includes(k.id) ? <p key={k.id}>{k.n}: {k.d}</p> : <p key={k.id} class="small">Level {k.lvl}: not learned yet</p>))}
     <div class="row" style={{ marginTop: '16px' }}>
       <button class="btn" onClick={() => { if (!sure) setSure(true); else { wipe(); location.reload(); } }}>
         {sure ? 'Tap again to erase your progress' : 'Start a new game'}

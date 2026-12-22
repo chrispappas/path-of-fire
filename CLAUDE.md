@@ -16,7 +16,7 @@ npm run deploy     # build + wrangler deploy
 
 ## Layout
 - **`src/game/`: the game itself, with no Preact.** Rendering touches the DOM only through canvases passed in.
-  - `data/`: the cats (`cats.ts`), their colors (`palettes.ts`), lore entries (`lore.ts`), and moves and enemies (`combat.ts`). Content edits usually only touch these files.
+  - `data/`: the cats (`cats.ts`), their colors (`palettes.ts`), lore entries (`lore.ts`), moves and enemies (`combat.ts`), and hunting skills (`hunting.ts`). Content edits usually only touch these files.
   - **`story/steps.ts`: the story as data.** One `Step` entry per step number says everything special about it: chapter title, season (`seasons.ts` recolours the map art), HUD goal, guide target, prey, followers, night, `stay` (maps you can't leave), scene-only `cats`, `sit` seats, step-only `talk` lines, `places` (markers reached), `enter` (map arrived on), `caught` (prey) and `resume` (loading a save). Engine, world and UI code call `here()` instead of testing step numbers. Don't add `if (S.step === …)` elsewhere; add a field to the step.
   - `story/book1.ts`, `story/book2/ch1.ts`, …: the step tables, one file per book or chapter, listed in `books()` in `steps.ts`. Chapter-only scenes live in the chapter file.
   - `story/talk.ts`: `talk(id)` and each cat's usual lines (`TALK`), which may vary by story era (e.g. after the ceremony).
@@ -27,7 +27,7 @@ npm run deploy     # build + wrangler deploy
   - **`tiled/`: the maps**, edited in [Tiled](https://www.mapeditor.org/) or as letter rows (see "Editing maps"). `tiled.ts` reads and writes them, `tileset.ts` lists the tile letters and `features.ts` lists the multi-tile features and the tiles each covers.
   - `engine.ts`: movement, camera, map changes, triggers, drawing the world, `startGame`.
   - `movement.ts`: collision, BFS pathfinding, interactables.
-  - `battle.ts` / `hunt.ts`: the rules (session classes) plus `battle()`/`hunt()`, which story code awaits. Hunting: hold to creep while the prey feeds, freeze when it looks, pounce when close; `TEMPER` in `hunt.ts` sets how each kind of prey behaves.
+  - `battle.ts` / `hunt.ts`: the rules (session classes) plus `battle()`/`hunt()`, which story code awaits. Hunting: hold to creep while the prey feeds, freeze when it looks, pounce when close; `TEMPER` in `hunt.ts` sets how each kind of prey behaves. Skills (`S.skills`) are learned by level, one at the start of a hunt (`learnSkill()` in `progress.ts`); a session asks `has('climb')` and so on.
   - `huntart.ts`: the hunt's pictures: a jointed side-on cat (`frame()` places its joints for each animation), the prey and the scenery. It draws with `cinema/raster.ts`.
   - `state.ts`: `S`, the single mutable save. Never reassign it; use `reset()`.
 - **`src/ui/`: Preact components.** `store.ts` holds the UI state. Game code mutates state and then calls `store.emit()`. `store.ask()` shows a dialog and resolves when the player answers.

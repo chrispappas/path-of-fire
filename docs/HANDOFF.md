@@ -62,9 +62,8 @@ Books 1–6 are complete and playable to each book's end screen. Step ranges:
 - The controller works on real hardware; no more work needed there.
 
 ## Hunting: what's next
-The stalk, pounce and chase work for all six kinds of prey (`TEMPER` in `hunt.ts`). Still to come:
-- Prey with habits of their own: voles darting between cover, squirrels bolting for a tree.
-- Hunting skills learned by levelling up, taught by mentors: Hunter's Crouch, Scent the Wind, Long Leap, Quick Paws, Climb.
+The stalk, pounce and chase work for all six kinds of prey (`TEMPER` in `hunt.ts`), and the five skills (`data/hunting.ts`) come at levels 2 to 6. Still to come:
+- Prey with habits of their own: voles darting between cover.
 
 ## Open ideas (offered, not yet asked for)
 - Play-test the book 6 fights (Bone, Scourge) and the Moonstone dream by hand.
