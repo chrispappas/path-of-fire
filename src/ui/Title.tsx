@@ -1,5 +1,6 @@
 // Title screen: night-forest art, New game and Continue.
-import { useEffect, useRef } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
+import { startAudio } from 'pixelvid';
 import { startGame } from '../game/engine';
 import { catSpr, type Pose } from '../game/sprites';
 import { fresh, load, save } from '../game/state';
@@ -37,18 +38,35 @@ export function Title() {
     next();
     return () => clearTimeout(timer);
   }, []);
+  const [movie, setMovie] = useState<{ Opening: typeof import('./Opening').Opening; audio: AudioContext; done: () => void } | null>(null);
+  const loading = useRef(false);
+  /** Plays the opening, then calls `done`. If it can't be loaded, goes straight there. */
+  const play = async (done: () => void) => {
+    if (loading.current) return;
+    loading.current = true;
+    try {
+      const audio = startAudio(); // before any await, or browsers block the sound
+      const { Opening } = await import('./Opening');
+      setMovie({ Opening, audio, done: () => { setMovie(null); done(); } });
+    } catch (e) { console.warn('The opening could not play', e); done(); }
+    loading.current = false;
+  };
+  const begin = () => { startGame(fresh()); save(); };
+  const newGame = () => { if (matchMedia('(prefers-reduced-motion: reduce)').matches) begin(); else void play(begin); };
   const saved = load();
-  return (
+  return (<>
     <div class="ov"><div class="inner">
       <canvas id="tcv" ref={ref} width={320} height={150} />
       <h1>Path of Fire</h1>
       <p>A house cat named Rusty dreams of the forest. One day, he steps through the fence and his life changes for ever.</p>
       <div class="row">
-        <button class="btn big" onClick={() => { startGame(fresh()); save(); }}>New game</button>
+        <button class="btn big" onClick={newGame}>New game</button>
         {saved && saved.step > 0 && <button class="btn big" onClick={() => startGame(saved)}>Continue</button>}
+        <button class="btn big" onClick={() => void play(() => {})}>Watch the opening</button>
       </div>
       <p class="small">Move: tap or click where to go, or use the arrow keys / WASD. Talk and interact: tap a cat, or press Space. Xbox-style controllers work too: stick or D-pad to move, A to talk, Start for the menu. Progress saves automatically in this browser.</p>
       <p class="small">A fan game made for play at home, inspired by Erin Hunter’s <i>Warriors: Into the Wild</i>.</p>
     </div></div>
-  );
+    {movie && <movie.Opening audio={movie.audio} onDone={movie.done} />}
+  </>);
 }
