@@ -19,7 +19,7 @@ const key = (type: 'keydown' | 'keyup', k: string) =>
 
 /** True when the screen in front is plain buttons and wants focus navigation. */
 function buttonMode() {
-  return store.screen !== 'play' || !!store.menu || !!store.battle;
+  return store.screen !== 'play' || !!store.menu || !!store.battle || !!store.interlude;
 }
 
 function buttons(): HTMLElement[] {

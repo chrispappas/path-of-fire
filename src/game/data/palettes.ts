@@ -42,3 +42,12 @@ export const PAL: Record<string, Pal> = {
   river: { b: '#7a6a52', d: '#4c4030', l: '#a8987c', e: '#9ad070', o: '#1a140c' },
   redtail: { b: '#a8542a', d: '#6e3014', l: '#d89a6a', e: '#e0b030', o: '#2a1006' },
 };
+
+/** tabby: stripes all over. backstripe: one dark stripe from the brow to the tail. patched: tortoiseshell and white. */
+type Coat = 'plain' | 'tabby' | 'backstripe' | 'patched';
+export const COATS: Record<string, Coat> = {
+  rusty: 'tabby', tigerclaw: 'tabby', longtail: 'tabby', dustpaw: 'tabby', halftail: 'tabby', sandpaw: 'tabby', brackenpaw: 'tabby',
+  graypaw: 'backstripe', spottedleaf: 'patched',
+};
+/** Long-furred cats: shaggy edges, a ruff round the neck and a thick tail. */
+export const SHAGGY = new Set(['graypaw', 'tigerclaw', 'lionheart', 'bluestar', 'whitestorm', 'frostfur', 'spottedleaf', 'yellowfang']);

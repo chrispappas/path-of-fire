@@ -34,7 +34,8 @@ Books 1–6 are complete and playable to each book's end screen. Step ranges:
 - Step field `away: [...]` hides cats from their usual `NPCS` spots during a scene.
 
 ## Recently added systems
-- **Cat sizes** (`sprites.ts` `CUT`/`shrink` and `GROW`/`grow`): kit, apprentice, adult and big. Big cats get their own wider, deeper grid (no scaling). `drawSpr` draws any size feet-down; the map, dialogue portraits and battles all use `catSize`. Lore-book cards stay adult.
+- **Battle animations** (`battleart.ts`, `catart.ts`): every move, hit, dodge, win and loss is acted out by the hunting game's jointed cat, on the current map's scenery. Damage lands when the blow does (`TIMING` in `battle.ts`).
+- **Cat sizes** (`sprites.ts` `CUT`/`shrink` and `GROW`/`grow`): kit, apprentice, adult and big. Big cats get their own wider, deeper grid (no scaling). `drawSpr` draws any size feet-down; the map and dialogue portraits use it, and battles scale their own cats by `catSize` (`SCALE` in `battleart.ts`). Lore-book cards stay adult.
 - **Props** (`props.ts`): trees (T: round, maple, elm, larch, varied sizes), bushes (B), bracken (k) and the camp's bracken wall (K), and rocks (R: boulder, slab, standing stone, cluster). Each is a per-tile sprite, depth-sorted with the cats in `render()`. The ground layer only paints what's under them. Bushes and bracken are passable at half speed (`SLOW` in `maps.ts`, `paceAt`). The forest's scattered bracken and rocks are ordinary tiles in its map.
 - **Fire** (`fire.ts`): a step's `fire: { map: 'smoke' | 'blaze' | 'ashes' }` draws haze, smoke, embers, flames on the trees west of the river, or the burnt aftermath (props charred). Used in book 4 ch4.
 - **Bluestar's den**: her usual camp spot is inside the widened crack under the Highrock.
