@@ -8,11 +8,15 @@ export type MenuTab = 'cats' | 'lore' | 'stats' | 'settings' | 'end';
 /** A line of dialogue (no choices) or a question (choices). who: cat id, 'me', or null for narration. */
 export interface Dialog { who: string | null; text: string; choices?: string[]; /** Shown instead of the cat's name before you've met it. */ name?: string }
 
+/** Cutscenes the story can play (src/ui/Interlude.tsx). */
+export type InterludeName = 'ember';
+
 class Store {
   screen: 'title' | 'play' = 'title';
   dialog: Dialog | null = null;
   battle: BattleSession | null = null;
   hunt: HuntSession | null = null;
+  interlude: InterludeName | null = null;
   menu: MenuTab | null = null;
   banner: string | null = null;
   fading = false;
@@ -21,6 +25,7 @@ class Store {
   autoChoice: (choices: string[]) => number = () => 0;
   transcript: string[] = [];
   private answerFn: ((i: number) => void) | null = null;
+  private playedFn: (() => void) | null = null;
   private subs = new Set<() => void>();
   private bannerTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -51,10 +56,23 @@ class Store {
       this.emit();
     });
   }
-  /** Dev toolbar: close any open dialog, battle or hunt without answering it. */
+  /** Play a cutscene and wait until it ends or is skipped. */
+  play(name: InterludeName): Promise<void> {
+    if (this.auto) { this.transcript.push(`* ${name}`); return Promise.resolve(); }
+    return new Promise((res) => { this.interlude = name; this.playedFn = res; this.emit(); });
+  }
+  played(): void {
+    const f = this.playedFn;
+    this.playedFn = null;
+    this.interlude = null;
+    this.emit();
+    f?.();
+  }
+  /** Dev toolbar: close any open dialog, cutscene, battle or hunt without answering it. */
   abandon(): void {
     this.answerFn = null;
-    Object.assign(this, { dialog: null, battle: null, hunt: null, menu: null, fading: false });
+    this.playedFn = null;
+    Object.assign(this, { dialog: null, interlude: null, battle: null, hunt: null, menu: null, fading: false });
     this.emit();
   }
   answer(i = 0): void {

@@ -8,6 +8,7 @@ import { DevBar } from './DevBar';
 import { settings } from './settings';
 import { Dialogue } from './Dialogue';
 import { Hunt } from './Hunt';
+import { Interlude } from './Interlude';
 import { Menu } from './Menu';
 import { Stage } from './Stage';
 import { Title } from './Title';
@@ -41,7 +42,7 @@ export function App() {
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
       const k = e.key.toLowerCase();
-      if (store.screen !== 'play' || store.battle || store.hunt || store.menu) return;
+      if (store.screen !== 'play' || store.battle || store.hunt || store.interlude || store.menu) return;
       const k0 = e.key.toLowerCase();
       // The menu can open over a dialogue; the dialogue waits underneath.
       if (store.dialog) { if (k0 === 'm' || k0 === 'escape') { e.preventDefault(); store.set({ menu: 'cats' }); } return; }
@@ -62,13 +63,14 @@ export function App() {
       <header id="hud">
         <div id="chap">{playing ? 'Chapter ' + chapter() : 'Path of Fire'}</div>
         <Goal text={obj} />
-        <button id="menuBtn" class="btn" onClick={() => { if (playing && (!eng.busy || store.dialog)) store.set({ menu: 'cats' }); }}>Menu</button>
+        <button id="menuBtn" class="btn" onClick={() => { if (playing && !store.interlude && (!eng.busy || store.dialog)) store.set({ menu: 'cats' }); }}>Menu</button>
       </header>
       <Stage><Dialogue /></Stage>
       {(import.meta.env.DEV || settings.dev) && <DevBar />}
       {store.screen === 'title' && <Title />}
       {store.battle && <Battle s={store.battle} />}
       {store.hunt && <Hunt s={store.hunt} />}
+      {store.interlude && <Interlude key={store.interlude} name={store.interlude} onDone={() => store.played()} />}
       {store.menu && <Menu tab={store.menu} />}
       <div id="fade" class={store.fading ? 'on' : ''} />
     </div>

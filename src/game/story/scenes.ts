@@ -162,6 +162,7 @@ export async function joinClan() {
   S.known.longtail = 1; learn('longtail');
   await say('bluestar', 'Enough, Longtail. Look, the newcomer has lost his Twoleg collar. Let StarClan see that he has left his old life behind him.');
   learnLore('starclan');
+  await store.play('ember');
   await say('bluestar', 'From this moment, this apprentice will be known as Firepaw, for his pelt shines like fire in the sun.');
   S.name = 'Firepaw';
   await narr('The Clan murmurs your new name. Graypaw yowls it loudest of all: “Firepaw! Firepaw!”');

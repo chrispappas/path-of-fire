@@ -54,6 +54,8 @@ describe('book 1', () => {
   test('plays through taking the first answer every time', async () => {
     await playBook1(() => 0);
     expect(S.flags.told).toBe('blue');
+    const at = store.transcript.indexOf('* ember');
+    expect(store.transcript[at + 1]).toContain('Firepaw'); // the interlude leads into the naming
   });
   test('plays through taking the last answer every time', async () => {
     await playBook1((c) => c.length - 1);
