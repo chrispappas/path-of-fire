@@ -8,11 +8,12 @@ import { hash } from '../game/util';
 
 function paint(t: CanvasRenderingContext2D, pose: Pose) {
   t.imageSmoothingEnabled = false;
+  t.setTransform(1, 0, 0, 1, 0, 30); // 30 rows of extra sky, so the picture is the same shape as the opening that plays in its place
   const gr = t.createLinearGradient(0, 0, 0, 150);
   gr.addColorStop(0, '#141c3a'); gr.addColorStop(1, '#3a2a4a');
-  t.fillStyle = gr; t.fillRect(0, 0, 320, 150);
+  t.fillStyle = gr; t.fillRect(0, -30, 320, 180);
   t.fillStyle = '#fff';
-  for (let i = 0; i < 70; i++) { t.globalAlpha = 0.4 + hash(i, 1) * 0.6; t.fillRect((hash(i, 2) * 320) | 0, (hash(i, 3) * 80) | 0, 1, 1); }
+  for (let i = 0; i < 70; i++) { t.globalAlpha = 0.4 + hash(i, 1) * 0.6; t.fillRect((hash(i, 2) * 320) | 0, ((hash(i, 3) * 110) | 0) - 30, 1, 1); }
   t.globalAlpha = 1;
   t.fillStyle = '#f4ecd0'; t.beginPath(); t.arc(250, 32, 14, 0, 7); t.fill();
   t.fillStyle = '#e0d6b4'; t.fillRect(244, 28, 3, 3); t.fillRect(254, 36, 4, 2);
@@ -54,19 +55,19 @@ export function Title() {
   const begin = () => { startGame(fresh()); save(); };
   const newGame = () => { if (matchMedia('(prefers-reduced-motion: reduce)').matches) begin(); else void play(begin); };
   const saved = load();
-  return (<>
+  return (
     <div class="ov"><div class="inner">
-      <canvas id="tcv" ref={ref} width={320} height={150} />
+      <canvas id="tcv" ref={ref} width={320} height={180} hidden={!!movie} />
+      {movie && <movie.Opening audio={movie.audio} onDone={movie.done} />}
       <h1>Path of Fire</h1>
       <p>A house cat named Rusty dreams of the forest. One day, he steps through the fence and his life changes for ever.</p>
       <div class="row">
-        <button class="btn big" onClick={newGame}>New game</button>
+        <button class="btn big" disabled={!!movie} onClick={newGame}>New game</button>
         {saved && saved.step > 0 && <button class="btn big" onClick={() => startGame(saved)}>Continue</button>}
-        <button class="btn big" onClick={() => void play(() => {})}>Watch the opening</button>
+        <button class="btn big" disabled={!!movie} onClick={() => void play(() => {})}>Watch the opening</button>
       </div>
       <p class="small">Move: tap or click where to go, or use the arrow keys / WASD. Talk and interact: tap a cat, or press Space. Xbox-style controllers work too: stick or D-pad to move, A to talk, Start for the menu. Progress saves automatically in this browser.</p>
       <p class="small">A fan game made for play at home, inspired by Erin Hunter’s <i>Warriors: Into the Wild</i>.</p>
     </div></div>
-    {movie && <movie.Opening audio={movie.audio} onDone={movie.done} />}
-  </>);
+  );
 }
