@@ -27,11 +27,12 @@ npm run deploy     # build + wrangler deploy
   - **`tiled/`: the maps**, edited in [Tiled](https://www.mapeditor.org/) or as letter rows (see "Editing maps"). `tiled.ts` reads and writes them, `tileset.ts` lists the tile letters and `features.ts` lists the multi-tile features and the tiles each covers.
   - `engine.ts`: movement, camera, map changes, triggers, drawing the world, `startGame`.
   - `movement.ts`: collision, BFS pathfinding, interactables.
-  - `battle.ts` / `hunt.ts`: the rules (session classes) plus `battle()`/`hunt()`, which story code awaits.
+  - `battle.ts` / `hunt.ts`: the rules (session classes) plus `battle()`/`hunt()`, which story code awaits. Hunting: hold to creep while the prey feeds, freeze when it looks, pounce when close; `TEMPER` in `hunt.ts` sets how each kind of prey behaves.
+  - `huntart.ts`: the hunt's pictures: a jointed side-on cat (`frame()` places its joints for each animation), the prey and the scenery. It draws with `cinema/raster.ts`.
   - `state.ts`: `S`, the single mutable save. Never reassign it; use `reset()`.
 - **`src/ui/`: Preact components.** `store.ts` holds the UI state. Game code mutates state and then calls `store.emit()`. `store.ask()` shows a dialog and resolves when the player answers.
 - **`src/cinema/`: cutscenes made with pixelvid** (before changing one, read `node_modules/pixelvid/skills/pixelvid/SKILL.md`). `opening.ts` is the video that New game plays: timing, who sits where, music. `cats.ts` draws detailed cats in seven poses at any size, in the game's palettes; `camp.ts` paints the scenery, `lettering.ts` the title, and `raster.ts` turns their shapes into pixels. `src/ui/Opening.tsx` plays it, loaded only when needed.
-- **`tests/story.test.ts`**: runs book 1 twice (always the first answer, always the last answer), with `store.auto` set and `setSpeed(0)`.
+- **`tests/story.test.ts`**: runs book 1 twice (always the first answer, always the last answer), with `store.auto` set and `setSpeed(0)`. **`tests/hunt.test.ts`** plays the hunting rules with careful, reckless and clumsy stand-in players.
 
 ## Editing maps
 Each map (`src/game/tiled/<map>.json`) has three layers:

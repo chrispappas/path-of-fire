@@ -64,7 +64,7 @@ function press(i: number, now: number) {
   const arrow = { [UP]: 'ArrowUp', [DOWN]: 'ArrowDown', [LEFT]: 'ArrowLeft', [RIGHT]: 'ArrowRight' }[i];
   if (arrow) {
     key('keydown', arrow);
-    if (!store.dialog && !store.hunt) held[arrow] = true;
+    if (!store.dialog) held[arrow] = true; // walking, or creeping in a hunt
     repeatAt[i] = now + 350;
   } else if (i === A || i === X) key('keydown', ' ');
   else if (i === START || (i === B && !store.dialog)) key('keydown', 'm');

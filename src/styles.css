@@ -69,9 +69,6 @@ button{font:inherit;color:inherit;cursor:pointer}
 #bmoves button{display:flex;flex-direction:column;align-items:flex-start;text-align:left}
 #bmoves small{color:var(--dim);font-size:19px;line-height:1.15}
 #bmoves button:disabled{opacity:.45;cursor:default}
-.meter{position:relative;height:34px;background:#2a1a12;border:3px solid var(--edge);border-radius:6px;overflow:hidden}
-.meter .z{position:absolute;top:0;bottom:0;background:#79c04a}
-.meter .needle{position:absolute;top:-2px;bottom:-2px;width:5px;background:#fff;box-shadow:0 0 6px #fff}
 .big{font-size:24px;font-weight:700;padding:12px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .tabs{display:flex;gap:6px;flex-wrap:wrap}
@@ -94,6 +91,15 @@ p{margin:4px 0}
 .hwrap{position:relative}
 .hmsg{position:absolute;top:6px;left:50%;transform:translateX(-50%);padding:0 10px;background:#000b;color:#fff;border-radius:4px;white-space:nowrap}
 .hmsg[hidden]{display:none}
+.hbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hbtns .btn{min-height:84px;touch-action:none;-webkit-touch-callout:none}
+.hbtns .btn.down{transform:translateY(2px);box-shadow:none;background:#3d5434}
+.hbtns .btn.ready{background:var(--fire);color:#2a1200}
+.hbtns small{display:block;font-size:19px;font-weight:400;opacity:.8}
+.hhint{min-height:3.8em}
+.alarm{display:flex;gap:10px;align-items:center}
+.alarm .bar{flex:1}
+.alarm .bar i{background:#e0533a;transition:none}
 .devbar{display:flex;gap:6px;align-items:center;justify-content:center;padding:4px;background:#2a0f2a;border-top:2px dashed #b05ab0;font-size:18px}
 .devbar button{min-width:40px;min-height:32px;background:#3a1a3a;color:#f6d8f6;border:1px solid #b05ab0;border-radius:4px}
 .devbar button:disabled{opacity:.35}

@@ -1,59 +1,72 @@
-// Hunting minigame screen: creep forward when the needle is in the green.
-import { useEffect, useRef } from 'preact/hooks';
+// Hunting screen: hold Creep to stalk, let go to freeze, and press Pounce to leap.
+import { useEffect, useReducer, useRef } from 'preact/hooks';
 import type { HuntSession } from '../game/hunt';
-import { catSpr } from '../game/sprites';
-import { hash } from '../game/util';
+import { HUNT_H, HUNT_W, drawHunt } from '../game/huntart';
 import { PREY } from '../game/world';
 
-function draw(hc: CanvasRenderingContext2D, s: HuntSession, now: number) {
-  hc.fillStyle = '#4d8436'; hc.fillRect(0, 0, 200, 80);
-  for (let i = 0; i < 60; i++) { hc.fillStyle = i % 2 ? '#5f9a40' : '#3e6e2c'; hc.fillRect((hash(i, 1) * 200) | 0, (hash(i, 2) * 80) | 0, 1, 3); }
-  hc.fillStyle = '#2f6a33';
-  for (let i = 0; i < 8; i++) hc.fillRect(i * 26, 0, 18, 10 + ((hash(i, 3) * 8) | 0));
-  const px = 20 + s.ok * 38;
-  hc.fillStyle = '#0003'; hc.fillRect(px + 2, 58, 26, 4);
-  hc.drawImage(catSpr('rusty', 0, false, 'loaf'), px, 40 + (s.ok ? 3 : 0), 32, 24);
-  const qx = 168, qy = 56 + Math.sin(now / 300);
-  hc.fillStyle = PREY[s.kind].c; hc.fillRect(qx, qy, 10, 6); hc.fillRect(qx - 3, qy + 1, 4, 4);
-  hc.fillStyle = '#222'; hc.fillRect(qx - 3, qy + 1, 1, 1);
-  hc.fillStyle = '#d8a0a0'; hc.fillRect(qx + 10, qy + 4, 6, 1);
-  if (s.bad > 0) { hc.fillStyle = '#fff'; hc.fillRect(qx - 2, qy - 8 - s.bad * 2, 2, 4); }
+const CREEP_KEYS = ['arrowright', 'd'], POUNCE_KEYS = [' ', 'enter', 'e'];
+
+/** What to do right now. The first hunt talks you through it; later ones only remind you. */
+function hint(s: HuntSession): string {
+  const n = PREY[s.kind].n;
+  if (s.phase === 'chase') return 'Run it down! Pounce when you’re close.';
+  if (s.phase !== 'stalk') return '';
+  if (!s.tut) return `Hold Creep while the ${n} feeds. Freeze when it looks up. Tall grass hides you, and dry leaves crunch.`;
+  if (s.prey.mood === 'look') return s.moving ? 'Let go! It’s looking!' : 'Stay still... wait for it to turn away.';
+  if (s.prey.mood === 'warn') return 'Its ears are up. Let go of Creep and freeze!';
+  if (s.inReach) return 'You’re close enough. Pounce!';
+  return `The ${n} is busy eating. Hold Creep to sneak closer.`;
 }
 
 export function Hunt({ s }: { s: HuntSession }) {
-  const cv = useRef<HTMLCanvasElement>(null), needle = useRef<HTMLDivElement>(null), msg = useRef<HTMLDivElement>(null);
+  const cv = useRef<HTMLCanvasElement>(null), alarm = useRef<HTMLElement>(null);
+  const [, redraw] = useReducer((n: number) => n + 1, 0);
+  const text = hint(s), ready = s.inReach && (s.tut || s.phase === 'chase');
+
   useEffect(() => {
-    const hc = cv.current!.getContext('2d')!;
-    hc.imageSmoothingEnabled = false;
-    let last = performance.now(), raf = 0;
+    const g = cv.current!.getContext('2d')!;
+    let last = performance.now(), raf = 0, shown = '';
     const f = (now: number) => {
-      if (!s.over) s.tick(Math.min(0.05, (now - last) / 1000));
+      const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
       last = now;
-      draw(hc, s, now);
-      // The message is page text over the canvas, so it stays sharp.
-      if (msg.current) { const on = s.msgUntil > now; msg.current.hidden = !on; if (on && msg.current.textContent !== s.msg) msg.current.textContent = s.msg; }
-      if (needle.current) needle.current.style.left = `calc(${s.pos * 100}% - 2px)`;
+      s.tick(dt);
+      drawHunt(g, s, now, dt);
+      alarm.current!.style.width = s.alarm * 100 + '%';
+      // The words and buttons only redraw when they change.
+      const key = [hint(s), s.msg, s.inReach, s.holding].join();
+      if (key !== shown) { shown = key; redraw(0); }
       raf = requestAnimationFrame(f);
     };
     raf = requestAnimationFrame(f);
-    const key = (e: KeyboardEvent) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); s.press(); } };
-    addEventListener('keydown', key);
-    return () => { cancelAnimationFrame(raf); removeEventListener('keydown', key); };
+    const down = (e: KeyboardEvent) => {
+      const k = e.key.toLowerCase(), creep = CREEP_KEYS.includes(k);
+      if (!creep && !POUNCE_KEYS.includes(k)) return;
+      e.preventDefault();
+      if (e.repeat) return; // a key still held from walking here doesn't count
+      if (creep) s.holding = true; else s.pounce();
+    };
+    const up = (e: KeyboardEvent) => { if (CREEP_KEYS.includes(e.key.toLowerCase())) s.holding = false; };
+    const drop = () => { s.holding = false; };
+    addEventListener('keydown', down); addEventListener('keyup', up); addEventListener('blur', drop);
+    return () => { cancelAnimationFrame(raf); removeEventListener('keydown', down); removeEventListener('keyup', up); removeEventListener('blur', drop); };
   }, [s]);
 
+  const hold = (e: PointerEvent) => { e.preventDefault(); (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); s.holding = true; };
+  const letGo = () => { s.holding = false; };
   return (
     <div class="ov"><div class="inner">
       <h2>Stalking a {PREY[s.kind].n}</h2>
-      <div class="hwrap"><canvas id="hcv" ref={cv} width={200} height={80} /><div class="hmsg" ref={msg} hidden /></div>
-      <p class="small">{s.tut
-        ? 'Tap “Creep forward” (or press Space) when the white line is in the green. Three good steps and you pounce. Four noises and your prey escapes.'
-        : 'Keep your tail still and your weight on your haunches.'}</p>
-      <div class="meter">
-        <div class="z" style={{ left: s.zs * 100 + '%', width: s.w * 100 + '%' }} />
-        <div class="needle" ref={needle} />
+      <div class="hwrap"><canvas id="hcv" ref={cv} width={HUNT_W} height={HUNT_H} /><div class="hmsg" hidden={!s.msg}>{s.msg}</div></div>
+      <div class="alarm"><span>Alarm</span><div class="bar"><i ref={alarm} style={{ width: 0 }} /></div></div>
+      <p class="small hhint">{text}</p>
+      <div class="hbtns">
+        <button class={'btn big' + (s.holding ? ' down' : '')} onPointerDown={hold} onPointerUp={letGo} onPointerCancel={letGo} onLostPointerCapture={letGo} onContextMenu={(e) => e.preventDefault()}>
+          Creep<small>Hold (→)</small>
+        </button>
+        <button class={'btn big' + (ready ? ' ready' : '')} onPointerDown={(e) => { e.preventDefault(); s.pounce(); }} onContextMenu={(e) => e.preventDefault()}>
+          Pounce!<small>Space</small>
+        </button>
       </div>
-      <div class="row"><span>Steps closer: <b>{s.ok}</b>/3</span><span>Noises made: <b>{s.bad}</b>/4</span></div>
-      <button class="btn big" onClick={() => s.press()}>Creep forward! (Space)</button>
     </div></div>
   );
 }
