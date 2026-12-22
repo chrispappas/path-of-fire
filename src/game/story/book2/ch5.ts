@@ -10,7 +10,7 @@ const PATROL = (): [string, number][] => [['graypaw', 14], ['tigerclaw', 28], ['
 /** The raid in WindClan's camp: raiders and defenders. */
 const RAID = [
   { id: 'tallstar', p: [16, 12] }, { id: 'onewhisker', p: [18, 14] }, { id: 'deadfoot', p: [14, 15] },
-  { id: 'sc', p: [19, 11] }, { id: 'rc', p: [13, 12] },
+  { id: 'sc', p: [18, 11] }, { id: 'rc', p: [13, 12] },
 ] as const;
 
 export const B2CH5 = (): StepTable => ({
