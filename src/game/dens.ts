@@ -1,10 +1,11 @@
-// Camp dens and other features that span several tiles (maps.ts FEATURES), each drawn as one sprite, following the
+// Camp dens and other features that span several tiles (maps.ts FEATURES; features.ts lists the kinds and the tiles they cover), each drawn as one sprite, following the
 // Warriors wiki's descriptions of the forest camps:
 //  ThunderClan  warriors' thornbush, bramble nursery, fern apprentices' den with a mossy stump, the elders' fallen tree
 //               (prisoner's nest at its root end), the medicine clearing's split rock and pool, the gorse entrance tunnel
 //  WindClan     gorse dens round the hollow (hawthorn over the nursery, a boulder by the apprentices', a sandy scooped
 //               cave and grinding stone for the medicine cat, hunting stones by the elders), the Tallrock, warriors' nests
 // Coordinates are pixels relative to the feature's anchor tile (0..16 is that tile).
+import type { FeatureKind } from './features';
 import type { Season } from './seasons';
 import { branches } from './tiles';
 
@@ -26,7 +27,7 @@ function gorseDen(P: Paint, h: (i: number) => number, lumps: Lumps, ox: number, 
   lumps(P, [[8 + ox * 6, 10 + oy * 3, 4.5, 3.6]], DARK, h, 0);
 }
 
-export function drawFeature(kind: string, P: Paint, h: (i: number) => number, season: Season, lumps: Lumps, fronds: Fronds,
+export function drawFeature(kind: FeatureKind, P: Paint, h: (i: number) => number, season: Season, lumps: Lumps, fronds: Fronds,
   toCentre: [number, number]): number {
   const [ox, oy] = toCentre;
   switch (kind) {
@@ -157,5 +158,4 @@ export function drawFeature(kind: string, P: Paint, h: (i: number) => number, se
       P(6, 10, 4, 1, '#6a8a3a');
       return -20;
   }
-  return 14;
 }
