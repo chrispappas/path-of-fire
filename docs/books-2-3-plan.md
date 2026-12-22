@@ -32,7 +32,7 @@ Set `season` on the step where it changes (it carries forward). So far: book 1 g
 New file `src/game/story/bookN/chM.ts` exporting a step table (see `steps.ts` for every field), added to `books()` in `steps.ts`. Keep the chapter's scenes in that file.
 
 ## New pieces needed (as they come up)
-- Maps: moor (done), Highstones cave; a RiverClan-side map later if needed. A new map needs: `MapId` + builder in `maps.ts`, any new tiles in `tiles.ts`, `MARKERS` and `EXITS` in `world.ts`, spawns in the test and `DevBar`.
+- Maps: moor (done), Highstones cave; a RiverClan-side map later if needed. A new map needs: a Tiled file in `src/game/tiled/` with design notes (see "Editing maps" in `CLAUDE.md`), `MapId` + import in `maps.ts`, any new tiles in `tileset.ts` and `tiles.ts`, `MARKERS` and `EXITS` in `world.ts`, spawns in the test and `DevBar`.
 - Cats/palettes: Cinderpaw, Brackenpaw, Tallstar, Deadfoot, Onewhisker, Morningflower, Silverstream (done); Mudclaw, Crookedstar, Darkstripe, Mistyfoot, Stonefur…
 - Tests: extend `tests/story.test.ts` with each chapter (the dev toolbar and chapter titles come from the step tables).
 

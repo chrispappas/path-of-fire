@@ -4,9 +4,9 @@ Read `CLAUDE.md` first for the layout and rules. This file covers what's done, w
 
 ## Working agreements
 - Push straight to `main`. Cloudflare Workers auto-deploys it.
-- **Never commit `wrangler.jsonc`.** It holds a local, uncommitted edit by the owner. Stage with `git add src tests docs`, never `git add -A`.
+- **Never commit `wrangler.jsonc`.** It holds a local, uncommitted edit by the owner. Stage with `git add src tests docs tools`, never `git add -A`.
 - Commit messages end with a `Co-Authored-By: Claude …` line.
-- Before committing, run `npm run typecheck` and `npm test` (17 tests: book 1 twice, every chapter, and map reachability).
+- Before committing, run `npm run typecheck` and `npm test` (book 1 twice, every chapter, map reachability, and the map files).
 - Check visual changes in the browser at phone size (`resize_window` mobile), then reset the viewport to desktop.
 - A dev server is usually already running on http://localhost:5175. Vite refuses to start a second one.
 - Dev tools: the DevBar under the game jumps between steps. Turn it on in production with Menu → Settings → dev tools. In dev, `window.PF` exposes the state and story functions.
@@ -35,16 +35,16 @@ Books 1–6 are complete and playable to each book's end screen. Step ranges:
 
 ## Recently added systems
 - **Cat sizes** (`sprites.ts` `CUT`/`shrink` and `GROW`/`grow`): kit, apprentice, adult and big. Big cats get their own wider, deeper grid (no scaling). `drawSpr` draws any size feet-down; the map, dialogue portraits and battles all use `catSize`. Lore-book cards stay adult.
-- **Props** (`props.ts`): trees (T: round, maple, elm, larch, varied sizes), bushes (B), bracken (k) and the camp's bracken wall (K), and rocks (R: boulder, slab, standing stone, cluster). Each is a per-tile sprite, depth-sorted with the cats in `render()`. The ground layer only paints what's under them. Bushes and bracken are passable at half speed (`SLOW` in `maps.ts`, `paceAt`). `undergrowth()` scatters bracken and rocks over the forest from its own seed.
+- **Props** (`props.ts`): trees (T: round, maple, elm, larch, varied sizes), bushes (B), bracken (k) and the camp's bracken wall (K), and rocks (R: boulder, slab, standing stone, cluster). Each is a per-tile sprite, depth-sorted with the cats in `render()`. The ground layer only paints what's under them. Bushes and bracken are passable at half speed (`SLOW` in `maps.ts`, `paceAt`). The forest's scattered bracken and rocks are ordinary tiles in its map.
 - **Fire** (`fire.ts`): a step's `fire: { map: 'smoke' | 'blaze' | 'ashes' }` draws haze, smoke, embers, flames on the trees west of the river, or the burnt aftermath (props charred). Used in book 4 ch4.
 - **Bluestar's den**: her usual camp spot is inside the widened crack under the Highrock.
-- **Camp dens** (`dens.ts`, `FEATURES` in `maps.ts`): laid out after the Warriors wiki's Camp page (warriors.fandom.com/wiki/Camp; it refuses plain fetches, so read it in the browser).
+- **Camp dens** (drawn by `dens.ts`; kinds and the tiles they cover in `features.ts`; placed in each map's `Features` layer): laid out after the Warriors wiki's Camp page (warriors.fandom.com/wiki/Camp; it refuses plain fetches, so read it in the browser).
   - ThunderClan: warriors' thornbush by the Highrock with a nettle patch, bramble nursery beside it, fern-walled medicine clearing with a pool and split rock, apprentices' fern clump with a mossy stump, and the elders' fallen tree. The prisoner's nest is at its root end. The entrance is a one-cat gorse tunnel.
   - WindClan's hollow on the moor: heather tunnel, Tallrock, gorse dens round the edge, warriors' nests in the open.
   - Behind the nursery: a fern gap to the dirtplace (sand fenced by nettles) and a back way off the east edge into the forest above the ravine. It works both ways: the forest side is a faint shadow at (37, 17) (`secretGap`; extra camp↔forest entries in `EXITS`, after the main ones so the guide still uses the front).
   - Each feature is one sprite on its anchor tile; the tiles it covers are 'N' (solid).
 - **Dogs** (`world.dogs`, `dogSpr`): the pack chase uses `sprint()` and `dogTo()` in `book5.ts`.
-- **Maps:**
+- **Maps** (`src/game/tiled/`; see "Editing maps" in `CLAUDE.md`, and each map's own design notes: `npm run tiles -- show <map> --ruler`):
   - The gorge, the stepping stones and the Great Rock are in the forest.
   - The barn is on the wider moor.
   - Highstones is a cave map.
