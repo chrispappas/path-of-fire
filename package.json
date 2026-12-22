@@ -13,6 +13,7 @@
     "tiles": "node tools/tiles.ts"
   },
   "dependencies": {
+    "pixelvid": "^0.7.0",
     "preact": "^11.3.0"
   },
   "devDependencies": {
