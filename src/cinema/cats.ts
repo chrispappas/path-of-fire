@@ -1,12 +1,10 @@
 // Detailed cats for the cutscenes, in the colours of data/palettes.ts. Each pose is a set of smooth shapes about
 // 100 units tall (sitting), so a cat keeps the same size of pixel whether it's far away or filling the screen.
-import { PAL } from '../game/data/palettes';
+import { COATS, PAL, SHAGGY } from '../game/data/palettes';
 import { hash } from '../game/util';
 import { Sheet, curl, limb, mix, oval, path, rgb, type Rgb, type Shape, type Tint } from './raster';
 
 export type BigPose = 'sit' | 'front' | 'sphinx' | 'loaf' | 'side' | 'stand' | 'groom';
-/** tabby: stripes all over. backstripe: one dark stripe from the brow to the tail. patched: tortoiseshell and white. */
-type Coat = 'plain' | 'tabby' | 'backstripe' | 'patched';
 export interface Look {
   /** Eyes shut. */ shut?: boolean;
   /** Tail position, 0 or 1. */ tail?: number;
@@ -14,12 +12,6 @@ export interface Look {
   /** Grooming: the paw at the mouth (1) or just below it (0). */ lick?: number;
 }
 
-const COATS: Record<string, Coat> = {
-  rusty: 'tabby', tigerclaw: 'tabby', longtail: 'tabby', dustpaw: 'tabby', halftail: 'tabby', sandpaw: 'tabby', brackenpaw: 'tabby',
-  graypaw: 'backstripe', spottedleaf: 'patched',
-};
-/** Long-furred cats: shaggy edges, a ruff round the neck and a thick tail. */
-const SHAGGY = new Set(['graypaw', 'tigerclaw', 'lionheart', 'bluestar', 'whitestorm', 'frostfur', 'spottedleaf', 'yellowfang']);
 /** How pale the chest is, from the coat's own colour (0) to its light one (1, if not listed). */
 const CHEST: Record<string, number> = { rusty: 0.62, graypaw: 0.4, bluestar: 0.35, tigerclaw: 0.55, sandpaw: 0.7, dustpaw: 0.6, lionheart: 0.55, elder: 0.5, halftail: 0.5, oneeye: 0.6, cinderpaw: 0.4 };
 /** Where the light catches: warm on most coats, bluish on black and dark gray ones. */
