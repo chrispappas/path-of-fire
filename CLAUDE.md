@@ -8,7 +8,7 @@ npm run dev        # local dev server; window.PF exposes state and story functio
 npm test           # plays the whole story headlessly + checks every place/cat is reachable
 npm run typecheck
 npm run tiles      # redraws the Tiled tileset (src/game/tiled/tiles.png, tiles.tsj) from the game's tile and prop art
-npm run tiles -- show <map> [--ruler]   # prints a map as rows of tile letters (--ruler adds x/y numbers)
+npm run tiles -- show <map> [--ruler]   # prints a map as rows of tile letters (--ruler adds x/y numbers, features and design notes)
 npm run tiles -- apply <map> [file]     # writes edited letter rows (file or stdin) back into the map, then redraws the tileset
 npm run build      # tsc + vite build → dist/
 npm run deploy     # build + wrangler deploy
@@ -24,13 +24,32 @@ npm run deploy     # build + wrangler deploy
   - `progress.ts`: `say`/`narr`/`choose`, learn/XP, `setStep`, `objective()`/`goal()` (read from the step table) and `catName`.
   - `world.ts`: named places (markers), camp dens, `NPCS` (each cat's usual spots and when it lives there) and prey.
   - `maps.ts` (loads the Tiled maps; which letters block or slow walking), `tiles.ts` (pixel art), `sprites.ts` (cat sprite).
-  - **`tiled/`: the maps, edited in [Tiled](https://www.mapeditor.org/)** (`garden`, `forest`, `camp`, `moor`, `highstones` `.json`). `tiled.ts` reads the tile layer `Ground` (one tile letter per cell) and the object layer `Features`: points named for a multi-tile feature's kind (dens, the fallen tree, the Tallrock; drawn by `dens.ts`/`props.ts`) on its anchor tile, whose covered tiles are `N`. Some art still names tiles by position (`BIG_ROCKS` in `tiles.ts`, `centre` in `props.ts`): move those along if you move the Highrock, the Great Rock or a camp. The game still draws every tile itself, so the tileset picture is only a guide. All maps share the external tileset `tiles.tsj`, whose tile ids are positions in `TILESET` (`tileset.ts`): only ever append to that list. After changing `TILESET` or tile/prop art, or editing a map, run `npm run tiles` (the tileset samples tiles from the maps); `tests/tiled.test.ts` fails until it's current. Save maps as JSON with the layer format CSV. To change a map's layout in code, don't edit the JSON's tile numbers: `show` it, edit the letter rows, and `apply` them (features stay in Tiled's `Features` layer). To add a map: make it in Tiled using `tiles.tsj`, add it to `MapId` and the imports in `maps.ts`.
+  - **`tiled/`: the maps**, edited in [Tiled](https://www.mapeditor.org/) or as letter rows (see "Editing maps"). `tiled.ts` reads and writes them, `tileset.ts` lists the tile letters and `features.ts` lists the multi-tile features and the tiles each covers.
   - `engine.ts`: movement, camera, map changes, triggers, drawing the world, `startGame`.
   - `movement.ts`: collision, BFS pathfinding, interactables.
   - `battle.ts` / `hunt.ts`: the rules (session classes) plus `battle()`/`hunt()`, which story code awaits.
   - `state.ts`: `S`, the single mutable save. Never reassign it; use `reset()`.
 - **`src/ui/`: Preact components.** `store.ts` holds the UI state. Game code mutates state and then calls `store.emit()`. `store.ask()` shows a dialog and resolves when the player answers.
 - **`tests/story.test.ts`**: runs book 1 twice (always the first answer, always the last answer), with `store.auto` set and `setSpeed(0)`.
+
+## Editing maps
+Each map (`src/game/tiled/<map>.json`) has three layers:
+- `Ground`: one tile letter per cell.
+- `Features`: a point for each thing drawn over several tiles (dens, the fallen tree, the Tallrock), named for its kind.
+- `Notes`: the design notes. Each is a named box whose `note` property says what the place is and why it's laid out that way. The game ignores them.
+
+To change a map:
+1. Run `npm run tiles -- show <map> --ruler` and read the notes for the area you're changing.
+2. Edit the ground: `npm run tiles -- show <map> > /tmp/rows.txt`, edit the letters, then `npm run tiles -- apply <map> /tmp/rows.txt`. Don't edit the tile numbers in the JSON. (Or paint in Tiled, saving as JSON with the layer format CSV.)
+3. Edit features and notes in the JSON or in Tiled. Positions are in pixels: a feature's point is its anchor tile × 16 + 8; a note's box is tiles × 16. Moving a feature also means repainting the tiles it covers.
+4. Update the notes to match. Add one for any new place, with the reason for its layout.
+5. Fix positions kept in code: named places, exits, dens and cats' spots in `world.ts`, scene spots in `story/`, `BIG_ROCKS` in `tiles.ts` (the Highrock and Great Rock shapes) and `centre` in `props.ts` (which way dens face).
+6. Run `npm run tiles` if you edited the JSON or used Tiled (`apply` does it for you), then `npm test`.
+
+- **New tile:** append it to `TILESET`. Never reorder or remove entries: maps store positions in that list. Run `npm run tiles` after changing it or any tile or prop art.
+- **New feature kind:** add it to `FEATURE_KINDS` in `features.ts` and draw it in `dens.ts`.
+- **New map:** make it in Tiled with the tileset `tiles.tsj`, then add it to `MapId` and the imports in `maps.ts`.
+- The game draws every tile itself, with variation and seasons, so the tileset picture in Tiled is only a guide.
 
 ## Story steps (`S.step`)
 0–2 is the garden (chapter 1). 10–12 is joining the camp. 20–21 is the territory tour. 30–32 is the elders and Yellowfang. 40–42 is Ravenpaw's escape. 50 is tracking Yellowfang, 60 is the raid, 70 is the ceremony and 80 is the end.

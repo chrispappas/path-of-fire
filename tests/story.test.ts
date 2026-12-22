@@ -2,13 +2,13 @@
 import { beforeEach, describe, expect, test } from 'vitest';
 import { findPath } from '../src/game/movement';
 import { goal } from '../src/game/progress';
-import { MAPS, type MapId } from '../src/game/maps';
+import { MAPS, SOLID, type MapId } from '../src/game/maps';
 import { S, fresh, reset } from '../src/game/state';
 import { book2 } from '../src/game/story/book2/ch1';
 import { onEnter, onMarker, stalk } from '../src/game/story/scenes';
 import { talk } from '../src/game/story/talk';
 import { setSpeed, tp } from '../src/game/util';
-import { MARKERS, NPCS, npcList, syncPrey, world } from '../src/game/world';
+import { EXITS, MARKERS, NPCS, npcList, syncPrey, world } from '../src/game/world';
 import { here, stepIds } from '../src/game/story/steps';
 import { store } from '../src/ui/store';
 
@@ -235,5 +235,22 @@ describe('maps', () => {
       for (const [x, y] of targets) expect(findPath(map, sx, sy, Math.floor(x!), Math.floor(y!)), `${map} ${x},${y}`).not.toBeNull();
     }
     expect(tp(0, 0)).toEqual([8, 8]);
+  });
+  // findPath settles for the nearest open spot, so also check the tiles themselves aren't inside a wall, a tree or a den.
+  test('every place, cat and way between maps is on open ground', () => {
+    const spots: [string, MapId, number, number][] = [], cats: typeof spots = [];
+    for (const map of Object.keys(MAPS) as MapId[]) for (const m of MARKERS[map]) spots.push([m.id, map, m.x, m.y]);
+    for (const e of EXITS) spots.push([`exit to ${e.to}`, e.from, ...e.mark], [`arriving from ${e.from}`, e.to, ...e.at]);
+    for (const step of stepIds()) {
+      S.step = step; // some cats' spots depend on the step
+      for (const n of [...NPCS, ...(here().cats ?? []).filter((c) => !c.far)]) cats.push([n.id, n.map, ...(typeof n.p === 'function' ? n.p() : n.p)]);
+      for (const [id, [x, y]] of Object.entries(here().sit ?? {})) cats.push([`${id}'s seat`, 'camp', x, y]);
+    }
+    const tile = (map: MapId, x: number, y: number) => MAPS[map].get(Math.floor(x), Math.floor(y));
+    const bad = [
+      ...spots.filter(([, map, x, y]) => SOLID.has(tile(map, x, y))),
+      ...cats.filter(([, map, x, y]) => SOLID.has(tile(map, x, y)) && !'hg'.includes(tile(map, x, y))), // leaders stand on the Highrock and the Great Rock
+    ].map(([id, map, x, y]) => `${id}: ${map} ${x},${y} is ${tile(map, x, y)}`);
+    expect([...new Set(bad)]).toEqual([]);
   });
 });
