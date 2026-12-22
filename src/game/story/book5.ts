@@ -53,7 +53,7 @@ export const BOOK5 = (): StepTable => ({
     goal: 'Brindleface went hunting alone and hasn’t come back. Search near Snakerocks',
     target: () => at('forest', 14, 9),
     tense: true,
-    cats: [{ id: 'brindleface', map: 'forest', p: [15, 11] }],
+    cats: [{ id: 'brindleface', map: 'forest', p: [14, 11] }],
     places: { snake: brindleface },
     talk: { brindleface },
   },

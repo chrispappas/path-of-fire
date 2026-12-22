@@ -11,7 +11,7 @@ const caught = () => Number(S.flags.lbPrey ?? 0);
 /** The Gathering at Fourtrees: who stands where around the great rock. */
 const GATHERING = [
   { id: 'bluestar', p: [35, 5] }, { id: 'tallstar', p: [37, 5] }, { id: 'crookedstar', p: [36, 4] },
-  { id: 'silverstream', p: [33, 9] }, { id: 'onewhisker', p: [39, 7] }, { id: 'tigerclaw', p: [39, 9] }, { id: 'sc', p: [40, 9] },
+  { id: 'silverstream', p: [34, 9] }, { id: 'onewhisker', p: [39, 7] }, { id: 'tigerclaw', p: [38, 9] }, { id: 'sc', p: [40, 9] },
 ] as const;
 
 export const B2CH4 = (): StepTable => ({
